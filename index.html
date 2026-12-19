@@ -700,7 +700,7 @@ details p{font-size:13px;color:var(--mute);margin:6px 0}
 <script>
 {
 const C = window.SiteCore, $ = id => document.getElementById(id);
-const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
+const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
 const MAX_SIDE = 3000;
 let model = null, opts = null, center = null;
 
@@ -751,24 +751,42 @@ $('sform').addEventListener('submit', async e => {
 function status(t, err) { $('status').textContent = t; $('status').className = err ? 'err' : ''; }
 function prog(p) { $('prog').style.width = Math.round(p * 100) + '%'; }
 
-// ---- Overpass with fallback + byte progress ----
+// ---- Overpass: several servers, retries, tolerant reader ----
+async function readOverpass(r) {
+  const reader = r.body.getReader(), chunks = []; let got = 0;
+  for (;;) {
+    const { done, value } = await reader.read(); if (done) break;
+    chunks.push(value); got += value.length;
+    status(`Downloading OpenStreetMap data… ${(got / 1048576).toFixed(1)} MB`);
+  }
+  let t = new TextDecoder().decode(await new Blob(chunks).arrayBuffer());
+  if (!t.trimStart().startsWith('{')) {   // some servers wrap the JSON in an HTML page
+    t = new DOMParser().parseFromString(t, 'text/html').body.textContent || '';
+    const a = t.indexOf('{'), b = t.lastIndexOf('}');
+    if (a < 0 || b < a) throw new Error('unreadable reply');
+    t = t.slice(a, b + 1);
+  }
+  const j = JSON.parse(t);
+  if (!Array.isArray(j.elements)) throw new Error('no data in reply');
+  if (j.remark && /error|timeout|out of memory/i.test(j.remark) && !j.elements.length) throw new Error(j.remark.slice(0, 80));
+  return j;
+}
 async function fetchOSM(query) {
   let lastErr;
-  for (const url of OVERPASS) {
-    try {
-      const r = await fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(query), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
-      if (!r.ok) throw new Error(r.status === 429 ? 'busy (429)' : 'HTTP ' + r.status);
-      const reader = r.body.getReader(), chunks = []; let got = 0;
-      for (;;) {
-        const { done, value } = await reader.read(); if (done) break;
-        chunks.push(value); got += value.length;
-        status(`Downloading OpenStreetMap data… ${(got / 1048576).toFixed(1)} MB`);
-      }
-      const txt = new TextDecoder().decode(await new Blob(chunks).arrayBuffer());
-      return JSON.parse(txt);
-    } catch (e) { lastErr = e; status(`Server ${new URL(url).host} failed (${e.message}), trying another…`); }
+  for (let round = 0; round < 3; round++) {
+    if (round) { status(`All servers busy, retrying in ${round * 5} s…`); await new Promise(r => setTimeout(r, round * 5000)); }
+    for (const url of OVERPASS) {
+      const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 90000);
+      try {
+        status(`Asking OpenStreetMap (${new URL(url).host})…`);
+        const r = await fetch(url, { method: 'POST', body: query, signal: ctl.signal });
+        if (!r.ok) throw new Error(r.status === 429 ? 'busy (429)' : 'HTTP ' + r.status);
+        return await readOverpass(r);
+      } catch (e) { lastErr = e.name === 'AbortError' ? new Error('too slow') : e; }
+      finally { clearTimeout(to); }
+    }
   }
-  throw new Error('All OpenStreetMap servers are busy or unreachable (' + (lastErr && lastErr.message) + '). Wait a minute and try again, or pick a smaller box.');
+  throw new Error('OpenStreetMap servers are busy right now (' + (lastErr && lastErr.message) + '). Wait a minute and try again, or pick a smaller area.');
 }
 
 // ---- terrain tiles (Terrarium PNG) ----
@@ -813,7 +831,7 @@ $('go').addEventListener('click', async () => {
   $('go').disabled = true; $('result').hidden = true; prog(0.05);
   try {
     let json = { elements: [] };
-    if (Object.values(L_).some(Boolean)) { status('Asking OpenStreetMap…'); json = await fetchOSM(C.overpassQuery(b, L_)); }
+    if (Object.values(L_).some(Boolean)) { json = await fetchOSM(C.overpassQuery(b, L_)); }
     prog(0.6);
     let sampler = null;
     if (wantTerrain) {

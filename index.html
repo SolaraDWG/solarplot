@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
-:root{--bg:#fff;--ink:#141414;--mute:#6b6b6b;--line:#e3e3e3;--acc:#ff4b1f;--soft:#f4f4f2}
+:root{--bg:#fff;--ink:#1B2447;--mute:#55657F;--line:#D3DCE7;--acc:#4A6AA8;--deep:#2C3B73;--soft:#E8EEF3}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:15px/1.5 "Schibsted Grotesk",system-ui,sans-serif;display:grid;grid-template-columns:360px 1fr;grid-template-rows:100%}
@@ -23,10 +23,10 @@ h2{font-size:13px;font-weight:600;margin:0 0 8px;color:var(--mute)}
 section{display:flex;flex-direction:column}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 input,select,button{font:inherit;font-size:16px}
-input[type=text],input[type=number],select{width:100%;padding:9px 11px;border:1px solid #cfcfcf;border-radius:8px;background:#fff;color:var(--ink)}
+input[type=text],input[type=number],select{width:100%;padding:9px 11px;border:1px solid #BFCBDA;border-radius:8px;background:#fff;color:var(--ink)}
 input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 button{border:0;border-radius:8px;padding:10px 14px;cursor:pointer;background:var(--soft);color:var(--ink);font-weight:600;min-height:44px}
-button.main{background:var(--ink);color:#fff;width:100%}
+button.main{background:var(--deep);color:#fff;width:100%}
 button.dl{background:var(--acc);color:#fff;flex:1}
 button:disabled{opacity:.4;cursor:not-allowed}
 label.ck{display:flex;align-items:center;gap:9px;padding:5px 0;cursor:pointer}
@@ -155,7 +155,7 @@ details p{font-size:13px;color:var(--mute);margin:6px 0}
 
 <div class="mapwrap">
   <div id="map"></div>
-  <div class="hint">Pan and zoom the map. The orange shape is what you'll download</div>
+  <div class="hint">Pan and zoom the map. The blue shape is what you'll download</div>
   <div class="size" id="sizeLbl"></div>
 </div>
 
@@ -728,8 +728,8 @@ let model = null, opts = null, center = null;
 // ---- map ----
 const map = L.map('map', { zoomControl: true }).setView([41.8902, 12.4922], 16);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(map);
-const rect = L.rectangle([[0, 0], [0, 0]], { color: '#ff4b1f', weight: 2.5, fillOpacity: 0.08, interactive: false }).addTo(map);
-const circ = L.circle([0, 0], { radius: 1, color: '#ff4b1f', weight: 2.5, fillOpacity: 0.08, interactive: false });
+const rect = L.rectangle([[0, 0], [0, 0]], { color: '#2C3B73', weight: 2.5, fillOpacity: 0.08, interactive: false }).addTo(map);
+const circ = L.circle([0, 0], { radius: 1, color: '#2C3B73', weight: 2.5, fillOpacity: 0.08, interactive: false });
 const shape = () => $('sh_circle').checked ? 'circle' : 'rect';
 const clampS = v => Math.min(MAX_SIDE, Math.max(50, +v || 800));
 const dims = () => shape() === 'circle' ? [clampS($('w').value), clampS($('w').value)] : [clampS($('w').value), clampS($('h').value)];
@@ -887,8 +887,8 @@ function drawPreview() {
   g.lineCap = g.lineJoin = 'round';
   for (const r of model.roads) { g.strokeStyle = r.cls === 'path' ? '#dcdcd6' : '#e9e7e1'; g.lineWidth = Math.max(1, r.width * k); path(r.pts); g.stroke(); }
   g.strokeStyle = '#555'; g.lineWidth = Math.max(1, 1.2 * devicePixelRatio); g.setLineDash([4, 3]); for (const r of model.rails) { path(r.pts); g.stroke(); } g.setLineDash([]);
-  g.fillStyle = '#2a2a2a'; for (const b of model.buildings) { g.beginPath(); for (const r of [b.outer, ...b.holes]) r.forEach((p, i) => { const q = T(p); i ? g.lineTo(...q) : g.moveTo(...q); }); g.closePath(); g.fill('evenodd'); }
-  g.restore(); g.strokeStyle = '#ff4b1f'; g.lineWidth = 2 * devicePixelRatio; path(model.clip, true); g.stroke();
+  g.fillStyle = '#1B2447'; for (const b of model.buildings) { g.beginPath(); for (const r of [b.outer, ...b.holes]) r.forEach((p, i) => { const q = T(p); i ? g.lineTo(...q) : g.moveTo(...q); }); g.closePath(); g.fill('evenodd'); }
+  g.restore(); g.strokeStyle = '#4A6AA8'; g.lineWidth = 2 * devicePixelRatio; path(model.clip, true); g.stroke();
 }
 
 function save(text, ext) {

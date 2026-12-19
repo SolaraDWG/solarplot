@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solarplot — free CAD, BIM &amp; 3D site models</title>
+<meta name="description" content="Pick any area on the map and download buildings, streets, water, green areas, terrain and contours as DXF (AutoCAD, Rhino), IFC (Archicad, Revit) or OBJ (3D). Free, open data from OpenStreetMap.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{--bg:#fff;--ink:#141414;--mute:#6b6b6b;--line:#e3e3e3;--acc:#ff4b1f;--soft:#f4f4f2}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 "Schibsted Grotesk",system-ui,sans-serif;display:grid;grid-template-columns:360px 1fr;grid-template-rows:100%}
+aside{overflow-y:auto;border-right:1px solid var(--line);padding:22px 22px 28px;display:flex;flex-direction:column;gap:18px}
+h1{font-size:28px;line-height:1.05;margin:0;font-weight:800;letter-spacing:-.02em}
+h1 span{color:var(--acc)}
+.sub{margin:6px 0 0;color:var(--mute);font-size:14px}
+h2{font-size:13px;font-weight:600;margin:0 0 8px;color:var(--mute)}
+section{display:flex;flex-direction:column}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+input,select,button{font:inherit;font-size:16px}
+input[type=text],input[type=number],select{width:100%;padding:9px 11px;border:1px solid #cfcfcf;border-radius:8px;background:#fff;color:var(--ink)}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button{border:0;border-radius:8px;padding:10px 14px;cursor:pointer;background:var(--soft);color:var(--ink);font-weight:600;min-height:44px}
+button.main{background:var(--ink);color:#fff;width:100%}
+button.dl{background:var(--acc);color:#fff;flex:1}
+button:disabled{opacity:.4;cursor:not-allowed}
+label.ck{display:flex;align-items:center;gap:9px;padding:5px 0;cursor:pointer}
+label.ck input{width:18px;height:18px;accent-color:var(--acc)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid2 label{font-size:13px;color:var(--mute)}
+#status{font-size:14px;min-height:21px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:9px;padding:3px}
+.seg label{cursor:pointer}.seg input{position:absolute;opacity:0}
+.seg span{display:block;text-align:center;padding:8px;border-radius:7px;font-weight:600;font-size:14px}
+.seg input:checked+span{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.seg input:focus-visible+span{outline:2px solid var(--acc)}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.presets button{min-height:34px;padding:5px 10px;font-size:13px;font-weight:600}
+#status.err{color:#c0181f}
+.bar{height:4px;background:var(--soft);border-radius:4px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+#stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:13px}
+#stats div{background:var(--soft);border-radius:8px;padding:7px 9px}
+#stats b{display:block;font-size:18px}
+#preview{width:100%;aspect-ratio:1;background:var(--soft);border-radius:10px;display:none}
+.mapwrap{position:relative}
+#map{position:absolute;inset:0}
+.hint{position:absolute;z-index:500;left:50%;top:14px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:7px 14px;border-radius:30px;font-size:13px;pointer-events:none;white-space:nowrap}
+.size{position:absolute;z-index:500;right:14px;bottom:24px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;font-weight:600}
+.why{font-size:12px;color:var(--mute);font-style:italic;margin:auto 0 -10px}
+footer{font-size:12px;color:var(--mute)}
+footer a{color:inherit}
+details summary{cursor:pointer;font-weight:600;font-size:14px}
+details p{font-size:13px;color:var(--mute);margin:6px 0}
+@media(max-width:760px){body{grid-template-columns:1fr;grid-template-rows:55vh auto}.mapwrap{order:-1}aside{border-right:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<aside>
+  <div>
+    <h1>Solar<span>plot</span></h1>
+    <p class="sub">Pick an area, get the site as CAD, BIM and 3D. Buildings, streets, water, greenery, terrain and contours, free, from open data.</p>
+  </div>
+
+  <section>
+    <h2>1 · Find the place</h2>
+    <form id="sform" class="row">
+      <input id="q" type="text" placeholder="City, address or lat, lon" autocomplete="off">
+      <button type="submit">Go</button>
+    </form>
+  </section>
+
+  <section>
+    <h2>2 · Shape and size (metres): pan the map to place it</h2>
+    <div class="seg" role="radiogroup" aria-label="Shape">
+      <label><input type="radio" name="shape" id="sh_rect" value="rect" checked><span>Rectangle</span></label>
+      <label><input type="radio" name="shape" id="sh_circle" value="circle"><span>Circle</span></label>
+    </div>
+    <div class="grid2" style="margin-top:8px">
+      <div><label for="w" id="wl">Width (E–W)</label><input id="w" type="number" min="50" max="3000" step="50" value="800"></div>
+      <div id="hbox"><label for="h">Height (N–S)</label><input id="h" type="number" min="50" max="3000" step="50" value="800"></div>
+    </div>
+    <div class="presets" id="presets"></div>
+  </section>
+
+  <section>
+    <h2>3 · What to include</h2>
+    <label class="ck"><input type="checkbox" id="l_buildings" checked> Buildings (3D, heights from OSM)</label>
+    <label class="ck"><input type="checkbox" id="l_roads" checked> Streets &amp; paths</label>
+    <label class="ck"><input type="checkbox" id="l_rail" checked> Railways &amp; tram</label>
+    <label class="ck"><input type="checkbox" id="l_water" checked> Water</label>
+    <label class="ck"><input type="checkbox" id="l_green" checked> Parks &amp; green areas</label>
+    <label class="ck"><input type="checkbox" id="l_terrain" checked> Terrain mesh</label>
+    <label class="ck"><input type="checkbox" id="l_contours" checked> Contour lines</label>
+    <div class="grid2" style="margin-top:6px">
+      <div><label for="ci">Contour interval</label><select id="ci"><option>0.5</option><option>1</option><option selected>2</option><option>5</option><option>10</option></select></div>
+      <div><label for="dh">Default building height</label><input id="dh" type="number" min="3" max="60" step="1" value="9"></div>
+      <div><label for="ts">Terrain spacing (m)</label><select id="ts"><option>5</option><option selected>10</option><option>20</option><option>30</option></select></div>
+      <div><label for="zm">Heights</label><select id="zm"><option value="rel" selected>Relative (lowest = 0)</option><option value="sea">Above sea level</option></select></div>
+    </div>
+  </section>
+
+  <section>
+    <button class="main" id="go">Get site data</button>
+    <div id="status" role="status" style="margin-top:8px"></div>
+    <div class="bar"><i id="prog"></i></div>
+  </section>
+
+  <section id="result" hidden>
+    <div id="stats"></div>
+    <canvas id="preview" style="margin-top:10px"></canvas>
+    <div class="row" style="margin-top:10px">
+      <button class="dl" id="dxf">Download DXF</button>
+      <button class="dl" id="obj">Download OBJ</button>
+      <button class="dl" id="ifc">IFC · Archicad</button>
+    </div>
+    <p class="sub" style="font-size:13px">DXF opens in AutoCAD, Rhino, ArchiCAD, Revit and QGIS. To get DWG, save as DWG in AutoCAD. OBJ is for Blender, Rhino, 3ds Max and SketchUp. IFC is for Archicad, Revit and other BIM tools: buildings come in as real extruded elements with their height. 1 unit = 1 metre.</p>
+  </section>
+
+  <details>
+    <summary>About the data</summary>
+    <p>Buildings, streets, water and green come from OpenStreetMap. Building heights use the <i>height</i> or <i>building:levels</i> tags. Where they're missing, the default height above is used. Roofs are flat.</p>
+    <p>Terrain comes from the open AWS Terrain Tiles (SRTM and other sources, roughly 10–30 m accuracy). It's good for site context, not for survey work.</p>
+    <p>Tunnels are left out. A building is included whole if its centre is inside the shape. Everything else is cut exactly at the edge.</p>
+  </details>
+
+  <p class="why">Why this exists: I love the sites that sell free open map data back to you at absurd prices. Got fed up, built my own.</p>
+  <footer>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, ODbL. Terrain: <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">AWS Terrain Tiles</a>. Downloads carry the same attribution.</footer>
+</aside>
+
+<div class="mapwrap">
+  <div id="map"></div>
+  <div class="hint">Pan and zoom the map. The orange shape is what you'll download</div>
+  <div class="size" id="sizeLbl"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/earcut@2.2.4/dist/earcut.min.js"></script>
+<script>
+/* Solarplot — core engine (no DOM).
+   OSM (Overpass JSON, "out geom") + terrain sampler  ->  model  ->  DXF (R12) / OBJ
+   Units: metres. Origin (0,0) = south-west corner of the selected box. */
+(function (root) {
+  'use strict';
+  const R = 6378137, D = Math.PI / 180;
+
+  // ---------- projection ----------
+  function bboxAround(lat, lon, W, H) {
+    const dLat = (H / 2) / (R * D), dLon = (W / 2) / (R * D * Math.cos(lat * D));
+    return { s: lat - dLat, n: lat + dLat, w: lon - dLon, e: lon + dLon };
+  }
+  function projector(b) {
+    const lat0 = (b.s + b.n) / 2, kx = R * D * Math.cos(lat0 * D), ky = R * D;
+    return {
+      fwd: (lon, lat) => [(lon - b.w) * kx, (lat - b.s) * ky],
+      inv: (x, y) => [b.w + x / kx, b.s + y / ky],
+      W: (b.e - b.w) * kx, H: (b.n - b.s) * ky
+    };
+  }
+
+  // ---------- Overpass query ----------
+  function overpassQuery(b, L) {
+    const bb = `(${b.s.toFixed(6)},${b.w.toFixed(6)},${b.n.toFixed(6)},${b.e.toFixed(6)})`;
+    const q = [];
+    const W = (sel) => q.push(`way${sel}${bb};`), Rl = (sel) => q.push(`relation${sel}${bb};`);
+    if (L.buildings) { W('["building"]'); Rl('["building"]["type"="multipolygon"]'); }
+    if (L.roads) W('["highway"]');
+    if (L.rail) W('["railway"~"^(rail|tram|light_rail|subway|narrow_gauge|monorail|funicular)$"]');
+    if (L.water) {
+      W('["natural"="water"]'); Rl('["natural"="water"]');
+      W('["waterway"]'); Rl('["waterway"="riverbank"]');
+      W('["landuse"~"^(reservoir|basin)$"]');
+    }
+    if (L.green) {
+      const lei = '["leisure"~"^(park|garden|pitch|playground|nature_reserve)$"]';
+      const lu = '["landuse"~"^(grass|forest|meadow|recreation_ground|village_green|cemetery|orchard|vineyard)$"]';
+      const nat = '["natural"~"^(wood|scrub|grassland|heath)$"]';
+      W(lei); Rl(lei); W(lu); Rl(lu); W(nat); Rl(nat);
+    }
+    return `[out:json][timeout:120];(${q.join('')});out geom;`;
+  }
+
+  // ---------- helpers ----------
+  const HW = {
+    motorway: ['major', 22], trunk: ['major', 18], primary: ['major', 14], secondary: ['major', 12],
+    motorway_link: ['major', 8], trunk_link: ['major', 8], primary_link: ['major', 8], secondary_link: ['major', 7],
+    tertiary: ['minor', 9], tertiary_link: ['minor', 6], residential: ['minor', 7], unclassified: ['minor', 6],
+    living_street: ['minor', 5], service: ['minor', 4], road: ['minor', 6], busway: ['minor', 6],
+    pedestrian: ['path', 5], footway: ['path', 2], path: ['path', 1.5], cycleway: ['path', 2],
+    steps: ['path', 2], track: ['path', 3], bridleway: ['path', 2]
+  };
+  const GREEN = {
+    leisure: /^(park|garden|pitch|playground|nature_reserve)$/,
+    landuse: /^(grass|forest|meadow|recreation_ground|village_green|cemetery|orchard|vineyard)$/,
+    natural: /^(wood|scrub|grassland|heath)$/
+  };
+  function num(v) {
+    if (v == null) return NaN;
+    const m = String(v).replace(',', '.').match(/-?\d+(\.\d+)?/);
+    return m ? parseFloat(m[0]) : NaN;
+  }
+  const same = (a, b) => Math.abs(a[0] - b[0]) < 1e-9 && Math.abs(a[1] - b[1]) < 1e-9;
+  function area(r) { let s = 0; for (let i = 0, n = r.length; i < n; i++) { const a = r[i], b = r[(i + 1) % n]; s += a[0] * b[1] - b[0] * a[1]; } return s / 2; }
+  function dedupe(r) { const o = []; for (const p of r) if (!o.length || !same(o[o.length - 1], p)) o.push(p); if (o.length > 1 && same(o[0], o[o.length - 1])) o.pop(); return o; }
+  function orient(r, ccw) { return (area(r) > 0) === ccw ? r : r.slice().reverse(); }
+  function inside(pt, r) {
+    let c = false;
+    for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+      const a = r[i], b = r[j];
+      if ((a[1] > pt[1]) !== (b[1] > pt[1]) && pt[0] < (b[0] - a[0]) * (pt[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c;
+    }
+    return c;
+  }
+  function centroid(r) { let x = 0, y = 0; for (const p of r) { x += p[0]; y += p[1]; } return [x / r.length, y / r.length]; }
+
+  // join open member ways into closed rings
+  function assemble(parts) {
+    const k = p => p[0].toFixed(7) + ',' + p[1].toFixed(7);
+    const open = parts.filter(p => p.length > 1).map(p => p.slice()), rings = [];
+    while (open.length) {
+      let cur = open.shift(), guard = 0;
+      while (k(cur[0]) !== k(cur[cur.length - 1]) && guard++ < 5000) {
+        const end = k(cur[cur.length - 1]); let idx = -1, rev = false;
+        for (let i = 0; i < open.length; i++) {
+          const o = open[i];
+          if (k(o[0]) === end) { idx = i; break; }
+          if (k(o[o.length - 1]) === end) { idx = i; rev = true; break; }
+        }
+        if (idx < 0) break;
+        let o = open.splice(idx, 1)[0]; if (rev) o = o.reverse();
+        cur = cur.concat(o.slice(1));
+      }
+      if (cur.length >= 4 && k(cur[0]) === k(cur[cur.length - 1])) rings.push(cur);
+    }
+    return rings;
+  }
+
+  // ---------- clipping to a convex boundary K (CCW): rectangle or circle ----------
+  function boundary(shape, W, H) {
+    if (shape !== 'circle') return [[0, 0], [W, 0], [W, H], [0, H]];
+    const K = [], r = Math.min(W, H) / 2, n = 128;
+    for (let i = 0; i < n; i++) { const a = i / n * 2 * Math.PI; K.push([W / 2 + r * Math.cos(a), H / 2 + r * Math.sin(a)]); }
+    return K;
+  }
+  const side = (p, q, x) => (q[0] - p[0]) * (x[1] - p[1]) - (q[1] - p[1]) * (x[0] - p[0]);   // >=0 = inside (left)
+  function insideK(pt, K) { for (let i = 0; i < K.length; i++) if (side(K[i], K[(i + 1) % K.length], pt) < -1e-9) return false; return true; }
+  function clipSeg(a, b, K) {
+    let t0 = 0, t1 = 1; const dx = b[0] - a[0], dy = b[1] - a[1];
+    for (let i = 0; i < K.length; i++) {
+      const p = K[i], q = K[(i + 1) % K.length], nx = -(q[1] - p[1]), ny = q[0] - p[0];
+      const num = nx * (a[0] - p[0]) + ny * (a[1] - p[1]), den = nx * dx + ny * dy;
+      if (den === 0) { if (num < 0) return null; continue; }
+      const t = -num / den;
+      if (den > 0) { if (t > t0) t0 = t; } else if (t < t1) t1 = t;
+      if (t0 > t1) return null;
+    }
+    return [[a[0] + t0 * dx, a[1] + t0 * dy], [a[0] + t1 * dx, a[1] + t1 * dy], t1 === 1];
+  }
+  function clipLine(pts, K) {
+    const runs = []; let cur = null;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const c = clipSeg(pts[i], pts[i + 1], K);
+      if (!c) { cur = null; continue; }
+      const [a, b, bIn] = c;
+      if (cur && Math.hypot(cur[cur.length - 1][0] - a[0], cur[cur.length - 1][1] - a[1]) < 1e-6) cur.push(b);
+      else { cur = [a, b]; runs.push(cur); }
+      if (!bIn) cur = null;
+    }
+    return runs.filter(r => r.length > 1 && Math.hypot(r[r.length - 1][0] - r[0][0], r[r.length - 1][1] - r[0][1]) > 1e-3);
+  }
+  function clipPoly(r, K) {
+    let out = r;
+    for (let e = 0; e < K.length && out.length; e++) {
+      const p = K[e], q = K[(e + 1) % K.length], inp = out; out = [];
+      for (let i = 0; i < inp.length; i++) {
+        const cur = inp[i], prev = inp[(i + inp.length - 1) % inp.length], fc = side(p, q, cur), fp = side(p, q, prev);
+        const X = () => { const t = fp / (fp - fc); return [prev[0] + (cur[0] - prev[0]) * t, prev[1] + (cur[1] - prev[1]) * t]; };
+        if (fc >= 0) { if (fp < 0) out.push(X()); out.push(cur); }
+        else if (fp >= 0) out.push(X());
+      }
+    }
+    out = dedupe(out);
+    return out.length >= 3 && Math.abs(area(out)) > 0.01 ? out : null;
+  }
+
+  // ---------- OSM -> features ----------
+  function extract(json, b, opt) {
+    const P = projector(b), W = P.W, H = P.H;
+    const K = boundary(opt.shape, W, H);
+    const m = { W, H, clip: K, shape: opt.shape === 'circle' ? 'circle' : 'rect', bbox: b, buildings: [], roads: [], rails: [], waterways: [], water: [], green: [] };
+    const xy = g => g.filter(Boolean).map(p => P.fwd(p.lon, p.lat));
+    const lvlH = opt.levelHeight || 3.2, defH = opt.defaultHeight || 9;
+
+    for (const el of (json.elements || [])) {
+      const t = el.tags || {};
+      let line = null, polys = null;
+      if (el.type === 'way' && el.geometry && el.geometry.length > 1) {
+        line = xy(el.geometry);
+        const closed = el.nodes ? el.nodes[0] === el.nodes[el.nodes.length - 1] : same(line[0], line[line.length - 1]);
+        if (closed) { const r = dedupe(line); if (r.length >= 3) polys = [{ outer: r, holes: [] }]; }
+      } else if (el.type === 'relation' && el.members) {
+        const outs = [], ins = [];
+        for (const mb of el.members) {
+          if (mb.type !== 'way' || !mb.geometry) continue;
+          (mb.role === 'inner' ? ins : outs).push(xy(mb.geometry));
+        }
+        const oR = assemble(outs).map(dedupe).filter(r => r.length >= 3);
+        const iR = assemble(ins).map(dedupe).filter(r => r.length >= 3);
+        polys = oR.map(o => ({ outer: o, holes: [] }));
+        for (const h of iR) { const p = polys.find(pp => inside(h[0], pp.outer)); if (p) p.holes.push(h); }
+      }
+      const tunnel = t.tunnel && t.tunnel !== 'no';
+
+      if (t.building && t.building !== 'no') {
+        if (!polys) continue;
+        let h = num(t.height);
+        if (!(h > 0)) { const l = num(t['building:levels']); if (l > 0) h = l * lvlH + (num(t['roof:levels']) > 0 ? num(t['roof:levels']) * lvlH * 0.5 : 0); }
+        const tagged = h > 0; if (!tagged) h = defH;
+        for (const p of polys) {
+          const c = centroid(p.outer);
+          if (!insideK(c, K)) continue;   // keep whole buildings whose centre is inside
+          m.buildings.push({ outer: orient(p.outer, true), holes: p.holes.map(hh => orient(hh, false)), height: h, tagged });
+        }
+        continue;
+      }
+      if (t.highway && el.type === 'way') {
+        const c = HW[t.highway]; if (!c || tunnel) continue;
+        let w = num(t.width); if (!(w > 0 && w < 80)) w = c[1];
+        for (const run of clipLine(line, K)) m.roads.push({ pts: run, cls: c[0], width: w, type: t.highway });
+        continue;
+      }
+      if (t.railway && el.type === 'way') {
+        if (tunnel) continue;
+        for (const run of clipLine(line, K)) m.rails.push({ pts: run, type: t.railway });
+        continue;
+      }
+      const isWaterPoly = t.natural === 'water' || t.waterway === 'riverbank' || /^(reservoir|basin)$/.test(t.landuse || '');
+      if (isWaterPoly && polys) { pushArea(m.water, polys, K); continue; }
+      if (t.waterway && el.type === 'way' && /^(river|stream|canal|drain|ditch)$/.test(t.waterway)) {
+        if (tunnel) continue;
+        for (const run of clipLine(line, K)) m.waterways.push({ pts: run, type: t.waterway });
+        continue;
+      }
+      if (polys && (GREEN.leisure.test(t.leisure || '') || GREEN.landuse.test(t.landuse || '') || GREEN.natural.test(t.natural || ''))) {
+        pushArea(m.green, polys, K);
+      }
+    }
+    return m;
+  }
+  function pushArea(list, polys, K) {
+    for (const p of polys) {
+      const o = clipPoly(p.outer, K); if (!o) continue;
+      list.push({ outer: orient(o, true), holes: p.holes.map(h => clipPoly(h, K)).filter(Boolean).map(h => orient(h, false)) });
+    }
+  }
+
+  // ---------- terrain ----------
+  function makeGrid(W, H, step, sample) {
+    const nx = Math.max(2, Math.round(W / step) + 1), ny = Math.max(2, Math.round(H / step) + 1);
+    const sx = W / (nx - 1), sy = H / (ny - 1), z = new Float32Array(nx * ny);
+    let min = Infinity, max = -Infinity;
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      let v = sample(i * sx, j * sy); if (!isFinite(v)) v = 0;
+      z[j * nx + i] = v; if (v < min) min = v; if (v > max) max = v;
+    }
+    return { nx, ny, sx, sy, z, min, max };
+  }
+  function gridAt(g, x, y) {
+    const fx = Math.min(Math.max(x / g.sx, 0), g.nx - 1.000001), fy = Math.min(Math.max(y / g.sy, 0), g.ny - 1.000001);
+    const i = Math.floor(fx), j = Math.floor(fy), u = fx - i, v = fy - j, n = g.nx, z = g.z;
+    return z[j * n + i] * (1 - u) * (1 - v) + z[j * n + i + 1] * u * (1 - v) + z[(j + 1) * n + i] * (1 - u) * v + z[(j + 1) * n + i + 1] * u * v;
+  }
+  function contours(g, interval, zOff) {
+    const out = [], n = g.nx;
+    for (let lv = Math.ceil(g.min / interval) * interval; lv <= g.max; lv += interval) {
+      const L = lv + 1e-6, segs = [];
+      for (let j = 0; j < g.ny - 1; j++) for (let i = 0; i < n - 1; i++) {
+        const P = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]];
+        const V = P.map(p => g.z[p[1] * n + p[0]]);
+        const up = V.map(v => v >= L);
+        if (up[0] === up[1] && up[1] === up[2] && up[2] === up[3]) continue;
+        const cr = [];
+        for (let e = 0; e < 4; e++) {
+          const a = e, b = (e + 1) % 4;
+          if (up[a] !== up[b]) {
+            const t = (lv - V[a]) / (V[b] - V[a]);
+            cr[e] = [(P[a][0] + (P[b][0] - P[a][0]) * t) * g.sx, (P[a][1] + (P[b][1] - P[a][1]) * t) * g.sy];
+          }
+        }
+        const ks = cr.map((c, e) => c ? e : -1).filter(e => e >= 0);
+        if (ks.length === 2) segs.push([cr[ks[0]], cr[ks[1]]]);
+        else if (ks.length === 4) {
+          const mid = (V[0] + V[1] + V[2] + V[3]) / 4 >= L;
+          if (mid === up[0]) { segs.push([cr[0], cr[1]], [cr[2], cr[3]]); }
+          else { segs.push([cr[3], cr[0]], [cr[1], cr[2]]); }
+        }
+      }
+      for (const pts of joinSegs(segs)) out.push({ level: lv, z: lv - zOff, pts });
+    }
+    return out;
+  }
+  function joinSegs(segs) {
+    const k = p => p[0].toFixed(3) + ',' + p[1].toFixed(3), ends = new Map();
+    segs.forEach((s, i) => { for (const p of s) { const kk = k(p); if (!ends.has(kk)) ends.set(kk, []); ends.get(kk).push(i); } });
+    const used = new Uint8Array(segs.length), lines = [];
+    for (let i = 0; i < segs.length; i++) {
+      if (used[i]) continue; used[i] = 1;
+      let head = [segs[i][0]], tail = [segs[i][1]];
+      for (const side of [tail, head]) {
+        for (;;) {
+          const tip = side[side.length - 1], tk = k(tip);
+          const c = (ends.get(tk) || []).find(j => !used[j]); if (c == null) break;
+          used[c] = 1; const s = segs[c]; side.push(k(s[0]) === tk ? s[1] : s[0]);
+        }
+      }
+      lines.push(head.reverse().concat(tail));
+    }
+    return lines;
+  }
+
+  // ---------- model ----------
+  // sampler(lon,lat) -> metres a.s.l., or null for flat
+  function buildModel(json, b, opt, sampler) {
+    const m = extract(json, b, opt), P = projector(b);
+    m.grid = null; m.zOff = 0; m.contours = [];
+    if (sampler) {
+      const step = Math.max(opt.terrainStep || 10, Math.max(m.W, m.H) / (opt.maxCells || 220));
+      m.grid = makeGrid(m.W, m.H, step, (x, y) => { const ll = P.inv(x, y); return sampler(ll[0], ll[1]); });
+      m.zOff = opt.seaLevel ? 0 : Math.floor(m.grid.min);
+      if (opt.contours) m.contours = contours(m.grid, opt.contourInterval || 2, m.zOff).flatMap(cn => clipLine(cn.pts, m.clip).map(pts => ({ level: cn.level, z: cn.z, pts })));
+    }
+    m.inTri = (...ps) => m.shape === 'rect' || insideK([(ps[0][0] + ps[1][0] + ps[2][0]) / 3, (ps[0][1] + ps[1][1] + ps[2][1]) / 3], m.clip);
+    m.elev = (x, y) => m.grid ? gridAt(m.grid, x, y) - m.zOff : 0;
+    const step = m.grid ? Math.min(m.grid.sx, m.grid.sy) : Infinity;
+    for (const rd of m.roads) {   // extra vertices so 3D streets follow the terrain
+      const o = [rd.pts[0]];
+      for (let i = 1; i < rd.pts.length; i++) {
+        const a = rd.pts[i - 1], b = rd.pts[i], n = Math.min(200, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / step));
+        for (let k = 1; k <= n; k++) o.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]);
+        if (n < 1) o.push(b);
+      }
+      rd.dense = o;
+    }
+    for (const bd of m.buildings) bd.base = Math.min(...bd.outer.map(p => m.elev(p[0], p[1])));
+    m.stats = {
+      buildings: m.buildings.length, roads: m.roads.length, rails: m.rails.length,
+      water: m.water.length + m.waterways.length, green: m.green.length, contours: m.contours.length,
+      terrain: m.grid ? `${m.grid.nx}×${m.grid.ny} pts, ${m.grid.min.toFixed(1)}–${m.grid.max.toFixed(1)} m a.s.l.` : 'off'
+    };
+    return m;
+  }
+
+  // ---------- triangulation ----------
+  function tris(outer, holes, earcut) {
+    const flat = [], hi = [], pts = [];
+    for (const p of outer) { flat.push(p[0], p[1]); pts.push(p); }
+    for (const h of holes) { hi.push(pts.length); for (const p of h) { flat.push(p[0], p[1]); pts.push(p); } }
+    const idx = earcut(flat, hi.length ? hi : null, 2), out = [];
+    for (let i = 0; i < idx.length; i += 3) {
+      let a = idx[i], b = idx[i + 1], c = idx[i + 2];
+      const A = pts[a], B = pts[b], C = pts[c];
+      if ((B[0] - A[0]) * (C[1] - A[1]) - (C[0] - A[0]) * (B[1] - A[1]) < 0) { const t = b; b = c; c = t; }
+      out.push([a, b, c]);   // CCW seen from above
+    }
+    return { pts, tris: out };
+  }
+  function ribbon(pts, w) {
+    const L = [], Rr = [], h = w / 2;
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i], a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
+      let dx = b[0] - a[0], dy = b[1] - a[1]; const l = Math.hypot(dx, dy) || 1; dx /= l; dy /= l;
+      let s = h;
+      if (i > 0 && i < pts.length - 1) {   // miter, limited
+        const d1 = [p[0] - a[0], p[1] - a[1]], l1 = Math.hypot(...d1) || 1;
+        const cos = (d1[0] / l1) * dx + (d1[1] / l1) * dy; s = h / Math.max(0.5, Math.sqrt((1 + cos) / 2));
+      }
+      L.push([p[0] - dy * s, p[1] + dx * s]); Rr.push([p[0] + dy * s, p[1] - dx * s]);
+    }
+    return [L, Rr];
+  }
+
+  // ---------- DXF (R12, ASCII) ----------
+  const LAYERS = [
+    ['BOUNDARY', 1], ['INFO', 7], ['BUILDINGS_2D', 7], ['BUILDINGS_3D', 8], ['ROADS_MAJOR', 6], ['ROADS_MINOR', 4],
+    ['PATHS', 9], ['ROADS_3D', 8], ['RAILWAYS', 5], ['WATERWAYS', 5], ['WATER', 5], ['GREEN', 3],
+    ['TERRAIN', 9], ['CONTOURS', 8], ['CONTOURS_MAJOR', 2]
+  ];
+  function toDXF(m, opt, earcut) {
+    const o = [], f = v => (Math.round(v * 1000) / 1000).toString();
+    const p = (c, v) => { o.push(c, v); };
+    const poly = (ly, pts, closed, z3) => {   // z3: array of z per pt (3D) or number (2D elevation)
+      const is3 = Array.isArray(z3);
+      p(0, 'POLYLINE'); p(8, ly); p(66, 1); p(10, 0); p(20, 0); p(30, is3 ? 0 : f(z3 || 0)); p(70, (closed ? 1 : 0) | (is3 ? 8 : 0));
+      pts.forEach((q, i) => { p(0, 'VERTEX'); p(8, ly); p(10, f(q[0])); p(20, f(q[1])); p(30, is3 ? f(z3[i]) : f(z3 || 0)); if (is3) p(70, 32); });
+      p(0, 'SEQEND'); p(8, ly);
+    };
+    const face = (ly, a, b, c, d) => {
+      d = d || c; p(0, '3DFACE'); p(8, ly);
+      [a, b, c, d].forEach((q, i) => { p(10 + i, f(q[0])); p(20 + i, f(q[1])); p(30 + i, f(q[2])); });
+    };
+    const text = (ly, x, y, h, s) => { p(0, 'TEXT'); p(8, ly); p(10, f(x)); p(20, f(y)); p(30, 0); p(40, f(h)); p(1, s); };
+
+    const zmax = Math.max(0, ...m.buildings.map(b => b.base + b.height), m.grid ? m.grid.max - m.zOff : 0);
+    p(0, 'SECTION'); p(2, 'HEADER'); p(9, '$ACADVER'); p(1, 'AC1009');
+    p(9, '$EXTMIN'); p(10, 0); p(20, f(-m.H * 0.06)); p(30, 0); p(9, '$EXTMAX'); p(10, f(m.W)); p(20, f(m.H)); p(30, f(zmax)); p(0, 'ENDSEC');
+    p(0, 'SECTION'); p(2, 'TABLES');
+    p(0, 'TABLE'); p(2, 'LTYPE'); p(70, 1); p(0, 'LTYPE'); p(2, 'CONTINUOUS'); p(70, 0); p(3, 'Solid line'); p(72, 65); p(73, 0); p(40, 0); p(0, 'ENDTAB');
+    p(0, 'TABLE'); p(2, 'LAYER'); p(70, LAYERS.length);
+    for (const [n, c] of LAYERS) { p(0, 'LAYER'); p(2, n); p(70, 0); p(62, c); p(6, 'CONTINUOUS'); }
+    p(0, 'ENDTAB'); p(0, 'ENDSEC');
+    p(0, 'SECTION'); p(2, 'ENTITIES');
+
+    poly('BOUNDARY', m.clip, true, 0);
+    const b = m.bbox, th = Math.max(2, m.W / 160);
+    text('INFO', 0, -th * 2, th, `Map data (c) OpenStreetMap contributors, ODbL - openstreetmap.org/copyright. Terrain: AWS Terrain Tiles (Mapzen).`);
+    text('INFO', 0, -th * 3.6, th, `Units: metres. Origin (0,0) = SW corner lat ${b.s.toFixed(6)}, lon ${b.w.toFixed(6)}. ${m.shape === 'circle' ? 'Circle, diameter ' + Math.round(m.W) + ' m' : 'Box ' + Math.round(m.W) + ' x ' + Math.round(m.H) + ' m'}. Z ${opt.seaLevel ? 'above sea level' : 'relative, 0 = ' + m.zOff + ' m a.s.l.'}.`);
+
+    for (const g of m.green) { poly('GREEN', g.outer, true, 0); g.holes.forEach(h => poly('GREEN', h, true, 0)); }
+    for (const w of m.water) { poly('WATER', w.outer, true, 0); w.holes.forEach(h => poly('WATER', h, true, 0)); }
+    for (const w of m.waterways) poly('WATERWAYS', w.pts, false, 0);
+    for (const r of m.rails) poly('RAILWAYS', r.pts, false, 0);
+    for (const r of m.roads) poly(r.cls === 'major' ? 'ROADS_MAJOR' : r.cls === 'minor' ? 'ROADS_MINOR' : 'PATHS', r.pts, false, 0);
+    for (const c of m.contours) poly((Math.round(c.level / (opt.contourInterval || 2)) % 5 === 0) ? 'CONTOURS_MAJOR' : 'CONTOURS', c.pts, false, c.z);
+
+    for (const bd of m.buildings) {
+      poly('BUILDINGS_2D', bd.outer, true, 0); bd.holes.forEach(h => poly('BUILDINGS_2D', h, true, 0));
+      if (opt.buildings3d === false) continue;
+      const z0 = bd.base, z1 = bd.base + bd.height;
+      for (const ring of [bd.outer, ...bd.holes]) for (let i = 0; i < ring.length; i++) {
+        const a = ring[i], c = ring[(i + 1) % ring.length];
+        face('BUILDINGS_3D', [a[0], a[1], z0], [c[0], c[1], z0], [c[0], c[1], z1], [a[0], a[1], z1]);
+      }
+      const T = tris(bd.outer, bd.holes, earcut);
+      for (const t of T.tris) face('BUILDINGS_3D', ...t.map(i => [T.pts[i][0], T.pts[i][1], z1]));
+    }
+    if (m.grid && opt.terrainMesh !== false) {
+      const g = m.grid, z = (i, j) => g.z[j * g.nx + i] - m.zOff;
+      for (let j = 0; j < g.ny - 1; j++) for (let i = 0; i < g.nx - 1; i++) {
+        const A = [i * g.sx, j * g.sy, z(i, j)], B = [(i + 1) * g.sx, j * g.sy, z(i + 1, j)],
+          C = [(i + 1) * g.sx, (j + 1) * g.sy, z(i + 1, j + 1)], Dd = [i * g.sx, (j + 1) * g.sy, z(i, j + 1)];
+        if (m.inTri(A, B, C)) face('TERRAIN', A, B, C); if (m.inTri(A, C, Dd)) face('TERRAIN', A, C, Dd);
+      }
+    }
+    if (m.grid && opt.roads3d !== false) {
+      for (const r of m.roads) {
+        const [Lf, Rt] = ribbon(r.dense || r.pts, r.width), e = q => m.elev(q[0], q[1]) + 0.08;
+        for (let i = 0; i < Lf.length - 1; i++)
+          face('ROADS_3D', [...Lf[i], e(Lf[i])], [...Rt[i], e(Rt[i])], [...Rt[i + 1], e(Rt[i + 1])], [...Lf[i + 1], e(Lf[i + 1])]);
+      }
+    }
+    p(0, 'ENDSEC'); p(0, 'EOF');
+    let s = ''; for (let i = 0; i < o.length; i += 2) s += o[i] + '\n' + o[i + 1] + '\n';
+    return s;
+  }
+
+  // ---------- OBJ (Y-up) ----------
+  function toOBJ(m, opt, earcut) {
+    const out = ['# Solarplot site model - metres, Y up. Map data (c) OpenStreetMap contributors (ODbL). Terrain: AWS Terrain Tiles.'];
+    let n = 0; const f = v => (Math.round(v * 1000) / 1000).toString();
+    const V = (x, y, z) => { out.push(`v ${f(x)} ${f(z)} ${f(-y)}`); return ++n; };
+    const F = (...ids) => out.push('f ' + ids.join(' '));
+    const drapeArea = (name, list, dz) => {
+      if (!list.length) return; out.push('o ' + name);
+      for (const a of list) {
+        const T = tris(a.outer, a.holes, earcut), ids = T.pts.map(p => V(p[0], p[1], m.elev(p[0], p[1]) + dz));
+        for (const t of T.tris) F(ids[t[0]], ids[t[1]], ids[t[2]]);
+      }
+    };
+    if (m.grid && opt.terrainMesh !== false) {
+      const g = m.grid; out.push('o terrain'); const base = n + 1;
+      for (let j = 0; j < g.ny; j++) for (let i = 0; i < g.nx; i++) V(i * g.sx, j * g.sy, g.z[j * g.nx + i] - m.zOff);
+      for (let j = 0; j < g.ny - 1; j++) for (let i = 0; i < g.nx - 1; i++) {
+        const a = base + j * g.nx + i, b = a + 1, c = a + 1 + g.nx, d = a + g.nx, P = (ii, jj) => [ii * g.sx, jj * g.sy];
+        if (m.inTri(P(i, j), P(i + 1, j), P(i + 1, j + 1))) F(a, b, c); if (m.inTri(P(i, j), P(i + 1, j + 1), P(i, j + 1))) F(a, c, d);
+      }
+    }
+    drapeArea('water', m.water, 0.03);
+    drapeArea('green', m.green, 0.04);
+    if (m.roads.length) {
+      out.push('o roads');
+      for (const r of m.roads) {
+        const [Lf, Rt] = ribbon(r.dense || r.pts, r.width), e = q => m.elev(q[0], q[1]) + 0.08;
+        const li = Lf.map(q => V(q[0], q[1], e(q))), ri = Rt.map(q => V(q[0], q[1], e(q)));
+        for (let i = 0; i < li.length - 1; i++) F(ri[i], ri[i + 1], li[i + 1], li[i]);
+      }
+    }
+    if (m.buildings.length) {
+      out.push('o buildings');
+      for (const bd of m.buildings) {
+        const z0 = bd.base, z1 = bd.base + bd.height;
+        for (const ring of [bd.outer, ...bd.holes]) {
+          const lo = ring.map(q => V(q[0], q[1], z0)), hi = ring.map(q => V(q[0], q[1], z1));
+          for (let i = 0; i < ring.length; i++) { const j = (i + 1) % ring.length; F(lo[i], lo[j], hi[j], hi[i]); }
+        }
+        const T = tris(bd.outer, bd.holes, earcut);
+        const top = T.pts.map(q => V(q[0], q[1], z1)), bot = T.pts.map(q => V(q[0], q[1], z0));
+        for (const t of T.tris) { F(top[t[0]], top[t[1]], top[t[2]]); F(bot[t[0]], bot[t[2]], bot[t[1]]); }
+      }
+    }
+    return out.join('\n') + '\n';
+  }
+
+  // ---------- IFC4 (for Archicad, Revit, BIM tools) ----------
+  function toIFC(m, opt, earcut) {
+    const L = []; let id = 0;
+    const E = s => { L.push(`#${++id}=${s};`); return '#' + id; };
+    const r = v => { let x = Math.round(v * 1000) / 1000; if (Object.is(x, -0)) x = 0; const s = String(x); return /[.eE]/.test(s) ? s : s + '.'; };
+    const GA = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_$';
+    const gid = () => { let s = GA[Math.floor(Math.random() * 4)]; for (let i = 1; i < 22; i++) s += GA[Math.floor(Math.random() * 64)]; return `'${s}'`; };
+    const P3 = (x, y, z) => E(`IFCCARTESIANPOINT((${r(x)},${r(y)},${r(z)}))`);
+    const P2 = (x, y) => E(`IFCCARTESIANPOINT((${r(x)},${r(y)}))`);
+    const dms = v => { const s = v < 0 ? -1 : 1; let a = Math.abs(v); const d = Math.floor(a); a = (a - d) * 60; const mi = Math.floor(a); a = (a - mi) * 60; const se = Math.floor(a); const mic = Math.round((a - se) * 1e6); return `(${s * d},${s * mi},${s * se},${s * mic})`; };
+
+    const origin = P3(0, 0, 0), zDir = E('IFCDIRECTION((0.,0.,1.))'), xDir = E('IFCDIRECTION((1.,0.,0.))');
+    const wcs = E(`IFCAXIS2PLACEMENT3D(${origin},${zDir},${xDir})`);
+    const ctx = E(`IFCGEOMETRICREPRESENTATIONCONTEXT($,'Model',3,1.E-05,${wcs},$)`);
+    const body = E(`IFCGEOMETRICREPRESENTATIONSUBCONTEXT('Body','Model',*,*,*,*,${ctx},$,.MODEL_VIEW.,$)`);
+    const units = E(`IFCUNITASSIGNMENT((${E('IFCSIUNIT(*,.LENGTHUNIT.,$,.METRE.)')},${E('IFCSIUNIT(*,.AREAUNIT.,$,.SQUARE_METRE.)')},${E('IFCSIUNIT(*,.VOLUMEUNIT.,$,.CUBIC_METRE.)')},${E('IFCSIUNIT(*,.PLANEANGLEUNIT.,$,.RADIAN.)')}))`);
+    const proj = E(`IFCPROJECT(${gid()},$,'Site model',$,$,$,$,(${ctx}),${units})`);
+    const sitePl = E(`IFCLOCALPLACEMENT($,${wcs})`);
+    const site = E(`IFCSITE(${gid()},$,'Site',$,$,${sitePl},$,$,.ELEMENT.,${dms(m.bbox.s)},${dms(m.bbox.w)},${r(opt.seaLevel ? 0 : m.zOff)},$,$)`);
+    E(`IFCRELAGGREGATES(${gid()},$,$,$,${proj},(${site}))`);
+    const elPl = E(`IFCLOCALPLACEMENT(${sitePl},${wcs})`);
+
+    const styles = {};
+    const style = (name, c) => styles[name] || (styles[name] = E(`IFCSURFACESTYLE('${name}',.BOTH.,(${E(`IFCSURFACESTYLESHADING(${E(`IFCCOLOURRGB($,${r(c[0])},${r(c[1])},${r(c[2])})`)},0.)`)}))`));
+    const elems = [];
+    const proxy = (name, items, type, sty, props) => {
+      for (const it of items) E(`IFCSTYLEDITEM(${it},(${sty}),$)`);
+      const rep = E(`IFCSHAPEREPRESENTATION(${body},'Body','${type}',(${items.join(',')}))`);
+      const el = E(`IFCBUILDINGELEMENTPROXY(${gid()},$,'${name}',$,$,${elPl},${E(`IFCPRODUCTDEFINITIONSHAPE($,$,(${rep}))`)},$,$)`);
+      if (props) {
+        const ps = E(`IFCPROPERTYSET(${gid()},$,'OSM',$,(${props.join(',')}))`);
+        E(`IFCRELDEFINESBYPROPERTIES(${gid()},$,$,$,(${el}),${ps})`);
+      }
+      elems.push(el);
+    };
+    const mesh = (verts, faces) => {   // verts [[x,y,z]], faces [[a,b,c]] 0-based
+      if (!faces.length) return null;
+      const pl = E(`IFCCARTESIANPOINTLIST3D((${verts.map(v => `(${r(v[0])},${r(v[1])},${r(v[2])})`).join(',')}))`);
+      return E(`IFCTRIANGULATEDFACESET(${pl},$,$,(${faces.map(f => `(${f[0] + 1},${f[1] + 1},${f[2] + 1})`).join(',')}),$)`);
+    };
+
+    // terrain
+    if (m.grid && opt.terrainMesh !== false) {
+      const g = m.grid, v = [], f = [];
+      for (let j = 0; j < g.ny; j++) for (let i = 0; i < g.nx; i++) v.push([i * g.sx, j * g.sy, g.z[j * g.nx + i] - m.zOff]);
+      for (let j = 0; j < g.ny - 1; j++) for (let i = 0; i < g.nx - 1; i++) { const a = j * g.nx + i, b = a + 1, c = a + 1 + g.nx, d = a + g.nx, P = (ii, jj) => [ii * g.sx, jj * g.sy]; if (m.inTri(P(i, j), P(i + 1, j), P(i + 1, j + 1))) f.push([a, b, c]); if (m.inTri(P(i, j), P(i + 1, j + 1), P(i, j + 1))) f.push([a, c, d]); }
+      proxy('Terrain', [mesh(v, f)], 'Tessellation', style('Terrain', [0.82, 0.8, 0.74]));
+    }
+    // draped areas
+    const areaMesh = (list, dz) => {
+      const v = [], f = [];
+      for (const a of list) { const T = tris(a.outer, a.holes, earcut), o = v.length; T.pts.forEach(p => v.push([p[0], p[1], m.elev(p[0], p[1]) + dz])); T.tris.forEach(t => f.push([t[0] + o, t[1] + o, t[2] + o])); }
+      return mesh(v, f);
+    };
+    const wm = areaMesh(m.water, 0.03); if (wm) proxy('Water', [wm], 'Tessellation', style('Water', [0.55, 0.75, 0.92]));
+    const gm = areaMesh(m.green, 0.04); if (gm) proxy('Green areas', [gm], 'Tessellation', style('Green', [0.62, 0.8, 0.52]));
+    // streets
+    for (const cls of ['major', 'minor', 'path']) {
+      const v = [], f = [];
+      for (const rd of m.roads.filter(q => q.cls === cls)) {
+        const [Lf, Rt] = ribbon(rd.dense || rd.pts, rd.width), o = v.length, n = Lf.length;
+        Lf.forEach(q => v.push([q[0], q[1], m.elev(q[0], q[1]) + 0.08])); Rt.forEach(q => v.push([q[0], q[1], m.elev(q[0], q[1]) + 0.08]));
+        for (let i = 0; i < n - 1; i++) { const l0 = o + i, l1 = o + i + 1, r0 = o + n + i, r1 = o + n + i + 1; f.push([r0, r1, l1], [r0, l1, l0]); }
+      }
+      const ms = mesh(v, f);
+      if (ms) proxy({ major: 'Streets - major', minor: 'Streets - minor', path: 'Paths' }[cls], [ms], 'Tessellation', style('Street', cls === 'path' ? [0.86, 0.85, 0.8] : [0.7, 0.7, 0.7]));
+    }
+    // buildings: real extrusions
+    const bSty = style('Building', [0.93, 0.93, 0.91]);
+    m.buildings.forEach((bd, i) => {
+      const curve = ring => E(`IFCPOLYLINE((${ring.concat([ring[0]]).map(p => P2(p[0], p[1])).join(',')}))`);
+      const prof = bd.holes.length
+        ? E(`IFCARBITRARYPROFILEDEFWITHVOIDS(.AREA.,$,${curve(bd.outer)},(${bd.holes.map(curve).join(',')}))`)
+        : E(`IFCARBITRARYCLOSEDPROFILEDEF(.AREA.,$,${curve(bd.outer)})`);
+      const pos = E(`IFCAXIS2PLACEMENT3D(${P3(0, 0, bd.base)},$,$)`);
+      const solid = E(`IFCEXTRUDEDAREASOLID(${prof},${pos},${zDir},${r(bd.height)})`);
+      proxy(`Building ${i + 1}`, [solid], 'SweptSolid', bSty, [
+        E(`IFCPROPERTYSINGLEVALUE('Height',$,IFCLENGTHMEASURE(${r(bd.height)}),$)`),
+        E(`IFCPROPERTYSINGLEVALUE('HeightSource',$,IFCLABEL('${bd.tagged ? 'OSM tag' : 'default'}'),$)`)
+      ]);
+    });
+    if (elems.length) E(`IFCRELCONTAINEDINSPATIALSTRUCTURE(${gid()},$,$,$,(${elems.join(',')}),${site})`);
+
+    const now = new Date().toISOString().slice(0, 19);
+    return ['ISO-10303-21;', 'HEADER;', "FILE_DESCRIPTION(('ViewDefinition [ReferenceView_V1.2]'),'2;1');",
+      `FILE_NAME('site.ifc','${now}',(''),(''),'Solarplot','Solarplot','');`, "FILE_SCHEMA(('IFC4'));", 'ENDSEC;', 'DATA;',
+      ...L, 'ENDSEC;', 'END-ISO-10303-21;'].join('\n') + '\n';
+  }
+
+  root.SiteCore = { boundary, insideK, bboxAround, projector, overpassQuery, extract, buildModel, toDXF, toOBJ, toIFC, gridAt, clipPoly, clipLine, assemble };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+{
+const C = window.SiteCore, $ = id => document.getElementById(id);
+const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
+const MAX_SIDE = 3000;
+let model = null, opts = null, center = null;
+
+// ---- map ----
+const map = L.map('map', { zoomControl: true }).setView([41.8902, 12.4922], 16);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(map);
+const rect = L.rectangle([[0, 0], [0, 0]], { color: '#ff4b1f', weight: 2.5, fillOpacity: 0.08, interactive: false }).addTo(map);
+const circ = L.circle([0, 0], { radius: 1, color: '#ff4b1f', weight: 2.5, fillOpacity: 0.08, interactive: false });
+const shape = () => $('sh_circle').checked ? 'circle' : 'rect';
+const clampS = v => Math.min(MAX_SIDE, Math.max(50, +v || 800));
+const dims = () => shape() === 'circle' ? [clampS($('w').value), clampS($('w').value)] : [clampS($('w').value), clampS($('h').value)];
+const PRESETS = { rect: [[500, 500], [800, 800], [1000, 600], [1500, 1000], [2000, 2000]], circle: [[400], [800], [1200], [2000]] };
+function drawPresets() {
+  const s = shape();
+  $('presets').innerHTML = PRESETS[s].map(v => `<button type="button" data-v="${v.join(',')}">${s === 'circle' ? '⌀ ' + v[0] : v.join(' × ')}</button>`).join('');
+}
+$('presets').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const [a, c] = b.dataset.v.split(',').map(Number); $('w').value = a; if (c) $('h').value = c; drawBox();
+});
+function drawBox() {
+  const c = map.getCenter(), [W, H] = dims(), s = shape(), b = C.bboxAround(c.lat, c.lng, W, H);
+  if (s === 'circle') { rect.remove(); circ.setLatLng(c).setRadius(W / 2).addTo(map); }
+  else { circ.remove(); rect.setBounds([[b.s, b.w], [b.n, b.e]]).addTo(map); }
+  $('hbox').style.visibility = s === 'circle' ? 'hidden' : 'visible';
+  $('wl').textContent = s === 'circle' ? 'Diameter' : 'Width (E–W)';
+  $('sizeLbl').textContent = `${s === 'circle' ? '⌀ ' + W : W + ' × ' + H} m · ${c.lat.toFixed(5)}, ${c.lng.toFixed(5)}`;
+}
+for (const id of ['sh_rect', 'sh_circle']) $(id).addEventListener('change', () => { drawPresets(); drawBox(); });
+drawPresets();
+map.on('move', drawBox); $('w').addEventListener('input', drawBox); $('h').addEventListener('input', drawBox); drawBox();
+
+// ---- search ----
+$('sform').addEventListener('submit', async e => {
+  e.preventDefault();
+  const q = $('q').value.trim(); if (!q) return;
+  const m = q.match(/^\s*(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)\s*$/);
+  if (m) { map.setView([+m[1], +m[2]], 16); return; }
+  status('Searching…');
+  try {
+    const r = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(q));
+    const j = await r.json();
+    if (!j.length) return status('Place not found. Try a different spelling or paste coordinates.', true);
+    map.setView([+j[0].lat, +j[0].lon], 16); status('');
+  } catch (err) { status('Search failed — check your connection.', true); }
+});
+
+function status(t, err) { $('status').textContent = t; $('status').className = err ? 'err' : ''; }
+function prog(p) { $('prog').style.width = Math.round(p * 100) + '%'; }
+
+// ---- Overpass with fallback + byte progress ----
+async function fetchOSM(query) {
+  let lastErr;
+  for (const url of OVERPASS) {
+    try {
+      const r = await fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(query), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
+      if (!r.ok) throw new Error(r.status === 429 ? 'busy (429)' : 'HTTP ' + r.status);
+      const reader = r.body.getReader(), chunks = []; let got = 0;
+      for (;;) {
+        const { done, value } = await reader.read(); if (done) break;
+        chunks.push(value); got += value.length;
+        status(`Downloading OpenStreetMap data… ${(got / 1048576).toFixed(1)} MB`);
+      }
+      const txt = new TextDecoder().decode(await new Blob(chunks).arrayBuffer());
+      return JSON.parse(txt);
+    } catch (e) { lastErr = e; status(`Server ${new URL(url).host} failed (${e.message}), trying another…`); }
+  }
+  throw new Error('All OpenStreetMap servers are busy or unreachable (' + (lastErr && lastErr.message) + '). Wait a minute and try again, or pick a smaller box.');
+}
+
+// ---- terrain tiles (Terrarium PNG) ----
+async function terrainSampler(b, W, H, onp) {
+  const z = Math.max(W, H) > 2000 ? 13 : Math.max(W, H) > 900 ? 14 : 15, n = 2 ** z;
+  const px = lon => (lon + 180) / 360 * n * 256;
+  const py = lat => { const r = lat * Math.PI / 180; return (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n * 256; };
+  const x0 = Math.floor(px(b.w) / 256) , x1 = Math.floor(px(b.e) / 256), y0 = Math.floor(py(b.n) / 256), y1 = Math.floor(py(b.s) / 256);
+  const tiles = new Map(), jobs = [];
+  let done = 0; const total = (x1 - x0 + 1) * (y1 - y0 + 1);
+  for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) jobs.push(new Promise((res, rej) => {
+    const img = new Image(); img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      const cv = document.createElement('canvas'); cv.width = cv.height = 256;
+      const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(img, 0, 0);
+      tiles.set(x + '/' + y, cx.getImageData(0, 0, 256, 256).data); onp(++done / total); res();
+    };
+    img.onerror = () => rej(new Error('terrain tile ' + z + '/' + x + '/' + y));
+    img.src = `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`;
+  }));
+  await Promise.all(jobs);
+  const at = (X, Y) => {
+    const tx = Math.floor(X / 256), ty = Math.floor(Y / 256), d = tiles.get(tx + '/' + ty); if (!d) return NaN;
+    const i = ((Y - ty * 256) * 256 + (X - tx * 256)) * 4; return d[i] * 256 + d[i + 1] + d[i + 2] / 256 - 32768;
+  };
+  return (lon, lat) => {
+    const X = px(lon) - 0.5, Y = py(lat) - 0.5, ix = Math.floor(X), iy = Math.floor(Y), u = X - ix, v = Y - iy;
+    return at(ix, iy) * (1 - u) * (1 - v) + at(ix + 1, iy) * u * (1 - v) + at(ix, iy + 1) * (1 - u) * v + at(ix + 1, iy + 1) * u * v;
+  };
+}
+
+// ---- main ----
+$('go').addEventListener('click', async () => {
+  const c = map.getCenter(), [W, H] = dims(); center = c;
+  const b = C.bboxAround(c.lat, c.lng, W, H);
+  const L_ = { buildings: $('l_buildings').checked, roads: $('l_roads').checked, rail: $('l_rail').checked, water: $('l_water').checked, green: $('l_green').checked };
+  const wantTerrain = $('l_terrain').checked || $('l_contours').checked;
+  opts = {
+    shape: shape(), contours: $('l_contours').checked, contourInterval: +$('ci').value, defaultHeight: +$('dh').value || 9, levelHeight: 3.2,
+    terrainStep: +$('ts').value, seaLevel: $('zm').value === 'sea', terrainMesh: $('l_terrain').checked, roads3d: true
+  };
+  $('go').disabled = true; $('result').hidden = true; prog(0.05);
+  try {
+    let json = { elements: [] };
+    if (Object.values(L_).some(Boolean)) { status('Asking OpenStreetMap…'); json = await fetchOSM(C.overpassQuery(b, L_)); }
+    prog(0.6);
+    let sampler = null;
+    if (wantTerrain) {
+      status('Loading terrain…');
+      try { sampler = await terrainSampler(b, W, H, p => prog(0.6 + p * 0.3)); }
+      catch (e) { status('Terrain unavailable here — continuing flat.', true); }
+    }
+    status('Building model…'); await new Promise(r => setTimeout(r, 30));
+    model = C.buildModel(json, b, opts, sampler);
+    prog(1); showResult(); status('Ready. Download below.');
+  } catch (e) { status(e.message, true); prog(0); }
+  $('go').disabled = false;
+});
+
+function showResult() {
+  const s = model.stats, cells = [['Buildings', s.buildings], ['Street lines', s.roads], ['Rail lines', s.rails], ['Water', s.water], ['Green areas', s.green], ['Contours', s.contours]];
+  $('stats').innerHTML = cells.map(([k, v]) => `<div><b>${v}</b>${k}</div>`).join('') + `<div style="grid-column:1/-1">Terrain: ${s.terrain}</div>`;
+  $('result').hidden = false; drawPreview();
+}
+
+function drawPreview() {
+  const cv = $('preview'); cv.style.display = 'block';
+  const S = cv.clientWidth * devicePixelRatio; cv.width = cv.height = S;
+  const g = cv.getContext('2d'); g.clearRect(0, 0, S, S); const k = S / Math.max(model.W, model.H), ox = (S - model.W * k) / 2, oy = (S - model.H * k) / 2;
+  const T = p => [ox + p[0] * k, S - oy - p[1] * k];
+  const path = (pts, close) => { g.beginPath(); pts.forEach((p, i) => { const q = T(p); i ? g.lineTo(...q) : g.moveTo(...q); }); if (close) g.closePath(); };
+  g.save(); path(model.clip, true); g.fillStyle = '#fff'; g.fill(); g.clip();
+  const area = (list, col) => { g.fillStyle = col; for (const a of list) { g.beginPath(); for (const r of [a.outer, ...a.holes]) r.forEach((p, i) => { const q = T(p); i ? g.lineTo(...q) : g.moveTo(...q); }); g.closePath(); g.fill('evenodd'); } };
+  area(model.green, '#cfe8c4'); area(model.water, '#b9d7f0');
+  g.strokeStyle = 'rgba(0,0,0,.18)'; g.lineWidth = 1; for (const c of model.contours) { path(c.pts); g.stroke(); }
+  g.strokeStyle = '#7fb3dc'; g.lineWidth = 2; for (const w of model.waterways) { path(w.pts); g.stroke(); }
+  g.lineCap = g.lineJoin = 'round';
+  for (const r of model.roads) { g.strokeStyle = r.cls === 'path' ? '#dcdcd6' : '#e9e7e1'; g.lineWidth = Math.max(1, r.width * k); path(r.pts); g.stroke(); }
+  g.strokeStyle = '#555'; g.lineWidth = Math.max(1, 1.2 * devicePixelRatio); g.setLineDash([4, 3]); for (const r of model.rails) { path(r.pts); g.stroke(); } g.setLineDash([]);
+  g.fillStyle = '#2a2a2a'; for (const b of model.buildings) { g.beginPath(); for (const r of [b.outer, ...b.holes]) r.forEach((p, i) => { const q = T(p); i ? g.lineTo(...q) : g.moveTo(...q); }); g.closePath(); g.fill('evenodd'); }
+  g.restore(); g.strokeStyle = '#ff4b1f'; g.lineWidth = 2 * devicePixelRatio; path(model.clip, true); g.stroke();
+}
+
+function save(text, ext) {
+  const name = `solarplot_${center.lat.toFixed(5)}_${center.lng.toFixed(5)}_${model.shape === 'circle' ? 'd' + Math.round(model.W) : Math.round(model.W) + 'x' + Math.round(model.H)}m.${ext}`;
+  const url = URL.createObjectURL(new Blob([text], { type: 'application/octet-stream' }));
+  const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+$('dxf').addEventListener('click', () => { status('Writing DXF…'); setTimeout(() => { save(C.toDXF(model, opts, earcut), 'dxf'); status('DXF saved.'); }, 20); });
+$('ifc').addEventListener('click', () => { status('Writing IFC…'); setTimeout(() => { save(C.toIFC(model, opts, earcut), 'ifc'); status('IFC saved.'); }, 20); });
+$('obj').addEventListener('click', () => { status('Writing OBJ…'); setTimeout(() => { save(C.toOBJ(model, opts, earcut), 'obj'); status('OBJ saved.'); }, 20); });
+}
+</script>
+</body>
+</html>

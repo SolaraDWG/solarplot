@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Solarplot — free CAD, BIM &amp; 3D site models</title>
-<meta name="description" content="Pick any area on the map and download buildings, streets, water, green areas, terrain and contours as DXF (AutoCAD, Rhino), IFC (Archicad, Revit) or OBJ (3D). Free, open data from OpenStreetMap.">
+<meta name="description" content="Pick any area on the map and download buildings, streets, water, green areas, terrain and contours as DXF (AutoCAD, Rhino), IFC (Archicad, Revit), 3DM (Rhino) or OBJ (3D). Free, open data from OpenStreetMap.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -129,8 +129,9 @@ details p{font-size:13px;color:var(--mute);margin:6px 0}
       <button class="dl" id="dxf">Download DXF</button>
       <button class="dl" id="obj">Download OBJ</button>
       <button class="dl" id="ifc">IFC · Archicad</button>
+      <button class="dl" id="r3dm">3DM · Rhino</button>
     </div>
-    <p class="sub" style="font-size:13px">DXF opens in AutoCAD, Rhino, ArchiCAD, Revit and QGIS. To get DWG, save as DWG in AutoCAD. OBJ is for Blender, Rhino, 3ds Max and SketchUp. IFC is for Archicad, Revit and other BIM tools: buildings come in as real extruded elements with their height. 1 unit = 1 metre.</p>
+    <p class="sub" style="font-size:13px">DXF opens in AutoCAD, Rhino, ArchiCAD, Revit and QGIS. To get DWG, save as DWG in AutoCAD. OBJ is for Blender, Rhino, 3ds Max and SketchUp. IFC is for Archicad, Revit and other BIM tools: buildings come in as real extruded elements with their height. For Revit, open or link the IFC (Revit has no open file format). 3DM opens in Rhino and Grasshopper with named layers. 1 unit = 1 metre.</p>
   </section>
 
   <details>
@@ -291,7 +292,7 @@ details p{font-size:13px;color:var(--mute);margin:6px 0}
       else { cur = [a, b]; runs.push(cur); }
       if (!bIn) cur = null;
     }
-    return runs.filter(r => r.length > 1 && Math.hypot(r[r.length - 1][0] - r[0][0], r[r.length - 1][1] - r[0][1]) > 1e-3);
+    return runs.filter(r => { let L = 0; for (let i = 1; i < r.length; i++) L += Math.hypot(r[i][0] - r[i - 1][0], r[i][1] - r[i - 1][1]); return L > 1e-3; });
   }
   function clipPoly(r, K) {
     let out = r;
@@ -714,7 +715,85 @@ details p{font-size:13px;color:var(--mute);margin:6px 0}
       ...L, 'ENDSEC;', 'END-ISO-10303-21;'].join('\n') + '\n';
   }
 
-  root.SiteCore = { boundary, insideK, bboxAround, projector, overpassQuery, extract, buildModel, toDXF, toOBJ, toIFC, gridAt, clipPoly, clipLine, assemble };
+  // ---------- Rhino .3dm (needs the rhino3dm library, passed in as `rh`) ----------
+  function toRhino(rh, m, opt, earcut) {
+    const doc = new rh.File3dm();
+    try { const s = doc.settings(); s.modelUnitSystem = rh.UnitSystem.Meters; } catch (e) { }
+    const L = {}, col = (r, g, b) => ({ r, g, b, a: 255 });
+    const layer = (name, c) => L[name] ?? (L[name] = doc.layers().addLayer(name, c));
+    const attr = (ly, name) => { const a = new rh.ObjectAttributes(); a.layerIndex = layer(...ly); if (name) a.name = name; return a; };
+    const LY = {
+      terrain: ['Terrain', col(205, 200, 188)], bld: ['Buildings', col(232, 238, 243)], plan: ['Plan - building footprints', col(27, 36, 71)],
+      major: ['Streets - major', col(150, 150, 150)], minor: ['Streets - minor', col(175, 175, 175)], path: ['Paths', col(210, 205, 195)],
+      cl: ['Plan - street centrelines', col(74, 106, 168)], rail: ['Plan - railways', col(44, 59, 115)], ww: ['Plan - waterways', col(120, 170, 220)],
+      water: ['Water', col(140, 190, 235)], green: ['Green areas', col(158, 204, 133)], cont: ['Contours', col(138, 163, 184)],
+      contM: ['Contours - major', col(85, 101, 127)], bnd: ['Boundary', col(74, 106, 168)]
+    };
+    const mesh = (verts, faces) => {
+      const ms = new rh.Mesh(), V = ms.vertices(), F = ms.faces();
+      for (const v of verts) V.add(v[0], v[1], v[2]);
+      for (const f of faces) F.addTriFace(f[0], f[1], f[2]);
+      ms.normals().computeNormals(); ms.compact(); return ms;
+    };
+    const addMesh = (verts, faces, ly, name) => { if (faces.length) doc.objects().addMesh(mesh(verts, faces), attr(ly, name)); };
+    const pline = (pts, ly, closed, z) => {
+      const p = pts.map(q => [q[0], q[1], typeof z === 'function' ? z(q) : (z || 0)]);
+      if (closed) p.push(p[0]);
+      if (p.length > 1) doc.objects().addPolyline(p, attr(ly));
+    };
+    // terrain
+    if (m.grid && opt.terrainMesh !== false) {
+      const g = m.grid, v = [], f = [];
+      for (let j = 0; j < g.ny; j++) for (let i = 0; i < g.nx; i++) v.push([i * g.sx, j * g.sy, g.z[j * g.nx + i] - m.zOff]);
+      const P = (ii, jj) => [ii * g.sx, jj * g.sy];
+      for (let j = 0; j < g.ny - 1; j++) for (let i = 0; i < g.nx - 1; i++) {
+        const a = j * g.nx + i, b = a + 1, c = a + 1 + g.nx, d = a + g.nx;
+        if (m.inTri(P(i, j), P(i + 1, j), P(i + 1, j + 1))) f.push([a, b, c]);
+        if (m.inTri(P(i, j), P(i + 1, j + 1), P(i, j + 1))) f.push([a, c, d]);
+      }
+      addMesh(v, f, LY.terrain, 'Terrain');
+    }
+    // draped areas
+    for (const [list, ly, dz, nm] of [[m.water, LY.water, 0.03, 'Water'], [m.green, LY.green, 0.04, 'Green area']]) {
+      for (const a of list) {
+        const T = tris(a.outer, a.holes, earcut);
+        addMesh(T.pts.map(p => [p[0], p[1], m.elev(p[0], p[1]) + dz]), T.tris, ly, nm);
+      }
+    }
+    // streets (3D ribbons, one mesh per class) + centrelines
+    for (const cls of ['major', 'minor', 'path']) {
+      const v = [], f = [];
+      for (const rd of m.roads.filter(q => q.cls === cls)) {
+        const [Lf, Rt] = ribbon(rd.dense || rd.pts, rd.width), o = v.length, n = Lf.length;
+        Lf.forEach(q => v.push([q[0], q[1], m.elev(q[0], q[1]) + 0.08])); Rt.forEach(q => v.push([q[0], q[1], m.elev(q[0], q[1]) + 0.08]));
+        for (let i = 0; i < n - 1; i++) { const l0 = o + i, l1 = o + i + 1, r0 = o + n + i, r1 = o + n + i + 1; f.push([r0, r1, l1], [r0, l1, l0]); }
+      }
+      addMesh(v, f, LY[cls], { major: 'Streets - major', minor: 'Streets - minor', path: 'Paths' }[cls]);
+    }
+    for (const rd of m.roads) pline(rd.pts, LY.cl, false, 0);
+    for (const r of m.rails) pline(r.pts, LY.rail, false, 0);
+    for (const w of m.waterways) pline(w.pts, LY.ww, false, 0);
+    // buildings: one closed mesh each, named with height
+    m.buildings.forEach((bd, i) => {
+      const z0 = bd.base, z1 = bd.base + bd.height, v = [], f = [];
+      for (const ring of [bd.outer, ...bd.holes]) {
+        const o = v.length, n = ring.length;
+        ring.forEach(q => v.push([q[0], q[1], z0])); ring.forEach(q => v.push([q[0], q[1], z1]));
+        for (let k = 0; k < n; k++) { const j = (k + 1) % n; f.push([o + k, o + j, o + n + j], [o + k, o + n + j, o + n + k]); }
+      }
+      const T = tris(bd.outer, bd.holes, earcut), ot = v.length;
+      T.pts.forEach(q => v.push([q[0], q[1], z1])); const ob = v.length; T.pts.forEach(q => v.push([q[0], q[1], z0]));
+      for (const t of T.tris) { f.push([ot + t[0], ot + t[1], ot + t[2]]); f.push([ob + t[0], ob + t[2], ob + t[1]]); }
+      addMesh(v, f, LY.bld, `Building ${i + 1} - ${Math.round(bd.height * 10) / 10} m${bd.tagged ? '' : ' (default height)'}`);
+      pline(bd.outer, LY.plan, true, 0); bd.holes.forEach(h => pline(h, LY.plan, true, 0));
+    });
+    // contours + boundary
+    for (const c of m.contours) pline(c.pts, (Math.round(c.level / (opt.contourInterval || 2)) % 5 === 0) ? LY.contM : LY.cont, false, c.z);
+    pline(m.clip, LY.bnd, true, 0);
+    return doc.toByteArray();
+  }
+
+  root.SiteCore = { boundary, insideK, bboxAround, projector, overpassQuery, extract, buildModel, toDXF, toOBJ, toIFC, toRhino, gridAt, clipPoly, clipLine, assemble };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -902,6 +981,20 @@ $('ifc').addEventListener('click', () => { status('Writing IFC…'); setTimeout(
 $('coffeeBtn').addEventListener('click', () => $('coffee').showModal());
 $('coffeeClose').addEventListener('click', () => $('coffee').close());
 $('coffee').addEventListener('click', e => { if (e.target === $('coffee')) $('coffee').close(); });
+let rhinoLib = null;
+function loadRhino() {
+  return rhinoLib || (rhinoLib = new Promise((res, rej) => {
+    const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/rhino3dm@8.35.0/rhino3dm.min.js';
+    s.onload = () => rhino3dm().then(res, rej); s.onerror = () => { rhinoLib = null; rej(new Error('Could not load the Rhino library. Check your connection and try again.')); };
+    document.head.appendChild(s);
+  }));
+}
+$('r3dm').addEventListener('click', async () => {
+  $('r3dm').disabled = true; status('Loading the Rhino library (first time only)…');
+  try { const rh = await loadRhino(); status('Writing 3DM…'); await new Promise(r => setTimeout(r, 20)); save(C.toRhino(rh, model, opts, earcut), '3dm'); status('3DM saved.'); }
+  catch (e) { status(e.message, true); }
+  $('r3dm').disabled = false;
+});
 $('obj').addEventListener('click', () => { status('Writing OBJ…'); setTimeout(() => { save(C.toOBJ(model, opts, earcut), 'obj'); status('OBJ saved.'); }, 20); });
 }
 </script>

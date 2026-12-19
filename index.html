@@ -975,6 +975,7 @@ function save(text, ext) {
   const url = URL.createObjectURL(new Blob([text], { type: 'application/octet-stream' }));
   const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 4000);
+  try { window.goatcounter && window.goatcounter.count({ path: 'download-' + ext, title: ext.toUpperCase() + ' download', event: true }); } catch (e) { }
 }
 $('dxf').addEventListener('click', () => { status('Writing DXF…'); setTimeout(() => { save(C.toDXF(model, opts, earcut), 'dxf'); status('DXF saved.'); }, 20); });
 $('ifc').addEventListener('click', () => { status('Writing IFC…'); setTimeout(() => { save(C.toIFC(model, opts, earcut), 'ifc'); status('IFC saved.'); }, 20); });
@@ -998,5 +999,6 @@ $('r3dm').addEventListener('click', async () => {
 $('obj').addEventListener('click', () => { status('Writing OBJ…'); setTimeout(() => { save(C.toOBJ(model, opts, earcut), 'obj'); status('OBJ saved.'); }, 20); });
 }
 </script>
+<script data-goatcounter="https://solaradwg.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

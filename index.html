@@ -42,6 +42,12 @@ label.ck input{width:18px;height:18px;accent-color:var(--acc)}
 .presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .presets button{min-height:34px;padding:5px 10px;font-size:13px;font-weight:600}
 #status.err{color:#c0181f}
+[hidden]{display:none!important}
+.smsg{font-size:13px;min-height:19px;margin-top:6px;color:var(--mute)}
+.smsg.err{color:#c0181f}
+.fmt{font-size:12px;color:var(--mute);margin:6px 0 0;line-height:1.45}
+.size{cursor:pointer}
+.size small{display:block;font-weight:500;color:var(--mute);font-size:12px}
 .bar{height:4px;background:var(--soft);border-radius:4px;overflow:hidden;margin-top:6px}
 .bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
 #stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:13px}
@@ -80,10 +86,23 @@ details p{font-size:13px;color:var(--mute);margin:6px 0}
 
   <section>
     <h2>1 · Find the place</h2>
-    <form id="sform" class="row">
-      <input id="q" type="text" placeholder="City, address or lat, lon" autocomplete="off">
+    <div class="seg" role="radiogroup" aria-label="Search by">
+      <label><input type="radio" name="smode" id="sm_place" value="place" checked><span>Place or address</span></label>
+      <label><input type="radio" name="smode" id="sm_coord" value="coord"><span>Coordinates</span></label>
+    </div>
+    <form id="sform" class="row" style="margin-top:8px">
+      <input id="q" type="text" placeholder="City, address, coordinates or map link" autocomplete="off" aria-label="Place, address or coordinates">
       <button type="submit">Go</button>
     </form>
+    <form id="cform" style="margin-top:8px" hidden>
+      <div class="grid2">
+        <div><label for="lat">Latitude</label><input id="lat" type="text" placeholder="41.8902" autocomplete="off" spellcheck="false"></div>
+        <div><label for="lon">Longitude</label><input id="lon" type="text" placeholder="12.4922" autocomplete="off" spellcheck="false"></div>
+      </div>
+      <button type="submit" class="main" style="margin-top:8px">Go to coordinates</button>
+      <p class="fmt">Decimal (41.8902), degrees-minutes-seconds (41°53′25″N) or degrees-minutes (41 53.41 N). You can also paste a "lat, lon" pair or a Google Maps link.</p>
+    </form>
+    <div id="smsg" class="smsg" role="status" aria-live="polite"></div>
   </section>
 
   <section>
@@ -157,7 +176,7 @@ details p{font-size:13px;color:var(--mute);margin:6px 0}
 <div class="mapwrap">
   <div id="map"></div>
   <div class="hint">Pan and zoom the map. The blue shape is what you'll download</div>
-  <div class="size" id="sizeLbl"></div>
+  <div class="size" id="sizeLbl" role="button" tabindex="0" title="Click to copy the centre coordinates"></div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -805,6 +824,110 @@ const MAX_SIDE = 3000;
 let model = null, opts = null, center = null;
 
 // ---- map ----
+// ---- coordinates: parse decimal, DMS, DDM, hemisphere letters, map links ----
+const Coords = (() => {
+  const TOK = /([+-]?\d+(?:\.\d+)?)\s*(°|'|")?|([NSEW])/gi;
+  function norm(t) {
+    return String(t).trim()
+      .replace(/[º˚]/g, '°').replace(/\bdeg(rees)?\b/gi, '°')
+      .replace(/[′’‘´`]/g, "'").replace(/[″“”]|''/g, '"')
+      .replace(/[−–—]/g, '-');
+  }
+  function tokens(t) {
+    const out = []; let m; TOK.lastIndex = 0;
+    while ((m = TOK.exec(t))) out.push(m[3] ? { h: m[3].toUpperCase() } : { n: m[1], u: m[2] || '' });
+    return out;
+  }
+  // one coordinate from 1–3 numbers (deg [min [sec]]) and an optional hemisphere letter
+  function value(nums, h) {
+    if (!nums.length || nums.length > 3) return { error: 'Use degrees, or degrees minutes seconds.' };
+    const neg = nums[0].n.startsWith('-');
+    const p = nums.map(x => Math.abs(parseFloat(x.n)));
+    if (p.slice(1).some(x => x >= 60)) return { error: 'Minutes and seconds must be below 60.' };
+    if (nums.length > 1 && nums.slice(0, -1).some(x => x.n.includes('.'))) return { error: 'Only the last number can have decimals.' };
+    let v = p[0] + (p[1] || 0) / 60 + (p[2] || 0) / 3600;
+    if (neg) v = -v;
+    if (h === 'S' || h === 'W') { if (neg) return { error: 'Use either a minus sign or S/W, not both.' }; v = -v; }
+    return { v, h };
+  }
+  function check(lat, lon) {
+    if (!(Math.abs(lat) <= 90)) return { error: 'Latitude must be between -90 and 90.' };
+    if (!(Math.abs(lon) <= 180)) return { error: 'Longitude must be between -180 and 180.' };
+    return { lat, lon };
+  }
+  function fromLink(t) {
+    let m = t.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)            // Google place pin
+      || t.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/)                   // Google / OSM map centre
+      || t.match(/[?&](?:q|ll|query|center|mlat)=(-?\d+\.?\d*)(?:,|%2C)\s*(-?\d+\.?\d*)/i)
+      || t.match(/^geo:(-?\d+\.?\d*),(-?\d+\.?\d*)/i)
+      || t.match(/#map=\d+\/(-?\d+\.?\d*)\/(-?\d+\.?\d*)/);      // openstreetmap.org
+    if (!m && /[?&]mlat=/.test(t)) { const a = t.match(/mlat=(-?\d+\.?\d*)/), b = t.match(/mlon=(-?\d+\.?\d*)/); if (a && b) m = [0, a[1], b[1]]; }
+    return m ? check(+m[1], +m[2]) : null;
+  }
+  // a full "lat, lon" in one string
+  function pair(text) {
+    let t = norm(text);
+    if (!t) return null;
+    if (/^(https?:|geo:)/i.test(t) || /maps|openstreetmap/i.test(t)) return fromLink(t) || { error: 'No coordinates found in that link.' };
+    if (/[^\d\s.,;:+\-°'"NSEWnsew()/]/.test(t)) return null;   // has other letters: not coordinates
+    if (!/\d/.test(t)) return null;
+    // European decimal commas: "41,8902; 12,4922" or "41,8902 12,4922"
+    if (!t.includes('.') && (/;/.test(t) || /^\s*-?\d+,\d+\s+-?\d+,\d+\s*$/.test(t))) t = t.replace(/(\d),(\d)/g, '$1.$2');
+    const tk = tokens(t), hs = tk.filter(x => x.h), groups = [];
+    if (hs.length > 2) return { error: 'Too many N/S/E/W letters.' };
+    if (hs.length === 2) {
+      const prefix = !!tk[0].h; let cur = null;
+      for (const x of tk) {
+        if (x.h) { if (prefix) groups.push(cur = { nums: [], h: x.h }); else { groups.push({ nums: cur ? cur.nums : [], h: x.h }); cur = null; } }
+        else { if (prefix) { if (!cur) return { error: 'Could not read the coordinates.' }; cur.nums.push(x); } else (cur = cur || { nums: [] }).nums.push(x); }
+      }
+      if (cur && !prefix) return { error: 'Numbers after the last N/S/E/W letter.' };
+    } else if (hs.length === 1) {
+      return { error: 'Add a letter to both values (N/S and E/W), or neither.' };
+    } else {
+      const nums = tk, parts = t.split(/[,;]/).filter(x => /\d/.test(x));
+      if (nums.length < 2) return null;                                    // a lone number: let the place search try it
+      if (parts.length === 2 && !nums.some(x => x.u === '°')) {
+        groups.push({ nums: tokens(parts[0]) }, { nums: tokens(parts[1]) });
+      } else if (nums.some(x => x.u === '°')) {
+        let cur = null;
+        for (const x of nums) { if (x.u === '°' || !cur) groups.push(cur = { nums: [] }); cur.nums.push(x); }
+      } else if (nums.length === 2 || nums.length === 4 || nums.length === 6) {
+        const k = nums.length / 2; groups.push({ nums: nums.slice(0, k) }, { nums: nums.slice(k) });
+      } else return { error: 'Could not tell where latitude ends and longitude starts. Separate them with a comma.' };
+    }
+    if (groups.length !== 2) return { error: 'Expected two values: latitude and longitude.' };
+    const a = value(groups[0].nums, groups[0].h), b = value(groups[1].nums, groups[1].h);
+    if (a.error) return a; if (b.error) return b;
+    const isLon = h => h === 'E' || h === 'W';
+    if (a.h && isLon(a.h) === isLon(b.h)) return { error: 'One value needs N/S and the other E/W.' };
+    if (a.h && isLon(a.h)) return check(b.v, a.v);                       // "12°E 41°N"
+    if (!a.h && Math.abs(a.v) > 90 && Math.abs(b.v) <= 90) return { ...check(b.v, a.v), swapped: true };
+    return check(a.v, b.v);
+  }
+  // one value typed in the Latitude or Longitude box
+  function single(text, axis) {
+    const t = norm(text);
+    if (!t) return { error: `Enter a ${axis === 'lat' ? 'latitude' : 'longitude'}.` };
+    if (/[^\d\s.,+\-°'"NSEWnsew]/.test(t)) return { error: `Could not read the ${axis === 'lat' ? 'latitude' : 'longitude'}.` };
+    const tk = tokens(t.replace(/^(-?\d+),(\d+)$/, '$1.$2')), hs = tk.filter(x => x.h), nums = tk.filter(x => !x.h);
+    if (hs.length > 1) return { error: 'Use one N/S/E/W letter per value.' };
+    const h = hs[0] && hs[0].h;
+    if (h && (axis === 'lat') !== (h === 'N' || h === 'S')) return { error: axis === 'lat' ? 'Latitude takes N or S.' : 'Longitude takes E or W.' };
+    const r = value(nums, h); if (r.error) return r;
+    const lim = axis === 'lat' ? 90 : 180;
+    if (Math.abs(r.v) > lim) return { error: `${axis === 'lat' ? 'Latitude' : 'Longitude'} must be between -${lim} and ${lim}.` };
+    return { v: r.v };
+  }
+  function dms(v, axis) {
+    const h = axis === 'lat' ? (v < 0 ? 'S' : 'N') : (v < 0 ? 'W' : 'E');
+    let a = Math.abs(v), d = Math.floor(a), m = Math.floor((a - d) * 60), s = Math.round(((a - d) * 60 - m) * 600) / 10;
+    if (s >= 60) { s = 0; m++; } if (m >= 60) { m = 0; d++; }
+    return `${d}°${String(m).padStart(2, '0')}′${s.toFixed(1).padStart(4, '0')}″${h}`;
+  }
+  return { pair, single, dms };
+})();
+
 const map = L.map('map', { zoomControl: true }).setView([41.8902, 12.4922], 16);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(map);
 const rect = L.rectangle([[0, 0], [0, 0]], { color: '#2C3B73', weight: 2.5, fillOpacity: 0.08, interactive: false }).addTo(map);
@@ -827,26 +950,63 @@ function drawBox() {
   else { circ.remove(); rect.setBounds([[b.s, b.w], [b.n, b.e]]).addTo(map); }
   $('hbox').style.visibility = s === 'circle' ? 'hidden' : 'visible';
   $('wl').textContent = s === 'circle' ? 'Diameter' : 'Width (E–W)';
-  $('sizeLbl').textContent = `${s === 'circle' ? '⌀ ' + W : W + ' × ' + H} m · ${c.lat.toFixed(5)}, ${c.lng.toFixed(5)}`;
+  $('sizeLbl').innerHTML = `${s === 'circle' ? '⌀ ' + W : W + ' × ' + H} m · ${c.lat.toFixed(5)}, ${c.lng.toFixed(5)}<small>${Coords.dms(c.lat, 'lat')} ${Coords.dms(c.lng, 'lon')} · click to copy</small>`;
 }
 for (const id of ['sh_rect', 'sh_circle']) $(id).addEventListener('change', () => { drawPresets(); drawBox(); });
 drawPresets();
 map.on('move', drawBox); $('w').addEventListener('input', drawBox); $('h').addEventListener('input', drawBox); drawBox();
 
+
 // ---- search ----
+let pin = null;
+function smsg(t, err) { $('smsg').textContent = t; $('smsg').className = 'smsg' + (err ? ' err' : ''); }
+function goTo(lat, lon, note) {
+  map.setView([lat, lon], Math.max(map.getZoom(), 16));
+  if (pin) pin.remove();
+  pin = L.circleMarker([lat, lon], { radius: 6, color: '#fff', weight: 2, fillColor: '#2C3B73', fillOpacity: 1, interactive: false }).addTo(map);
+  smsg((note ? note + ' ' : '') + `Centred on ${lat.toFixed(6)}, ${lon.toFixed(6)} (${Coords.dms(lat, 'lat')} ${Coords.dms(lon, 'lon')}).`);
+}
+function searchMode() {
+  const coord = $('sm_coord').checked;
+  $('sform').hidden = coord; $('cform').hidden = !coord; smsg('');
+  if (coord && !$('lat').value && !$('lon').value) { const c = map.getCenter(); $('lat').value = c.lat.toFixed(6); $('lon').value = c.lng.toFixed(6); }
+  (coord ? $('lat') : $('q')).focus();
+}
+for (const id of ['sm_place', 'sm_coord']) $(id).addEventListener('change', searchMode);
 $('sform').addEventListener('submit', async e => {
   e.preventDefault();
   const q = $('q').value.trim(); if (!q) return;
-  const m = q.match(/^\s*(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)\s*$/);
-  if (m) { map.setView([+m[1], +m[2]], 16); return; }
-  status('Searching…');
+  const c = Coords.pair(q);
+  if (c && c.error) return smsg(c.error, true);
+  if (c) return goTo(c.lat, c.lon, c.swapped ? 'The first number was too big for a latitude, so I read it as longitude, latitude.' : '');
+  smsg('Searching…');
   try {
     const r = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(q));
     const j = await r.json();
-    if (!j.length) return status('Place not found. Try a different spelling or paste coordinates.', true);
-    map.setView([+j[0].lat, +j[0].lon], 16); status('');
-  } catch (err) { status('Search failed — check your connection.', true); }
+    if (!j.length) return smsg('Place not found. Try a different spelling, or use Coordinates.', true);
+    if (pin) { pin.remove(); pin = null; }
+    map.setView([+j[0].lat, +j[0].lon], 16); smsg(j[0].display_name || '');
+  } catch (err) { smsg('Search failed. Check your connection.', true); }
 });
+$('cform').addEventListener('submit', e => {
+  e.preventDefault();
+  const la = $('lat').value, lo = $('lon').value;
+  for (const v of [la, lo]) {                       // a whole pair or link pasted into one box
+    const p = Coords.pair(v);
+    if (p && !p.error && (!la.trim() || !lo.trim() || v === la && /[,;]|maps|openstreetmap|^geo:/i.test(v))) {
+      $('lat').value = p.lat.toFixed(6); $('lon').value = p.lon.toFixed(6); return goTo(p.lat, p.lon);
+    }
+  }
+  const a = Coords.single(la, 'lat'); if (a.error) { $('lat').focus(); return smsg(a.error, true); }
+  const b = Coords.single(lo, 'lon'); if (b.error) { $('lon').focus(); return smsg(b.error, true); }
+  goTo(a.v, b.v);
+});
+async function copyCentre() {
+  const c = map.getCenter(), t = `${c.lat.toFixed(6)}, ${c.lng.toFixed(6)}`;
+  try { await navigator.clipboard.writeText(t); smsg(`Copied ${t}`); } catch (err) { smsg(`Centre: ${t}`); }
+}
+$('sizeLbl').addEventListener('click', copyCentre);
+$('sizeLbl').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); copyCentre(); } });
 
 function status(t, err) { $('status').textContent = t; $('status').className = err ? 'err' : ''; }
 function prog(p) { $('prog').style.width = Math.round(p * 100) + '%'; }

@@ -80,7 +80,7 @@ details p{font-size:13px;color:var(--mute);margin:6px 0}
 <aside>
   <div>
     <h1>Solar<span>plot</span></h1>
-    <p class="sub">Pick an area, get the site as CAD, BIM and 3D. Buildings, streets, water, greenery, terrain and contours, free, from open data.</p>
+    <p class="sub">Pick an area, get the site as CAD, BIM and 3D. Buildings, streets, water, greenery, large trees, terrain and contours, free, from open data.</p>
     <a class="ig" href="https://www.instagram.com/gigartsy/" target="_blank" rel="noopener">by @gigartsy · Instagram</a>
   </div>
 
@@ -125,6 +125,7 @@ details p{font-size:13px;color:var(--mute);margin:6px 0}
     <label class="ck"><input type="checkbox" id="l_rail" checked> Railways &amp; tram</label>
     <label class="ck"><input type="checkbox" id="l_water" checked> Water</label>
     <label class="ck"><input type="checkbox" id="l_green" checked> Parks &amp; green areas</label>
+    <label class="ck"><input type="checkbox" id="l_trees" checked> Large trees (documented positions)</label>
     <label class="ck"><input type="checkbox" id="l_terrain" checked> Terrain mesh</label>
     <label class="ck"><input type="checkbox" id="l_contours" checked> Contour lines</label>
     <div class="grid2" style="margin-top:6px">
@@ -132,6 +133,7 @@ details p{font-size:13px;color:var(--mute);margin:6px 0}
       <div><label for="dh">Default building height</label><input id="dh" type="number" min="3" max="60" step="1" value="9"></div>
       <div><label for="ts">Terrain spacing (m)</label><select id="ts"><option>5</option><option selected>10</option><option>20</option><option>30</option></select></div>
       <div><label for="zm">Heights</label><select id="zm"><option value="rel" selected>Relative (lowest = 0)</option><option value="sea">Above sea level</option></select></div>
+      <div><label for="tm">Trees to include</label><select id="tm"><option value="large" selected>Large &amp; protected only</option><option value="all">All mapped trees</option></select></div>
     </div>
   </section>
 
@@ -157,11 +159,13 @@ details p{font-size:13px;color:var(--mute);margin:6px 0}
     <summary>About the data</summary>
     <p>Buildings, streets, water and green come from OpenStreetMap. Building heights use the <i>height</i> or <i>building:levels</i> tags. Where they're missing, the default height above is used. Roofs are flat.</p>
     <p>Terrain comes from the open AWS Terrain Tiles (SRTM and other sources, roughly 10–30 m accuracy). It's good for site context, not for survey work.</p>
+    <p>Trees are never invented: each one is a recorded tree at its recorded position. OpenStreetMap is used worldwide. Where a supported official tree register covers the area, it is added too: <a href="https://gdi.berlin.de/geonetwork/srv/api/records/48ad3a23-d974-3458-90b7-deb0d5941c0a" target="_blank" rel="noopener">Berlin</a>, <a href="https://opendata.paris.fr/explore/dataset/les-arbres/" target="_blank" rel="noopener">Paris</a>, <a href="https://catalog.data.gov/dataset/2015-street-tree-census-tree-data" target="_blank" rel="noopener">New York City (2015 census)</a> and <a href="https://geoportale.regione.lazio.it/" target="_blank" rel="noopener">Lazio monumental trees</a>. No official register covers the whole world, so some areas will have few or no trees.</p>
+    <p>"Large" means protected or notable, or at least 15 m tall, 12 m crown or 0.6 m trunk diameter. Where height or crown width isn't recorded, the 3D shape uses an estimate and is labelled as estimated. Check protected trees with the local authority before you design around them.</p>
     <p>Tunnels are left out. A building is included whole if its centre is inside the shape. Everything else is cut exactly at the edge.</p>
   </details>
 
   <p class="why">Why this exists: I love the sites that sell free open map data back to you at absurd prices. Got fed up, built my own.</p>
-  <footer>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, ODbL. Terrain: <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">AWS Terrain Tiles</a>. Downloads carry the same attribution.</footer>
+  <footer>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, ODbL. Terrain: <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">AWS Terrain Tiles</a>. Trees also from Geoportal Berlin, Ville de Paris (ODbL), NYC Parks and Regione Lazio where covered. Downloads carry the same attribution.</footer>
   <button type="button" class="coffee" id="coffeeBtn">☕ Buy me a coffee</button>
 </aside>
 
@@ -222,6 +226,7 @@ details p{font-size:13px;color:var(--mute);margin:6px 0}
       const nat = '["natural"~"^(wood|scrub|grassland|heath)$"]';
       W(lei); Rl(lei); W(lu); Rl(lu); W(nat); Rl(nat);
     }
+    if (L.trees) q.push(`node["natural"="tree"]${bb};`);
     return `[out:json][timeout:120];(${q.join('')});out geom;`;
   }
 
@@ -327,6 +332,71 @@ details p{font-size:13px;color:var(--mute);margin:6px 0}
     out = dedupe(out);
     return out.length >= 3 && Math.abs(area(out)) > 0.01 ? out : null;
   }
+
+  // ---------- trees ----------
+  // record: { lon, lat, height, crown, trunk (diameter), species, notable, official, source }, sizes in metres, NaN = not recorded
+  const LARGE = { height: 15, crown: 12, trunk: 0.6 };
+  const within = (v, max) => v > 0 && v <= max ? v : NaN;
+  function metres(v) {   // OSM length: "12", "12 m", "350 cm", "40 ft", "40'"
+    const n = num(v), u = String(v);
+    return /cm/i.test(u) ? n / 100 : /ft|feet|'/i.test(u) ? n * 0.3048 : n;
+  }
+  function osmTree(el) {
+    const t = el.tags || {};
+    let girth = metres(t.circumference); if (girth > 30) girth /= 100;   // entered in cm
+    let trunk = metres(t.diameter); if (trunk > 10) trunk /= 1000;        // entered in mm
+    if (!(trunk > 0)) trunk = girth / Math.PI;
+    return {
+      lon: el.lon, lat: el.lat, height: within(metres(t.height), 120), crown: within(metres(t.diameter_crown), 60), trunk: within(trunk, 10),
+      species: t.species || t.taxon || t.genus || t['species:en'] || '', official: false, source: 'OpenStreetMap',
+      notable: /^(natural_monument|landmark)$/.test(t.denotation || '') || t.natural_monument === 'yes' || t.protected === 'yes' || !!t['ref:mipaaf']
+    };
+  }
+  const isLarge = t => !!t.notable || t.height >= LARGE.height || t.crown >= LARGE.crown || t.trunk >= LARGE.trunk;
+  function placeTrees(json, P, K, opt) {
+    const res = { trees: [], hidden: 0 }; if (!opt.trees) return res;
+    const all = [], cells = new Map(), near = 3, key = (i, j) => i + ',' + j;
+    const put = t => {
+      if (!isFinite(t.lon) || !isFinite(t.lat)) return;
+      const [x, y] = P.fwd(t.lon, t.lat); if (!insideK([x, y], K)) return;
+      const i = Math.floor(x / near), j = Math.floor(y / near);
+      if (!t.official) for (let a = i - 1; a <= i + 1; a++) for (let b = j - 1; b <= j + 1; b++) for (const o of cells.get(key(a, b)) || []) {
+        if (Math.hypot(o.x - x, o.y - y) > near) continue;      // same tree as an official record: keep the official position
+        for (const f of ['height', 'crown', 'trunk']) if (!(o[f] > 0)) o[f] = t[f];
+        o.species = o.species || t.species; o.notable = o.notable || t.notable; return;
+      }
+      const n = { ...t, x, y }; all.push(n);
+      if (t.official) { const k = key(i, j); cells.has(k) ? cells.get(k).push(n) : cells.set(k, [n]); }
+    };
+    (opt.officialTrees || []).forEach(put);
+    for (const el of json.elements || []) if (el.type === 'node' && el.tags && el.tags.natural === 'tree') put(osmTree(el));
+    for (const t of all) {
+      t.large = isLarge(t);
+      if (opt.treeMode !== 'all' && !t.large) { res.hidden++; continue; }
+      t.heightKnown = t.height > 0; t.crownKnown = t.crown > 0;
+      if (!t.heightKnown) t.height = t.large ? 15 : 8;
+      if (!t.crownKnown) t.crown = Math.min(16, Math.max(2.5, t.height * 0.5));
+      if (!(t.trunk > 0)) t.trunk = Math.max(0.15, t.height * 0.025);
+      res.trees.push(t);
+    }
+    return res;
+  }
+  // simple solid: six-sided trunk and a faceted crown. Triangles, CCW from outside, z from the tree's foot
+  function treeMesh(t) {
+    const v = [], f = [], n = 6, H = t.height, z0 = H * 0.25, tr = t.trunk / 2, cr = t.crown / 2;
+    const ring = (r, z) => { const o = v.length; for (let i = 0; i < n; i++) { const a = i / n * 2 * Math.PI; v.push([t.x + r * Math.cos(a), t.y + r * Math.sin(a), t.base + z]); } return o; };
+    const tip = z => v.push([t.x, t.y, t.base + z]) - 1;
+    const band = (a, b) => { for (let i = 0; i < n; i++) { const j = (i + 1) % n; f.push([a + i, a + j, b + j], [a + i, b + j, b + i]); } };
+    const cap = (a, c, up) => { for (let i = 0; i < n; i++) { const j = (i + 1) % n; f.push(up ? [a + i, a + j, c] : [a + j, a + i, c]); } };
+    const t0 = ring(tr, 0), t1 = ring(tr, z0 + (H - z0) * 0.2); cap(t0, tip(0), false); band(t0, t1); cap(t1, tip(z0 + (H - z0) * 0.2), true);
+    const split = f.length;
+    const c0 = ring(cr * 0.85, z0 + (H - z0) * 0.25), c1 = ring(cr, z0 + (H - z0) * 0.55), c2 = ring(cr * 0.6, z0 + (H - z0) * 0.87);
+    cap(c0, tip(z0), false); band(c0, c1); band(c1, c2); cap(c2, tip(H), true);
+    return { v, f, split };
+  }
+  const r1 = v => Math.round(v * 10) / 10;
+  const treeName = t => `${t.species || 'Tree'}, ${r1(t.height)} m${t.heightKnown ? '' : ' (estimated)'}${t.notable ? ', protected/notable' : ''}`;
+  const ascii = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\x20-\x7e]/g, '?');
 
   // ---------- OSM -> features ----------
   function extract(json, b, opt) {
@@ -487,9 +557,12 @@ details p{font-size:13px;color:var(--mute);margin:6px 0}
       rd.dense = o;
     }
     for (const bd of m.buildings) bd.base = Math.min(...bd.outer.map(p => m.elev(p[0], p[1])));
+    const T = placeTrees(json, P, m.clip, opt); m.trees = T.trees;
+    for (const t of m.trees) t.base = m.elev(t.x, t.y);
     m.stats = {
       buildings: m.buildings.length, roads: m.roads.length, rails: m.rails.length,
       water: m.water.length + m.waterways.length, green: m.green.length, contours: m.contours.length,
+      trees: m.trees.length, treesOfficial: m.trees.filter(t => t.official).length, treesHidden: T.hidden,
       terrain: m.grid ? `${m.grid.nx}×${m.grid.ny} pts, ${m.grid.min.toFixed(1)}–${m.grid.max.toFixed(1)} m a.s.l.` : 'off'
     };
     return m;
@@ -528,6 +601,7 @@ details p{font-size:13px;color:var(--mute);margin:6px 0}
   const LAYERS = [
     ['BOUNDARY', 1], ['INFO', 7], ['BUILDINGS_2D', 7], ['BUILDINGS_3D', 8], ['ROADS_MAJOR', 6], ['ROADS_MINOR', 4],
     ['PATHS', 9], ['ROADS_3D', 8], ['RAILWAYS', 5], ['WATERWAYS', 5], ['WATER', 5], ['GREEN', 3],
+    ['TREES_2D', 3], ['TREES_3D', 3], ['TREES_INFO', 3],
     ['TERRAIN', 9], ['CONTOURS', 8], ['CONTOURS_MAJOR', 2]
   ];
   function toDXF(m, opt, earcut) {
@@ -545,9 +619,9 @@ details p{font-size:13px;color:var(--mute);margin:6px 0}
     };
     const text = (ly, x, y, h, s) => { p(0, 'TEXT'); p(8, ly); p(10, f(x)); p(20, f(y)); p(30, 0); p(40, f(h)); p(1, s); };
 
-    const zmax = Math.max(0, ...m.buildings.map(b => b.base + b.height), m.grid ? m.grid.max - m.zOff : 0);
+    const zmax = Math.max(0, ...m.buildings.map(b => b.base + b.height), m.trees.reduce((z, t) => Math.max(z, t.base + t.height), 0), m.grid ? m.grid.max - m.zOff : 0);
     p(0, 'SECTION'); p(2, 'HEADER'); p(9, '$ACADVER'); p(1, 'AC1009');
-    p(9, '$EXTMIN'); p(10, 0); p(20, f(-m.H * 0.06)); p(30, 0); p(9, '$EXTMAX'); p(10, f(m.W)); p(20, f(m.H)); p(30, f(zmax)); p(0, 'ENDSEC');
+    p(9, '$EXTMIN'); p(10, 0); p(20, f(-Math.max(m.H * 0.06, Math.max(2, m.W / 160) * 6))); p(30, 0); p(9, '$EXTMAX'); p(10, f(m.W)); p(20, f(m.H)); p(30, f(zmax)); p(0, 'ENDSEC');
     p(0, 'SECTION'); p(2, 'TABLES');
     p(0, 'TABLE'); p(2, 'LTYPE'); p(70, 1); p(0, 'LTYPE'); p(2, 'CONTINUOUS'); p(70, 0); p(3, 'Solid line'); p(72, 65); p(73, 0); p(40, 0); p(0, 'ENDTAB');
     p(0, 'TABLE'); p(2, 'LAYER'); p(70, LAYERS.length);
@@ -559,6 +633,8 @@ details p{font-size:13px;color:var(--mute);margin:6px 0}
     const b = m.bbox, th = Math.max(2, m.W / 160);
     text('INFO', 0, -th * 2, th, `Map data (c) OpenStreetMap contributors, ODbL - openstreetmap.org/copyright. Terrain: AWS Terrain Tiles (Mapzen).`);
     text('INFO', 0, -th * 3.6, th, `Units: metres. Origin (0,0) = SW corner lat ${b.s.toFixed(6)}, lon ${b.w.toFixed(6)}. ${m.shape === 'circle' ? 'Circle, diameter ' + Math.round(m.W) + ' m' : 'Box ' + Math.round(m.W) + ' x ' + Math.round(m.H) + ' m'}. Z ${opt.seaLevel ? 'above sea level' : 'relative, 0 = ' + m.zOff + ' m a.s.l.'}.`);
+
+    if (opt.treeCredits && opt.treeCredits.length) text('INFO', 0, -th * 5.2, th, ascii('Tree registers: ' + opt.treeCredits.join('; ')));
 
     for (const g of m.green) { poly('GREEN', g.outer, true, 0); g.holes.forEach(h => poly('GREEN', h, true, 0)); }
     for (const w of m.water) { poly('WATER', w.outer, true, 0); w.holes.forEach(h => poly('WATER', h, true, 0)); }
@@ -577,6 +653,12 @@ details p{font-size:13px;color:var(--mute);margin:6px 0}
       }
       const T = tris(bd.outer, bd.holes, earcut);
       for (const t of T.tris) face('BUILDINGS_3D', ...t.map(i => [T.pts[i][0], T.pts[i][1], z1]));
+    }
+    for (const t of m.trees) {
+      p(0, 'CIRCLE'); p(8, 'TREES_2D'); p(10, f(t.x)); p(20, f(t.y)); p(30, 0); p(40, f(t.crown / 2));
+      p(0, 'POINT'); p(8, 'TREES_2D'); p(10, f(t.x)); p(20, f(t.y)); p(30, 0);
+      text('TREES_INFO', t.x + t.trunk, t.y, 0.8, ascii(`${treeName(t)} [${t.source}]`));
+      const M = treeMesh(t); for (const q of M.f) face('TREES_3D', M.v[q[0]], M.v[q[1]], M.v[q[2]]);
     }
     if (m.grid && opt.terrainMesh !== false) {
       const g = m.grid, z = (i, j) => g.z[j * g.nx + i] - m.zOff;
@@ -601,6 +683,7 @@ details p{font-size:13px;color:var(--mute);margin:6px 0}
   // ---------- OBJ (Y-up) ----------
   function toOBJ(m, opt, earcut) {
     const out = ['# Solarplot site model - metres, Y up. Map data (c) OpenStreetMap contributors (ODbL). Terrain: AWS Terrain Tiles.'];
+    if (opt.treeCredits && opt.treeCredits.length) out.push('# Tree registers: ' + ascii(opt.treeCredits.join('; ')));
     let n = 0; const f = v => (Math.round(v * 1000) / 1000).toString();
     const V = (x, y, z) => { out.push(`v ${f(x)} ${f(z)} ${f(-y)}`); return ++n; };
     const F = (...ids) => out.push('f ' + ids.join(' '));
@@ -642,6 +725,14 @@ details p{font-size:13px;color:var(--mute);margin:6px 0}
         for (const t of T.tris) { F(top[t[0]], top[t[1]], top[t[2]]); F(bot[t[0]], bot[t[2]], bot[t[1]]); }
       }
     }
+    for (const [name, part] of [['tree_trunks', 0], ['tree_crowns', 1]]) {
+      if (!m.trees.length) break; out.push('o ' + name);
+      for (const t of m.trees) {
+        const M = treeMesh(t), fs = part ? M.f.slice(M.split) : M.f.slice(0, M.split), ids = new Map();
+        const at = i => ids.get(i) || (ids.set(i, V(...M.v[i])), ids.get(i));
+        for (const q of fs) F(at(q[0]), at(q[1]), at(q[2]));
+      }
+    }
     return out.join('\n') + '\n';
   }
 
@@ -670,12 +761,12 @@ details p{font-size:13px;color:var(--mute);margin:6px 0}
     const styles = {};
     const style = (name, c) => styles[name] || (styles[name] = E(`IFCSURFACESTYLE('${name}',.BOTH.,(${E(`IFCSURFACESTYLESHADING(${E(`IFCCOLOURRGB($,${r(c[0])},${r(c[1])},${r(c[2])})`)},0.)`)}))`));
     const elems = [];
-    const proxy = (name, items, type, sty, props) => {
+    const proxy = (name, items, type, sty, props, pset = 'OSM') => {
       for (const it of items) E(`IFCSTYLEDITEM(${it},(${sty}),$)`);
       const rep = E(`IFCSHAPEREPRESENTATION(${body},'Body','${type}',(${items.join(',')}))`);
       const el = E(`IFCBUILDINGELEMENTPROXY(${gid()},$,'${name}',$,$,${elPl},${E(`IFCPRODUCTDEFINITIONSHAPE($,$,(${rep}))`)},$,$)`);
       if (props) {
-        const ps = E(`IFCPROPERTYSET(${gid()},$,'OSM',$,(${props.join(',')}))`);
+        const ps = E(`IFCPROPERTYSET(${gid()},$,'${pset}',$,(${props.join(',')}))`);
         E(`IFCRELDEFINESBYPROPERTIES(${gid()},$,$,$,(${el}),${ps})`);
       }
       elems.push(el);
@@ -726,6 +817,18 @@ details p{font-size:13px;color:var(--mute);margin:6px 0}
         E(`IFCPROPERTYSINGLEVALUE('HeightSource',$,IFCLABEL('${bd.tagged ? 'OSM tag' : 'default'}'),$)`)
       ]);
     });
+    // trees
+    const str = s => `'${[...ascii(s)].map(c => c === "'" ? "''" : c === '\\' ? '/' : c).join('')}'`;
+    const tSty = style('Tree', [0.36, 0.56, 0.32]);
+    m.trees.forEach((t, i) => {
+      const M = treeMesh(t), pv = (n, v) => E(`IFCPROPERTYSINGLEVALUE('${n}',$,${v},$)`);
+      const kind = known => str(known ? 'recorded' : 'estimated');
+      proxy(`Tree ${i + 1}`, [mesh(M.v, M.f)], 'Tessellation', tSty, [
+        pv('Species', `IFCLABEL(${str((t.species || 'unknown').slice(0, 200))})`), pv('Height', `IFCLENGTHMEASURE(${r(t.height)})`), pv('HeightSource', `IFCLABEL(${kind(t.heightKnown)})`),
+        pv('CrownDiameter', `IFCLENGTHMEASURE(${r(t.crown)})`), pv('CrownSource', `IFCLABEL(${kind(t.crownKnown)})`),
+        pv('ProtectedOrNotable', `IFCBOOLEAN(${t.notable ? '.T.' : '.F.'})`), pv('Source', `IFCLABEL(${str(t.source)})`)
+      ], 'Tree');
+    });
     if (elems.length) E(`IFCRELCONTAINEDINSPATIALSTRUCTURE(${gid()},$,$,$,(${elems.join(',')}),${site})`);
 
     const now = new Date().toISOString().slice(0, 19);
@@ -745,7 +848,7 @@ details p{font-size:13px;color:var(--mute);margin:6px 0}
       terrain: ['Terrain', col(205, 200, 188)], bld: ['Buildings', col(232, 238, 243)], plan: ['Plan - building footprints', col(27, 36, 71)],
       major: ['Streets - major', col(150, 150, 150)], minor: ['Streets - minor', col(175, 175, 175)], path: ['Paths', col(210, 205, 195)],
       cl: ['Plan - street centrelines', col(74, 106, 168)], rail: ['Plan - railways', col(44, 59, 115)], ww: ['Plan - waterways', col(120, 170, 220)],
-      water: ['Water', col(140, 190, 235)], green: ['Green areas', col(158, 204, 133)], cont: ['Contours', col(138, 163, 184)],
+      water: ['Water', col(140, 190, 235)], green: ['Green areas', col(158, 204, 133)], tree: ['Trees', col(92, 143, 82)], treeP: ['Plan - trees', col(60, 110, 60)], cont: ['Contours', col(138, 163, 184)],
       contM: ['Contours - major', col(85, 101, 127)], bnd: ['Boundary', col(74, 106, 168)]
     };
     const mesh = (verts, faces) => {
@@ -806,6 +909,13 @@ details p{font-size:13px;color:var(--mute);margin:6px 0}
       addMesh(v, f, LY.bld, `Building ${i + 1} - ${Math.round(bd.height * 10) / 10} m${bd.tagged ? '' : ' (default height)'}`);
       pline(bd.outer, LY.plan, true, 0); bd.holes.forEach(h => pline(h, LY.plan, true, 0));
     });
+    // trees: one mesh each, plus crown circle and centre point on the plan
+    for (const t of m.trees) {
+      const M = treeMesh(t), nm = `${treeName(t)} [${t.source}]`;
+      addMesh(M.v, M.f, LY.tree, nm);
+      doc.objects().addPoint([t.x, t.y, 0], attr(LY.treeP, nm));
+      pline(Array.from({ length: 24 }, (_, i) => [t.x + t.crown / 2 * Math.cos(i * Math.PI / 12), t.y + t.crown / 2 * Math.sin(i * Math.PI / 12)]), LY.treeP, true, 0);
+    }
     // contours + boundary
     for (const c of m.contours) pline(c.pts, (Math.round(c.level / (opt.contourInterval || 2)) % 5 === 0) ? LY.contM : LY.cont, false, c.z);
     pline(m.clip, LY.bnd, true, 0);
@@ -1078,20 +1188,92 @@ async function terrainSampler(b, W, H, onp) {
   };
 }
 
+// ---- official tree registers (open data, asked only when the area touches them) ----
+const metresOr = (v, k = 1, max = 120) => { const n = parseFloat(String(v ?? '').replace(',', '.')) * k; return n > 0 && n <= max ? n : NaN; };
+const TREE_CAP = 20000;
+async function getJSON(url) {
+  const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 25000);
+  try { const r = await fetch(url, { signal: ctl.signal }); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); }
+  finally { clearTimeout(to); }
+}
+// GeoServer point layer. Some servers answer lat,lon instead of lon,lat, so check against the requested box
+async function wfsPoints(base, layer, b, read) {
+  const q = new URLSearchParams({ service: 'WFS', version: '1.0.0', request: 'GetFeature', typeName: layer, outputFormat: 'application/json', srsName: 'EPSG:4326', bbox: [b.w, b.s, b.e, b.n, 'EPSG:4326'].join(','), maxFeatures: TREE_CAP });
+  const j = await getJSON(base + '?' + q); if (!Array.isArray(j.features)) throw new Error('unreadable reply');
+  const inBox = (x, y) => x >= b.w - 0.01 && x <= b.e + 0.01 && y >= b.s - 0.01 && y <= b.n + 0.01, out = [];
+  for (const f of j.features) {
+    let c = f.geometry && f.geometry.coordinates; while (Array.isArray(c) && Array.isArray(c[0])) c = c[0];
+    if (!c) continue;
+    const [lon, lat] = !inBox(c[0], c[1]) && inBox(c[1], c[0]) ? [c[1], c[0]] : c;
+    out.push({ lon, lat, ...read(f.properties || {}) });
+  }
+  return out;
+}
+const REGISTERS = [
+  {
+    name: 'Berlin tree register', credit: 'Geoportal Berlin / Baumbestand (dl-de/zero-2-0)', box: { s: 52.33, n: 52.68, w: 13.08, e: 13.77 },
+    load: async b => (await Promise.all(['strassenbaeume', 'anlagenbaeume'].map(l => wfsPoints('https://gdi.berlin.de/services/wfs/baumbestand', 'baumbestand:' + l, b, p => ({
+      height: metresOr(p.baumhoehe), crown: metresOr(p.kronedurch, 1, 60), trunk: metresOr(p.stammumfg, 0.01 / Math.PI, 10), species: p.art_bot || p.art_dtsch || '', notable: false
+    }))))).flat()
+  },
+  {
+    name: 'Lazio monumental trees', credit: 'Regione Lazio, Alberi monumentali', box: { s: 40.78, n: 42.84, w: 11.44, e: 14.03 },
+    load: b => wfsPoints('https://geoportale.regione.lazio.it/geoserver/ows', 'geonode:alberi_monumentali', b, p => ({
+      height: metresOr(p.altezza_mi), crown: metresOr(p.diametro_m, 1, 60), trunk: metresOr(p.CIRCONFE_2, 0.01 / Math.PI, 10), species: p.SPECIE || p.GENERE || '', notable: true
+    }))
+  },
+  {
+    name: 'Paris tree register', credit: 'Ville de Paris, Les arbres (ODbL)', box: { s: 48.80, n: 48.91, w: 2.22, e: 2.47 },
+    load: async b => {
+      const q = new URLSearchParams({ where: `in_bbox(geo_point_2d, ${b.s}, ${b.w}, ${b.n}, ${b.e})`, select: 'geo_point_2d,hauteurenm,circonferenceencm,genre,espece,libellefrancais,remarquable', limit: TREE_CAP });
+      const j = await getJSON('https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/les-arbres/exports/json?' + q);
+      return j.filter(p => p.geo_point_2d).map(p => ({
+        lon: p.geo_point_2d.lon, lat: p.geo_point_2d.lat, height: metresOr(p.hauteurenm), crown: NaN, trunk: metresOr(p.circonferenceencm, 0.01 / Math.PI, 10),
+        species: [p.genre, p.espece].filter(Boolean).join(' ') || p.libellefrancais || '', notable: p.remarquable === 'OUI'
+      }));
+    }
+  },
+  {
+    name: 'New York City street tree census 2015', credit: 'NYC Parks, 2015 Street Tree Census', box: { s: 40.49, n: 40.92, w: -74.26, e: -73.70 },
+    load: async b => {
+      const q = new URLSearchParams({ $select: 'latitude,longitude,tree_dbh,spc_latin,spc_common', $where: `status='Alive' AND latitude between ${b.s} and ${b.n} AND longitude between ${b.w} and ${b.e}`, $limit: TREE_CAP });
+      return (await getJSON('https://data.cityofnewyork.us/resource/uvpi-gqnh.json?' + q)).map(p => ({
+        lon: +p.longitude, lat: +p.latitude, height: NaN, crown: NaN, trunk: metresOr(p.tree_dbh, 0.0254, 10), species: p.spc_latin || p.spc_common || '', notable: false
+      }));
+    }
+  }
+];
+async function officialTrees(b) {
+  const regs = REGISTERS.filter(r => b.s < r.box.n && b.n > r.box.s && b.w < r.box.e && b.e > r.box.w), res = { trees: [], credits: [], failed: [] };
+  await Promise.all(regs.map(async r => {
+    try {
+      const t = await r.load(b); if (!t.length) return;
+      for (const x of t) res.trees.push({ ...x, official: true, source: r.name });
+      res.credits.push(r.credit);
+    } catch (e) { console.warn(r.name, e); res.failed.push(r.name); }
+  }));
+  return res;
+}
+
 // ---- main ----
 $('go').addEventListener('click', async () => {
   const c = map.getCenter(), [W, H] = dims(); center = c;
   const b = C.bboxAround(c.lat, c.lng, W, H);
-  const L_ = { buildings: $('l_buildings').checked, roads: $('l_roads').checked, rail: $('l_rail').checked, water: $('l_water').checked, green: $('l_green').checked };
+  const L_ = { buildings: $('l_buildings').checked, roads: $('l_roads').checked, rail: $('l_rail').checked, water: $('l_water').checked, green: $('l_green').checked, trees: $('l_trees').checked };
   const wantTerrain = $('l_terrain').checked || $('l_contours').checked;
   opts = {
     shape: shape(), contours: $('l_contours').checked, contourInterval: +$('ci').value, defaultHeight: +$('dh').value || 9, levelHeight: 3.2,
-    terrainStep: +$('ts').value, seaLevel: $('zm').value === 'sea', terrainMesh: $('l_terrain').checked, roads3d: true
+    terrainStep: +$('ts').value, seaLevel: $('zm').value === 'sea', terrainMesh: $('l_terrain').checked, roads3d: true,
+    trees: L_.trees, treeMode: $('tm').value, officialTrees: [], treeCredits: [], treesFailed: []
   };
   $('go').disabled = true; $('result').hidden = true; prog(0.05);
   try {
     let json = { elements: [] };
     if (Object.values(L_).some(Boolean)) { json = await fetchOSM(C.overpassQuery(b, L_)); }
+    if (L_.trees) {
+      prog(0.55); status('Checking official tree registers…');
+      const o = await officialTrees(b); opts.officialTrees = o.trees; opts.treeCredits = o.credits; opts.treesFailed = o.failed;
+    }
     prog(0.6);
     let sampler = null;
     if (wantTerrain) {
@@ -1108,7 +1290,14 @@ $('go').addEventListener('click', async () => {
 
 function showResult() {
   const s = model.stats, cells = [['Buildings', s.buildings], ['Street lines', s.roads], ['Rail lines', s.rails], ['Water', s.water], ['Green areas', s.green], ['Contours', s.contours]];
-  $('stats').innerHTML = cells.map(([k, v]) => `<div><b>${v}</b>${k}</div>`).join('') + `<div style="grid-column:1/-1">Terrain: ${s.terrain}</div>`;
+  if (opts.trees) cells.push(['Trees', s.trees]);
+  const tn = [];
+  if (opts.trees) {
+    tn.push(`Trees: ${s.treesOfficial} from official registers, ${s.trees - s.treesOfficial} from OpenStreetMap.`);
+    if (s.treesHidden) tn.push(`${s.treesHidden} more are small or have no recorded size. Choose "All mapped trees" to add them.`);
+    if (opts.treesFailed.length) tn.push(`Could not reach: ${opts.treesFailed.join(', ')}. Try again for the official trees.`);
+  }
+  $('stats').innerHTML = cells.map(([k, v]) => `<div><b>${v}</b>${k}</div>`).join('') + `<div style="grid-column:1/-1">Terrain: ${s.terrain}</div>` + (tn.length ? `<div style="grid-column:1/-1">${tn.join(' ')}</div>` : '');
   $('result').hidden = false; drawPreview();
 }
 
@@ -1127,6 +1316,10 @@ function drawPreview() {
   for (const r of model.roads) { g.strokeStyle = r.cls === 'path' ? '#dcdcd6' : '#e9e7e1'; g.lineWidth = Math.max(1, r.width * k); path(r.pts); g.stroke(); }
   g.strokeStyle = '#555'; g.lineWidth = Math.max(1, 1.2 * devicePixelRatio); g.setLineDash([4, 3]); for (const r of model.rails) { path(r.pts); g.stroke(); } g.setLineDash([]);
   g.fillStyle = '#1B2447'; for (const b of model.buildings) { g.beginPath(); for (const r of [b.outer, ...b.holes]) r.forEach((p, i) => { const q = T(p); i ? g.lineTo(...q) : g.moveTo(...q); }); g.closePath(); g.fill('evenodd'); }
+  g.lineWidth = devicePixelRatio; for (const t of model.trees) {
+    const [x, y] = T([t.x, t.y]); g.beginPath(); g.arc(x, y, Math.max(1.5 * devicePixelRatio, t.crown / 2 * k), 0, 7);
+    g.fillStyle = 'rgba(78,138,70,.55)'; g.fill(); g.strokeStyle = t.official ? '#1f5a22' : 'rgba(31,90,34,.35)'; g.stroke();
+  }
   g.restore(); g.strokeStyle = '#4A6AA8'; g.lineWidth = 2 * devicePixelRatio; path(model.clip, true); g.stroke();
 }
 

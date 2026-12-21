@@ -1219,7 +1219,7 @@ const REGISTERS = [
   {
     name: 'Lazio monumental trees', credit: 'Regione Lazio, Alberi monumentali', box: { s: 40.78, n: 42.84, w: 11.44, e: 14.03 },
     load: b => wfsPoints('https://geoportale.regione.lazio.it/geoserver/ows', 'geonode:alberi_monumentali', b, p => ({
-      height: metresOr(p.altezza_mi), crown: metresOr(p.diametro_m, 1, 60), trunk: metresOr(p.CIRCONFE_2, 0.01 / Math.PI, 10), species: p.SPECIE || p.GENERE || '', notable: true
+      height: metresOr(p.altezza_mi || p.altezza_st), crown: metresOr(p.diametro_m, 1, 60), trunk: metresOr(p.CIRCONFE_2, 0.01 / Math.PI, 10), species: p.SPECIE || p.GENERE || '', notable: true
     }))
   },
   {

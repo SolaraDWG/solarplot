@@ -89,6 +89,7 @@ button.dl.all{flex-basis:100%;background:var(--deep)}
 .drawing .leaflet-container{cursor:crosshair}
 details summary{cursor:pointer;font-weight:500;font-size:14px}
 details p{font-size:13px;color:var(--mute);margin:6px 0}
+@media(max-width:1300px){.hint{top:64px}}
 @media(max-width:760px){body{grid-template-columns:1fr;grid-template-rows:55vh auto}.mapwrap{order:-1}aside{border-right:0}.hint{white-space:normal;width:max-content;max-width:calc(100% - 112px);top:64px;text-align:center;border-radius:16px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -1385,7 +1386,21 @@ const Coords = (() => {
 
 const map = L.map('map', { zoomControl: true, maxZoom: 20 }).setView([41.8902, 12.4922], 16);
 const streets = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 20, maxNativeZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(map);
-const satellite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 20, maxNativeZoom: 19, attribution: 'Imagery © <a href="https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9">Esri</a>, Vantor, Earthstar Geographics, and the GIS User Community' });
+const SAT = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?blankTile=false';
+// Outside cities the closest zooms often have no photo: then the matching part of a wider tile is enlarged
+const Satellite = L.GridLayer.extend({
+  createTile(c, done) {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 256;
+    const load = up => {
+      const k = 2 ** up, img = new Image();
+      img.onload = () => { cv.getContext('2d').drawImage(img, (c.x % k) * 256 / k, (c.y % k) * 256 / k, 256 / k, 256 / k, 0, 0, 256, 256); done(null, cv); };
+      img.onerror = () => up < 4 && c.z - up > 12 ? load(up + 1) : done(new Error('no photo'), cv);
+      img.src = L.Util.template(SAT, { z: c.z - up, x: c.x >> up, y: c.y >> up });
+    };
+    load(0); return cv;
+  }
+});
+const satellite = new Satellite({ maxZoom: 20, maxNativeZoom: 19, attribution: 'Imagery © <a href="https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9">Esri</a>, Vantor, Earthstar Geographics, and the GIS User Community' });
 let satOk = false;
 satellite.on('tileload', () => { satOk = true; }).on('tileerror', () => { if (!satOk) smsg('Satellite photos could not load. Check your connection or switch back to Map.', true); });
 const line = { color: '#2C3B73', weight: 2.5, fillOpacity: 0.08, interactive: false };

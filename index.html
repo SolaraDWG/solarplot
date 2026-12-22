@@ -2645,7 +2645,7 @@ const Section = (() => {
   function render(to, s, F) {    // F: x and y of the datum at A, kx and kz in mm per metre
     const X = d => F.x + d * F.kx, Y = z => F.y - (z - s.datum) * F.kz, R = X(s.len), top = s.datum + s.range;
     const under = pts => [[X(pts[0][0]), F.y], ...pts.map(p => [X(p[0]), Y(p[1])]), [X(pts[pts.length - 1][0]), F.y]];
-    const dz = nice(6 / F.kz), dd = nice(16 / F.kx), zs = [], ds = [];
+    const dz = nice(3.6 / F.kz), dd = nice(16 / F.kx), zs = [], ds = [];
     for (let z = Math.ceil(s.datum / dz) * dz; z <= top + dz * 0.3; z += dz) zs.push(z);
     for (let d = 0; d < s.len - dd * 0.45; d += dd) ds.push(d); ds.push(s.len);
     for (const z of zs) to.line([[X(0), Y(z)], [R, Y(z)]], '#DDE4EC', 0.12);

@@ -96,8 +96,21 @@ button.dl.all{flex-basis:100%;background:var(--deep)}
 .drawing .leaflet-container{cursor:crosshair}
 details summary{cursor:pointer;font-weight:500;font-size:14px}
 details p{font-size:13px;color:var(--mute);margin:6px 0}
-@media(max-width:1300px){.hint{top:64px}}
-@media(max-width:760px){body{grid-template-columns:1fr;grid-template-rows:55vh auto}.mapwrap{order:-1}aside{border-right:0}.hint{white-space:normal;width:max-content;max-width:calc(100% - 112px);top:64px;text-align:center;border-radius:16px}}
+.print{border-right:0;border-left:1px solid var(--line);gap:14px}
+.print h2{font-size:20px;font-weight:400;color:var(--ink);letter-spacing:-.02em;margin:0}
+.print h3{font-size:13px;font-weight:300;color:var(--mute);margin:0 0 5px}
+.seg.five{grid-template-columns:repeat(5,1fr)}
+.ratio{display:flex;align-items:center;gap:8px;font-size:18px}
+#stage{position:absolute;inset:0;z-index:1001;background:#D3DCE7;display:flex;align-items:center;justify-content:center}
+#sheet{box-shadow:0 2px 16px rgba(27,36,71,.3);touch-action:none;cursor:grab}
+#sheet.busy{opacity:.6;pointer-events:none}
+#printOpen{position:absolute;z-index:500;left:14px;bottom:24px;background:var(--deep);color:#fff;font-size:14px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+body.printing{grid-template-columns:1fr 320px}
+body.printing aside:not(.print){display:none}
+@media(min-width:1201px){body:not(.printing){grid-template-columns:360px 1fr 300px}#printOpen{display:none}}
+@media(max-width:1200px){body:not(.printing) .print{display:none}}
+@media(max-width:1600px){.hint{top:64px}}
+@media(max-width:760px){body,body.printing{grid-template-columns:1fr;grid-template-rows:55vh auto}.mapwrap{order:-1}aside{border:0}.hint{white-space:normal;width:max-content;max-width:calc(100% - 112px);top:64px;text-align:center;border-radius:16px}#printOpen{bottom:84px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -216,7 +229,7 @@ details p{font-size:13px;color:var(--mute);margin:6px 0}
     <p data-i="about3">Trees are never invented: each one is a recorded tree at its recorded position. OpenStreetMap is used worldwide. Where a supported official tree register covers the area, it is added too: <a href="https://gdi.berlin.de/geonetwork/srv/api/records/48ad3a23-d974-3458-90b7-deb0d5941c0a" target="_blank" rel="noopener">Berlin</a>, <a href="https://opendata.paris.fr/explore/dataset/les-arbres/" target="_blank" rel="noopener">Paris</a>, <a href="https://catalog.data.gov/dataset/2015-street-tree-census-tree-data" target="_blank" rel="noopener">New York City (2015 census)</a> and <a href="https://geoportale.regione.lazio.it/" target="_blank" rel="noopener">Lazio monumental trees</a>. No official register covers the whole world, so some areas will have few or no trees.</p>
     <p data-i="about4">"Large" means protected or notable, or at least 15 m tall, 12 m crown or 0.6 m trunk diameter. Where height or crown width isn't recorded, the 3D shape uses an estimate and is labelled as estimated. Check protected trees with the local authority before you design around them.</p>
     <p data-i="about5">Tunnels are left out. A building is included whole if its centre is inside the shape. Everything else is cut exactly at the edge.</p>
-    <p data-i="about6">The sun path is calculated for the site's latitude and drawn as a sky dome around it, with the sun's track on 21 June, 21 March/September and 21 December and in between. Hours are solar time, where 12 is the sun at its highest, so they differ from clock time. Satellite photos are only for finding the place. They aren't part of the download.</p>
+    <p data-i="about6">The sun path is calculated for the site's latitude and drawn as a sky dome around it, with the sun's track on 21 June, 21 March/September and 21 December and in between. Hours are solar time, where 12 is the sun at its highest, so they differ from clock time. Satellite photos are only for finding the place. They aren't part of the CAD and BIM downloads, only of a satellite PDF.</p>
   </details>
 
   <p class="why" data-i="why">Why this exists: I love the sites that sell free open map data back to you at absurd prices. Got fed up, built my own.</p>
@@ -242,7 +255,67 @@ details p{font-size:13px;color:var(--mute);margin:6px 0}
     <label><input type="radio" name="base" id="bm_sat" value="sat"><span data-i="bmSat">Satellite</span></label>
   </div>
   <div class="size" id="sizeLbl" role="button" tabindex="0" title="Click to copy the centre coordinates" data-ia="title"></div>
+  <button type="button" id="printOpen" data-i="pTitle">Print to scale (PDF)</button>
+  <div id="stage" hidden><canvas id="sheet" tabindex="0" aria-label="Sheet of paper. Drag the map to move it, or use the arrow keys." data-ia="aria-label"></canvas></div>
 </div>
+
+<aside class="print" id="print">
+  <h2 data-i="pTitle">Print to scale (PDF)</h2>
+  <section>
+    <h3 data-i="pPaper">Paper</h3>
+    <div class="seg five" role="radiogroup" aria-label="Paper" data-ia="aria-label">
+      <label><input type="radio" name="paper" value="A0"><span>A0</span></label>
+      <label><input type="radio" name="paper" value="A1"><span>A1</span></label>
+      <label><input type="radio" name="paper" value="A2"><span>A2</span></label>
+      <label><input type="radio" name="paper" value="A3" checked><span>A3</span></label>
+      <label><input type="radio" name="paper" value="A4"><span>A4</span></label>
+    </div>
+    <div class="seg" role="radiogroup" aria-label="Paper direction" data-ia="aria-label" style="margin-top:8px">
+      <label><input type="radio" name="orient" value="port" checked><span data-i="pPort">Portrait</span></label>
+      <label><input type="radio" name="orient" value="land"><span data-i="pLand">Landscape</span></label>
+    </div>
+  </section>
+  <section>
+    <h3><label for="pScale" data-i="pScaleL">Scale</label></h3>
+    <div class="ratio">1&nbsp;:<input id="pScale" type="number" min="50" max="100000" step="50" value="1000"></div>
+    <div class="presets" id="pScales"></div>
+    <p class="fmt" id="pInfo" role="status"></p>
+  </section>
+  <section>
+    <h3 data-i="pKind">Map</h3>
+    <div class="seg" role="radiogroup" aria-label="Map type" data-ia="aria-label" style="margin-bottom:4px">
+      <label><input type="radio" name="pkind" value="map" checked><span data-i="bmMap">Map</span></label>
+      <label><input type="radio" name="pkind" value="sat"><span data-i="bmSat">Satellite</span></label>
+    </div>
+    <label class="ck"><input type="checkbox" id="pBoth"> <span data-i="pBoth">Both in one PDF (2 pages)</span></label>
+    <label class="ck"><input type="checkbox" id="pNames" checked> <span data-i="pNames">Street names</span></label>
+    <label class="ck"><input type="checkbox" id="pBar" checked> <span data-i="pBar">Scale bar</span></label>
+    <label class="ck"><input type="checkbox" id="pNorth" checked> <span data-i="north">North arrow</span></label>
+    <label class="ck"><input type="checkbox" id="pText" checked> <span data-i="pText">Paper size, coordinates and website</span></label>
+    <label class="ck" id="pShapeRow"><input type="checkbox" id="pShape"> <span data-i="pShape">Only the shape I outlined</span></label>
+  </section>
+  <section id="pPlace">
+    <button type="button" class="main" data-i="pPlace">Place it on the sheet</button>
+  </section>
+  <section id="pTurn" hidden>
+    <p class="fmt" style="margin:0" data-i="pMove">Drag the map to move it on the paper. Drag the round handle, or use the slider, to turn it. Drag the sides or corners to crop. The scale stays the same.</p>
+    <div class="turn">
+      <label for="pAng" data-i="pAngle">Turn (degrees)</label>
+      <input id="pAngr" type="range" min="-180" max="180" step="1" value="0" aria-label="Turn (degrees)" data-ia="aria-label">
+      <input id="pAng" type="number" min="-180" max="180" step="0.5" value="0">
+    </div>
+    <div class="grid2" style="margin-top:8px">
+      <div><label for="pW" data-i="pW">Picture width (mm)</label><input id="pW" type="number" min="30" step="1"></div>
+      <div><label for="pH" data-i="pH">Picture height (mm)</label><input id="pH" type="number" min="30" step="1"></div>
+    </div>
+    <div class="row" style="margin-top:8px"><button type="button" id="pReset" data-i="pReset">Centre again</button><button type="button" id="pFull" data-i="pFull">Full sheet</button></div>
+  </section>
+  <section id="pSave" hidden>
+    <button type="button" class="main" id="pGo" data-i="pGo">Save PDF</button>
+    <div id="pStatus" class="smsg" role="status" aria-live="polite"></div>
+    <button type="button" id="pBack" style="margin-top:6px" data-i="pBack">Back to the map</button>
+  </section>
+</aside>
 
 <script>
 /* Interface language: English is the page itself, Georgian comes from the tables below.
@@ -274,9 +347,12 @@ const I18N = (() => {
     about3: 'ხეები არასოდეს არის გამოგონილი: თითოეული აღრიცხული ხეა და თავის აღრიცხულ ადგილას დგას. OpenStreetMap გამოიყენება მთელ მსოფლიოში. თუ ტერიტორიას ფარავს მხარდაჭერილი ოფიციალური რეესტრი, ემატება ისიც: <a href="https://gdi.berlin.de/geonetwork/srv/api/records/48ad3a23-d974-3458-90b7-deb0d5941c0a" target="_blank" rel="noopener">ბერლინი</a>, <a href="https://opendata.paris.fr/explore/dataset/les-arbres/" target="_blank" rel="noopener">პარიზი</a>, <a href="https://catalog.data.gov/dataset/2015-street-tree-census-tree-data" target="_blank" rel="noopener">ნიუ-იორკი (2015 წლის აღწერა)</a> და <a href="https://geoportale.regione.lazio.it/" target="_blank" rel="noopener">ლაციოს მონუმენტური ხეები</a>. მთელი მსოფლიოს მომცველი ოფიციალური რეესტრი არ არსებობს, ამიტომ ზოგან ხეები ცოტა იქნება ან საერთოდ არ იქნება.',
     about4: '„დიდი“ ნიშნავს დაცულ ან გამორჩეულ ხეს, ან ხეს, რომლის სიმაღლე მინიმუმ 15 მ, ვარჯი 12 მ ან ღეროს დიამეტრი 0.6 მ არის. თუ სიმაღლე ან ვარჯის სიგანე აღრიცხული არ არის, 3D ფორმა მიახლოებითია და ასეც არის მონიშნული. დაპროექტებამდე დაცული ხეები ადგილობრივ უწყებასთან გადაამოწმეთ.',
     about5: 'გვირაბები გამოტოვებულია. შენობა მთლიანად შედის, თუ მისი ცენტრი ფიგურის შიგნითაა. დანარჩენი ყველაფერი ზუსტად საზღვარზე იჭრება.',
-    about6: 'მზის ტრაექტორია გამოთვლილია ტერიტორიის განედისთვის და მის გარშემო ცის თაღის სახითაა დახაზული: მზის გზა 21 ივნისს, 21 მარტს/სექტემბერს, 21 დეკემბერს და მათ შორის. საათები მზის დროითაა, სადაც 12 მზის უმაღლესი წერტილია, ამიტომ ჩვეულებრივი საათისგან განსხვავდება. სატელიტური ფოტოები მხოლოდ ადგილის საპოვნელადაა და ჩამოტვირთულ ფაილებში არ შედის.',
+    about6: 'მზის ტრაექტორია გამოთვლილია ტერიტორიის განედისთვის და მის გარშემო ცის თაღის სახითაა დახაზული: მზის გზა 21 ივნისს, 21 მარტს/სექტემბერს, 21 დეკემბერს და მათ შორის. საათები მზის დროითაა, სადაც 12 მზის უმაღლესი წერტილია, ამიტომ ჩვეულებრივი საათისგან განსხვავდება. სატელიტური ფოტოები მხოლოდ ადგილის საპოვნელადაა და CAD და BIM ფაილებში არ შედის, მხოლოდ სატელიტურ PDF-ში.',
     why: 'რატომ არსებობს ეს საიტი: „მიყვარს“ საიტები, რომლებიც უფასო, ღია რუკის მონაცემებს აბსურდულ ფასად გვყიდიან. მომბეზრდა და საკუთარი გავაკეთე.',
     footer: 'რუკის მონაცემები © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-ის კონტრიბუტორები</a>, ODbL. რელიეფი: <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">AWS Terrain Tiles</a>. ხეები, სადაც ხელმისაწვდომია, ასევე: Geoportal Berlin, Ville de Paris (ODbL), NYC Parks და Regione Lazio. ჩამოტვირთულ ფაილებს იგივე მითითება ახლავს.',
+    pTitle: 'მასშტაბში ბეჭდვა (PDF)', pPaper: 'ქაღალდი', pPort: 'შვეული', pLand: 'თარაზული', pScaleL: 'მასშტაბი', pKind: 'რუკა', pBoth: 'ორივე ერთ PDF-ში (2 გვერდი)', pNames: 'ქუჩების სახელები', pBar: 'მასშტაბის სახაზავი', pText: 'ქაღალდის ზომა, კოორდინატები და საიტი',
+    pShape: 'მხოლოდ მონიშნული ფიგურა', pPlace: 'ფურცელზე განთავსება', pMove: 'რუკის გადასატანად გადაათრიეთ ის ფურცელზე. მოსაბრუნებლად გადაათრიეთ მრგვალი სახელური ან გამოიყენეთ სლაიდერი. მოსაჭრელად გადაათრიეთ გვერდები ან კუთხეები. მასშტაბი არ იცვლება.', pW: 'სურათის სიგანე (მმ)', pH: 'სურათის სიმაღლე (მმ)', pFull: 'მთელი ფურცელი', pAngle: 'მობრუნება (გრადუსი)',
+    pReset: 'ცენტრში დაბრუნება', pGo: 'PDF-ის შენახვა', pBack: 'რუკაზე დაბრუნება',
     cfTitle: 'დამპატიჟეთ ყავაზე', cfText: 'თუ Solarplot-მა ფული დაგიზოგათ, შეგიძლიათ Revolut-ით მცირე თანხა გამომიგზავნოთ. დაასკანერეთ ტელეფონით ან გახსენით ბმული.', cfIban: 'ან გადმორიცხეთ ქართულ საბანკო ანგარიშზე. დასაკოპირებლად დააჭირეთ IBAN-ს:', bankTbc: 'თიბისი ბანკი', bankBog: 'საქართველოს ბანკი', close: 'დახურვა'
   };
   const KA = {
@@ -298,6 +374,12 @@ const I18N = (() => {
     'Diameter': 'დიამეტრი', 'Width (E–W)': 'სიგანე (აღმ.–დას.)', 'Height (N–S)': 'სიგრძე (ჩრდ.–სამხ.)', 'Width': 'სიგანე', 'Length': 'სიგრძე', 'm': 'მ', 'click to copy': 'დააკოპირეთ',
     'ZIP saved without 3DM, because this area is too big for that format.': 'ZIP შენახულია 3DM-ის გარეშე, რადგან ტერიტორია ამ ფორმატისთვის ძალიან დიდია.',
     'This model is too heavy for this device. Turn off some layers or pick a smaller area.': 'ეს მოდელი ამ მოწყობილობისთვის ძალიან მძიმეა. გამორთეთ ზოგი ფენა ან აირჩიეთ უფრო მცირე ტერიტორია.',
+    // print
+    'Paper': 'ქაღალდი', 'Paper direction': 'ფურცლის მიმართულება', 'Fit my shape': 'ფიგურის მორგება', 'Sheet of paper. Drag the map to move it, or use the arrow keys.': 'ფურცელი. რუკის გადასატანად გადაათრიეთ ის ან გამოიყენეთ ისრები.',
+    'The sheet shows {0} × {1} m.': 'ფურცელზე ჩანს {0} × {1} მ.', 'That is more than {0} km of ground. Choose a smaller paper or a larger scale, such as 1:{1}.': 'ეს {0} კმ-ზე მეტია. აირჩიეთ უფრო მცირე ფურცელი ან უფრო მსხვილი მასშტაბი, მაგალითად 1:{1}.',
+    'Satellite photos have about {0} cm per pixel here, so they will look soft at this scale.': 'სატელიტურ ფოტოზე ერთი პიქსელი აქ დაახლოებით {0} სმ-ია, ამიტომ ამ მასშტაბში ფოტო ბუნდოვანი იქნება.',
+    'Drawing the map…': 'რუკა იხაზება…', 'Loading satellite photos… {0}%': 'სატელიტური ფოტოები იტვირთება… {0}%', 'Some satellite photos could not load. Check your connection and try again.': 'ზოგი სატელიტური ფოტო ვერ ჩაიტვირთა. შეამოწმეთ ინტერნეტკავშირი და სცადეთ ხელახლა.',
+    'The map has not loaded yet. Try again in a moment.': 'რუკა ჯერ არ ჩაიტვირთა. სცადეთ ცოტა ხანში.', 'PDF saved. Print it at 100% (actual size), not "fit to page".': 'PDF შენახულია. დაბეჭდეთ 100%-ით (რეალური ზომით) და არა „გვერდზე მორგებით“.',
     // coordinates
     'Use degrees, or degrees minutes seconds.': 'გამოიყენეთ გრადუსები, ან გრადუსები, წუთები და წამები.',
     'Minutes and seconds must be below 60.': 'წუთები და წამები 60-ზე ნაკლები უნდა იყოს.',
@@ -679,7 +761,7 @@ const I18N = (() => {
       if (t.highway && el.type === 'way') {
         const c = HW[t.highway]; if (!c || tunnel) continue;
         let w = num(t.width); if (!(w > 0 && w < 80)) w = c[1];
-        for (const run of clipLine(line, K)) m.roads.push({ pts: run, cls: c[0], width: w, type: t.highway });
+        for (const run of clipLine(line, K)) m.roads.push({ pts: run, cls: c[0], width: w, type: t.highway, name: t.name });
         continue;
       }
       if (t.railway && el.type === 'way') {
@@ -1415,16 +1497,21 @@ const map = L.map('map', { zoomControl: true, maxZoom: 20 }).setView([41.8902, 1
 const streets = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 20, maxNativeZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(map);
 const SAT = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?blankTile=false';
 // Outside cities the closest zooms often have no photo: then the matching part of a wider tile is enlarged
+function paintPhoto(cv, z, x, y) {
+  return new Promise((res, rej) => {
+    const load = up => {
+      const k = 2 ** up, img = new Image(); img.crossOrigin = 'anonymous';      // so the photos can also go into a PDF
+      img.onload = () => { cv.getContext('2d').drawImage(img, (x % k) * 256 / k, (y % k) * 256 / k, 256 / k, 256 / k, 0, 0, 256, 256); res(); };
+      img.onerror = () => up < 4 && z - up > 12 ? load(up + 1) : rej(new Error('no photo'));
+      img.src = L.Util.template(SAT, { z: z - up, x: x >> up, y: y >> up });
+    };
+    load(0);
+  });
+}
 const Satellite = L.GridLayer.extend({
   createTile(c, done) {
     const cv = document.createElement('canvas'); cv.width = cv.height = 256;
-    const load = up => {
-      const k = 2 ** up, img = new Image();
-      img.onload = () => { cv.getContext('2d').drawImage(img, (c.x % k) * 256 / k, (c.y % k) * 256 / k, 256 / k, 256 / k, 0, 0, 256, 256); done(null, cv); };
-      img.onerror = () => up < 4 && c.z - up > 12 ? load(up + 1) : done(new Error('no photo'), cv);
-      img.src = L.Util.template(SAT, { z: c.z - up, x: c.x >> up, y: c.y >> up });
-    };
-    load(0); return cv;
+    paintPhoto(cv, c.z, c.x, c.y).then(() => done(null, cv), e => done(e, cv)); return cv;
   }
 });
 const satellite = new Satellite({ maxZoom: 20, maxNativeZoom: 19, attribution: 'Imagery © <a href="https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9">Esri</a>, Vantor, Earthstar Geographics, and the GIS User Community' });
@@ -1667,12 +1754,12 @@ function status(m, err) { statusNow = m; $('status').textContent = say(m); $('st
 function prog(p) { $('prog').style.width = Math.round(p * 100) + '%'; }
 
 // ---- Overpass: several servers, retries, tolerant reader ----
-async function readOverpass(r) {
+async function readOverpass(r, note) {
   const reader = r.body.getReader(), chunks = []; let got = 0;
   for (;;) {
     const { done, value } = await reader.read(); if (done) break;
     chunks.push(value); got += value.length;
-    const mb = (got / 1048576).toFixed(1); status(() => tr('Downloading OpenStreetMap data… {0} MB', mb));
+    const mb = (got / 1048576).toFixed(1); note(() => tr('Downloading OpenStreetMap data… {0} MB', mb));
   }
   let t = new TextDecoder().decode(await new Blob(chunks).arrayBuffer());
   if (!t.trimStart().startsWith('{')) {   // some servers wrap the JSON in an HTML page
@@ -1686,17 +1773,17 @@ async function readOverpass(r) {
   if (j.remark && /error|timeout|out of memory/i.test(j.remark)) throw new Error(j.remark.slice(0, 80));
   return j;
 }
-async function fetchOSM(query, wait) {
+async function fetchOSM(query, wait, note = status) {
   let lastErr;
   for (let round = 0; round < 3; round++) {
-    if (round) { status(() => tr('All servers busy, retrying in {0} s…', round * 5)); await new Promise(r => setTimeout(r, round * 5000)); }
+    if (round) { note(() => tr('All servers busy, retrying in {0} s…', round * 5)); await new Promise(r => setTimeout(r, round * 5000)); }
     for (const url of OVERPASS) {
       const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), wait);
       try {
-        status(() => tr('Asking OpenStreetMap ({0})…', new URL(url).host));
+        note(() => tr('Asking OpenStreetMap ({0})…', new URL(url).host));
         const r = await fetch(url, { method: 'POST', body: query, signal: ctl.signal });
         if (!r.ok) throw new Error(r.status === 429 ? 'busy (429)' : 'HTTP ' + r.status);
-        return await readOverpass(r);
+        return await readOverpass(r, note);
       } catch (e) { lastErr = e.name === 'AbortError' ? new Error('too slow') : e; }
       finally { clearTimeout(to); }
     }
@@ -1891,9 +1978,9 @@ function drawPreview() {
   }
 }
 
-function save(parts, ext) {
+function save(parts, ext, name = fileBase) {
   const url = URL.createObjectURL(new Blob(parts, { type: 'application/octet-stream' }));
-  const a = document.createElement('a'); a.href = url; a.download = `${fileBase}.${ext}`; document.body.appendChild(a); a.click(); a.remove();
+  const a = document.createElement('a'); a.href = url; a.download = `${name}.${ext}`; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 60000);
   try { window.goatcounter && window.goatcounter.count({ path: 'download-' + ext, title: ext.toUpperCase() + ' download', event: true }); } catch (e) { }
 }
@@ -1938,6 +2025,422 @@ if (last) Settings.apply(last);
 openLink(); drawPresets(); drawBox();
 window.addEventListener('hashchange', openLink);
 I18N.onChange(relabel); relabel(); ready = true;
+
+// ---- print to scale: a sheet of paper with the map on it, saved as a PDF ----
+// Everything on the sheet is in millimetres from its top left corner. The map is drawn from OSM data (sharp at any size), the satellite view from photo tiles.
+const Print = (() => {
+  const PAPER = { A0: [841, 1189], A1: [594, 841], A2: [420, 594], A3: [297, 420], A4: [210, 297] }, SCALES = [200, 500, 1000, 2000, 5000, 10000, 25000];
+  const MARGIN = 10, STRIP = 13, INK = '#1B2447', FONT = '"Space Grotesk","Noto Sans Georgian",system-ui,sans-serif';
+  const OSM_CREDIT = 'Map data © OpenStreetMap contributors, ODbL · openstreetmap.org/copyright', SAT_CREDIT = 'Imagery © Esri, Vantor, Earthstar Geographics, and the GIS User Community';
+  const cv = $('sheet'), picked = name => document.querySelector(`input[name=${name}]:checked`).value;
+  let open = false, view = { lat: 0, lon: 0, angle: 0 }, site = null, siteKey = '', data = null, loading = null, saving = false, note = '', noteErr = false;
+  let crop = { l: 0, t: 0, r: 0, b: 0 };        // mm taken off each side of the picture
+
+  // ---- sheet geometry ----
+  const scale = () => Math.min(100000, Math.max(50, Math.round(+$('pScale').value) || 1000));
+  function sheet() {
+    let [w, h] = PAPER[picked('paper')]; if (picked('orient') === 'land') [w, h] = [h, w];
+    const W = w - 2 * MARGIN, H = h - 2 * MARGIN - STRIP, s = scale(), f = { x: MARGIN + crop.l, y: MARGIN + crop.t, w: W - crop.l - crop.r, h: H - crop.t - crop.b };
+    return { w, h, W, H, f, cx: f.x + f.w / 2, cy: f.y + f.h / 2, s, k: 1000 / s };      // k: mm on paper per metre of ground
+  }
+  const reach = S => Math.hypot(S.f.w, S.f.h) / S.k;                                // metres, corner to corner
+  function perDegree(lat) {      // true metres per degree on the WGS84 ellipsoid, so distances can be measured off the paper
+    const r = Math.PI / 180, q = 1 - 0.00669437999014 * Math.sin(lat * r) ** 2;
+    return [6378137 / Math.sqrt(q) * Math.cos(lat * r) * r, 6378137 * (1 - 0.00669437999014) / q ** 1.5 * r];
+  }
+  function placer(S, v) {        // longitude, latitude <-> mm on the sheet, turned v.angle degrees clockwise
+    const [kx, ky] = perDegree(v.lat), a = v.angle * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
+    return {
+      to: (lon, lat) => { const e = (lon - v.lon) * kx * S.k, n = (lat - v.lat) * ky * S.k; return [S.cx + e * c + n * s, S.cy + e * s - n * c]; },
+      from: (x, y) => { x -= S.cx; y -= S.cy; return [v.lon + (x * c + y * s) / kx / S.k, v.lat + (x * s - y * c) / ky / S.k]; }
+    };
+  }
+  const affine = (f, u) => { const o = f(0, 0), x = f(u, 0), y = f(0, u); return [(x[0] - o[0]) / u, (x[1] - o[1]) / u, (y[0] - o[0]) / u, (y[1] - o[1]) / u, o[0], o[1]]; };
+  const corners = r => [[r.x, r.y], [r.x + r.w, r.y], [r.x + r.w, r.y + r.h], [r.x, r.y + r.h]];
+  const box = pts => { const b = [Infinity, Infinity, -Infinity, -Infinity]; for (const p of pts) { if (p[0] < b[0]) b[0] = p[0]; if (p[1] < b[1]) b[1] = p[1]; if (p[0] > b[2]) b[2] = p[0]; if (p[1] > b[3]) b[3] = p[1]; } return b; };
+  const meets = (a, b) => a[0] <= b[2] && a[2] >= b[0] && a[1] <= b[3] && a[3] >= b[1];
+  const shapeOnly = () => $('pShape').checked && site && site.ring;
+  const shapeOn = P => site.ring.map(p => P.to(p[0], p[1]));
+
+  // ---- map data ----
+  const LAYERS = { buildings: true, roads: true, rail: true, water: true, green: true };
+  const covers = (d, S, v) => { const P = placer(S, v); return !!d && corners(S.f).every(([x, y]) => { const [lon, lat] = P.from(x, y); return lon >= d.b.w && lon <= d.b.e && lat >= d.b.s && lat <= d.b.n; }); };
+  function chains(roads) {       // pieces of one street, joined end to end, so its name has room
+    const by = new Map(), out = [], key = p => p[0].toFixed(2) + ' ' + p[1].toFixed(2);
+    for (const r of roads) if (r.name) { if (!by.has(r.name)) by.set(r.name, []); by.get(r.name).push(r); }
+    for (const [name, list] of by) {
+      const left = new Set(list), ends = new Map();
+      for (const r of list) for (const p of [r.pts[0], r.pts[r.pts.length - 1]]) { const k = key(p); if (!ends.has(k)) ends.set(k, []); ends.get(k).push(r); }
+      const grow = pts => { for (;;) {
+        const k = key(pts[pts.length - 1]), r = ends.get(k).find(q => left.has(q)); if (!r) return pts;
+        left.delete(r); pts = pts.concat((key(r.pts[0]) === k ? r.pts : r.pts.slice().reverse()).slice(1));
+      } };
+      for (const r of list) if (left.delete(r)) out.push({ name, cls: r.cls, pts: grow(grow(r.pts.slice()).reverse()) });
+    }
+    const rank = { major: 0, minor: 1, path: 2 };
+    return out.sort((a, b) => rank[a.cls] - rank[b.cls]);
+  }
+  function prepare(json, b) {
+    const Q = C.projector(b), m = C.extract(json, b, { shape: 'rect', width: Q.W, height: Q.H, angle: 0 }), item = rings => ({ rings, bb: box(rings[0]) }), widths = new Map();
+    for (const r of m.roads) { const k = r.cls + r.width; if (!widths.has(k)) widths.set(k, { cls: r.cls, width: r.width, items: [] }); widths.get(k).items.push(item([r.pts])); }
+    const solid = l => l.map(a => item([a.outer, ...a.holes])), lines = l => l.map(a => item([a.pts]));
+    return { b, Q, green: solid(m.green), water: solid(m.water), streams: lines(m.waterways), roads: [...widths.values()], rails: lines(m.rails), buildings: solid(m.buildings), names: chains(m.roads), paths: new Map() };
+  }
+  function layers(d, k) {        // what to draw, bottom first. Widths are metres of ground, k turns the thinnest allowed mm into metres
+    const mm = v => v / k, L = [{ items: d.green, fill: '#D5E8C8' }, { items: d.water, fill: '#BBD8EE' }, { items: d.streams, line: '#8FBEE0', w: mm(0.5) }];
+    const by = c => d.roads.filter(r => r.cls === c), wide = (r, least) => Math.max(r.width, mm(least));
+    for (const r of by('path')) L.push({ items: r.items, line: '#E3DBCB', w: wide(r, 0.2) });
+    for (const [c, least] of [['minor', 0.35], ['major', 0.6]]) for (const r of by(c)) L.push({ items: r.items, line: '#A9A79F', w: wide(r, least) + mm(0.24) });
+    for (const [c, least, col] of [['minor', 0.35, '#F3F1EC'], ['major', 0.6, '#FBE9BE']]) for (const r of by(c)) L.push({ items: r.items, line: col, w: wide(r, least) });
+    L.push({ items: d.rails, line: '#555555', w: mm(0.3), dash: [mm(1.8), mm(1)] }, { items: d.buildings, fill: '#C3C9D6', line: '#4B5674', w: mm(0.1) });
+    return L.filter(l => l.items.length);
+  }
+  const ruler = document.createElement('canvas').getContext('2d');
+  const textWidth = (t, size, weight = 400) => { ruler.font = `${weight} 100px ${FONT}`; return ruler.measureText(t).width * size / 100; };
+  function streetNames(d, S, P) {      // names along straight stretches, never on top of each other
+    if (!$('pNames').checked) return [];
+    const T = affine((x, y) => P.to(...d.Q.inv(x, y)), 1000), out = [], used = new Set(), f = S.f, ring = shapeOnly() ? shapeOn(P) : corners(f);
+    for (const c of d.names) {
+      const pts = c.pts.map(p => [T[0] * p[0] + T[2] * p[1] + T[4], T[1] * p[0] + T[3] * p[1] + T[5]]); if (!meets(box(pts), [f.x, f.y, f.x + f.w, f.y + f.h])) continue;
+      const size = { major: 2.8, minor: 2.3, path: 1.9 }[c.cls], w = textWidth(c.name, size), at = [0];
+      for (let i = 1; i < pts.length; i++) at.push(at[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+      const len = at[at.length - 1]; if (len < w * 1.05) continue;
+      let i = 1; const point = s => { while (i < at.length - 1 && at[i] < s) i++; while (i > 1 && at[i - 1] > s) i--; const u = (s - at[i - 1]) / (at[i] - at[i - 1] || 1); return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * u, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * u]; };
+      for (let s = w / 2, next = 0; s <= len - w / 2; s += Math.max(3, w / 4)) {
+        if (s < next) continue;
+        let a = point(s - w / 2), b = point(s + w / 2); if (Math.hypot(b[0] - a[0], b[1] - a[1]) < w * 0.985) continue;
+        if (b[0] < a[0]) [a, b] = [b, a];
+        const inside = p => p[0] > f.x + 2 && p[0] < f.x + f.w - 2 && p[1] > f.y + 2 && p[1] < f.y + f.h - 2 && C.insideK(p, ring); if (!inside(a) || !inside(b)) continue;
+        const cells = [], ux = (b[0] - a[0]) / w, uy = (b[1] - a[1]) / w;
+        for (let t = -1; t <= w + 1; t++) for (const o of [-size / 2, 0, size / 2]) cells.push(Math.floor((a[0] + ux * t - uy * o) / 1.5) + ' ' + Math.floor((a[1] + uy * t + ux * o) / 1.5));
+        if (cells.some(q => used.has(q))) continue;
+        for (const q of cells) used.add(q);
+        out.push({ t: c.name, x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, size, angle: Math.atan2(uy, ux), halo: true, align: 'center' }); next = s + 120;
+      }
+    }
+    return out;
+  }
+
+  // ---- satellite photos ----
+  const photos = new Map();
+  function photo(z, x, y) {
+    const k = z + '/' + x + '/' + y; let p = photos.get(k);
+    if (p) photos.delete(k); else {
+      const c = document.createElement('canvas'); c.width = c.height = 256;
+      p = { cv: c, ok: false }; p.done = paintPhoto(c, z, x, y).then(() => { p.ok = true; }); p.done.catch(() => { if (photos.get(k) === p) photos.delete(k); });
+    }
+    photos.set(k, p); if (photos.size > 240) photos.delete(photos.keys().next().value);
+    return p;
+  }
+  const photoSize = (lat, z) => 156543.034 * Math.cos(lat * Math.PI / 180) / 2 ** z;      // metres per pixel
+  const photoZoom = (S, v, dpi) => Math.max(1, Math.min(19, Math.round(Math.log2(photoSize(v.lat, 0) / (25.4 / dpi / S.k)) - 0.2)));
+  const photoDpi = (S, v, z) => 25.4 / (photoSize(v.lat, z) * S.k);
+  function photosIn(P, r, z) {   // tiles that touch rectangle r of the sheet, each with its place on the sheet
+    const n = 2 ** z, D = Math.PI / 180, X = lon => (lon + 180) / 360 * n, Y = lat => (1 - Math.asinh(Math.tan(lat * D)) / Math.PI) / 2 * n;
+    const lon = x => x / n * 360 - 180, lat = y => Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) / D;
+    const b = box(corners(r).map(([x, y]) => { const q = P.from(x, y); return [X(q[0]), Y(q[1])]; })), out = [];
+    for (let y = Math.max(0, Math.floor(b[1])); y <= Math.min(n - 1, Math.floor(b[3])); y++) for (let x = Math.floor(b[0]); x <= Math.floor(b[2]); x++) {
+      const f = (i, j) => P.to(lon(x + i), lat(y + j)); if (!meets(box([f(0, 0), f(1, 0), f(0, 1), f(1, 1)]), [r.x, r.y, r.x + r.w, r.y + r.h])) continue;
+      out.push({ m: affine(f, 1).map((v, i) => i < 4 ? v / 256 : v), z, x: (x % n + n) % n, y });
+    }
+    return out;
+  }
+  function putPhoto(g, t, img, r, q) {     // q: pixels per mm. Half a pixel of overlap hides the joints
+    const m = t.m, o = 0.5 / (q * Math.hypot(m[0], m[1]));
+    g.setTransform(m[0] * q, m[1] * q, m[2] * q, m[3] * q, (m[4] - r.x) * q, (m[5] - r.y) * q); g.drawImage(img, -o, -o, 256 + 2 * o, 256 + 2 * o);
+  }
+
+  // ---- the strip under the map: scale, scale bar, credits, north arrow. `to` is the screen or the PDF ----
+  function strip(to, S, v, kind) {
+    const y = S.h - MARGIN - STRIP + 2, x = MARGIN, big = `1:${S.s}`; let len = 1;
+    for (let p = 1; p < 1e6; p *= 10) for (const n of [1, 2, 5]) if (n * p * S.k <= 50) len = n * p;
+    to.text({ t: big, x, y: y + 3, size: 5, weight: 500 }); if ($('pText').checked) to.text({ t: picked('paper'), x: x + textWidth(big, 5, 500) + 2.5, y: y + 3.3, size: 3.4 });
+    const bx = x + 46, w = len * S.k, unit = len >= 1000 ? 'km' : 'm', num = l => unit === 'km' ? l / 1000 : l;
+    if ($('pBar').checked) {
+      for (let i = 0; i < 4; i++) to.poly([[bx + w * i / 4, y + 0.4], [bx + w * (i + 1) / 4, y + 0.4], [bx + w * (i + 1) / 4, y + 1.9], [bx + w * i / 4, y + 1.9]], i % 2 ? '#FFFFFF' : INK, INK, 0.15);
+      for (const [q, t] of [[0, '0'], [w / 2, String(num(len / 2))], [w, num(len) + ' ' + unit]]) to.text({ t, x: bx + q, y: y + 4, size: 2.2, align: 'center' });
+    }
+    // the data credit always stays: the OpenStreetMap and Esri terms require it on the map itself or next to it
+    to.text({ t: kind === 'sat' ? SAT_CREDIT : OSM_CREDIT, x, y: y + 7.6, size: 1.9 });
+    if ($('pText').checked) to.text({ t: `${v.lat.toFixed(5)}, ${v.lon.toFixed(5)} · solaradwg.github.io/solarplot`, x, y: y + 10.2, size: 1.9 });
+    if (!$('pNorth').checked) return;
+    const nx = S.w - MARGIN - 6, ny = y + 5.5, a = v.angle * Math.PI / 180, turn = (px, py) => [nx + px * Math.cos(a) - py * Math.sin(a), ny + px * Math.sin(a) + py * Math.cos(a)];
+    to.poly([turn(0, -2.6), turn(1.9, 4), turn(0, 2.7), turn(-1.9, 4)], INK); const [tx, ty] = turn(0, -4.2); to.text({ t: 'N', x: tx, y: ty, size: 2.8, weight: 500, align: 'center' });
+  }
+
+  // ---- screen ----
+  function screenTo(g, q) {      // mm to pixels
+    return {
+      poly(p, fill, line, w) { g.beginPath(); p.forEach((c, i) => i ? g.lineTo(c[0] * q, c[1] * q) : g.moveTo(c[0] * q, c[1] * q)); g.closePath(); if (fill) { g.fillStyle = fill; g.fill(); } if (line) { g.strokeStyle = line; g.lineWidth = w * q; g.stroke(); } },
+      text(o) {
+        g.save(); g.translate(o.x * q, o.y * q); g.rotate(o.angle || 0); g.font = `${o.weight || 400} ${o.size * q}px ${FONT}`; g.textAlign = o.align || 'left'; g.textBaseline = 'middle';
+        if (o.halo) { g.strokeStyle = '#FFFFFF'; g.lineWidth = o.size * q * 0.28; g.lineJoin = 'round'; g.strokeText(o.t, 0, 0); }
+        g.fillStyle = INK; g.fillText(o.t, 0, 0); g.restore();
+      }
+    };
+  }
+  let snap = null, cost = 0, q = 1, frame = 0, settle = 0, held = false;
+  function drawSnap(S, dpr) {    // the map as it lies on the sheet now
+    const t0 = performance.now(), c = snap ? snap.cv : document.createElement('canvas'), f = S.f, P = placer(S, view), kind = picked('pkind');
+    c.width = Math.max(1, Math.round(f.w * q)); c.height = Math.max(1, Math.round(f.h * q)); const g = c.getContext('2d');
+    g.fillStyle = '#E8EEF3'; g.fillRect(0, 0, c.width, c.height); g.translate(-f.x * q, -f.y * q);
+    if (shapeOnly()) { g.fillStyle = '#fff'; g.fillRect(0, 0, S.w * q, S.h * q); g.beginPath(); shapeOn(P).forEach((p, i) => i ? g.lineTo(p[0] * q, p[1] * q) : g.moveTo(p[0] * q, p[1] * q)); g.closePath(); g.save(); g.clip(); g.fillStyle = '#E8EEF3'; g.fillRect(0, 0, S.w * q, S.h * q); } else g.save();
+    if (kind === 'sat') {
+      const z = photoZoom(S, view, 25.4 * q);
+      for (const t of photosIn(P, f, z)) { const p = photo(t.z, t.x, t.y); if (p.ok) putPhoto(g, t, p.cv, f, q), g.setTransform(1, 0, 0, 1, 0, 0); else p.done.then(later, () => { }); }
+      g.setTransform(1, 0, 0, 1, -f.x * q, -f.y * q);
+    } else if (data) {
+      const m = affine((x, y) => P.to(...data.Q.inv(x, y)), 1000);
+      g.transform(m[0] * q, m[1] * q, m[2] * q, m[3] * q, m[4] * q, m[5] * q); g.fillStyle = '#fff'; g.fillRect(0, 0, data.Q.W, data.Q.H); g.lineCap = g.lineJoin = 'round';
+      for (const l of layers(data, S.k)) {
+        let p = data.paths.get(l.items);
+        if (!p) { p = new Path2D(); for (const it of l.items) for (const r of it.rings) { r.forEach((c, i) => i ? p.lineTo(c[0], c[1]) : p.moveTo(c[0], c[1])); if (l.fill) p.closePath(); } data.paths.set(l.items, p); }
+        if (l.fill) { g.fillStyle = l.fill; g.fill(p); }
+        if (l.line) { g.strokeStyle = l.line; g.lineWidth = l.w; g.lineCap = l.dash ? 'butt' : 'round'; g.setLineDash(l.dash || []); g.stroke(p); }
+      }
+      g.setLineDash([]);
+    }
+    g.restore(); g.setTransform(1, 0, 0, 1, -f.x * q, -f.y * q);
+    if (kind === 'map' && data) { const to = screenTo(g, q); for (const o of streetNames(data, S, P)) to.text(o); }
+    if (shapeOnly()) screenTo(g, q).poly(shapeOn(P), null, INK, 0.35);
+    snap = { cv: c, w: f.w, h: f.h, v: { ...view }, key: snapKey(S) }; cost = performance.now() - t0;
+  }
+  const snapKey = S => [S.w, S.h, S.s, q, picked('pkind'), $('pShape').checked, $('pNames').checked].join();
+  function handleAt(S) { const r = Math.min(S.f.w, S.f.h) * 0.4, a = view.angle * Math.PI / 180; return [S.cx + r * Math.sin(a), S.cy - r * Math.cos(a)]; }
+  function draw() {
+    frame = 0; if (!open) return;
+    const S = sheet(), st = $('stage'), dpr = devicePixelRatio || 1, W = st.clientWidth - 28, H = st.clientHeight - 28, css = Math.min(W / S.w, H / S.h); if (!(css > 0)) return;
+    q = css * dpr; cv.style.width = S.w * css + 'px'; cv.style.height = S.h * css + 'px'; cv.width = Math.round(S.w * q); cv.height = Math.round(S.h * q);
+    if (!snap || snap.key !== snapKey(S) || !held || cost < 30) drawSnap(S, dpr);
+    const g = cv.getContext('2d'), f = S.f, to = screenTo(g, q); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height);
+    // while a heavy map is being dragged, slide the last picture and redraw it once the hand rests
+    const c = placer(S, view).to(snap.v.lon, snap.v.lat); g.save(); g.beginPath(); g.rect(f.x * q, f.y * q, f.w * q, f.h * q); g.clip(); g.fillStyle = '#E8EEF3'; g.fillRect(0, 0, cv.width, cv.height);
+    g.translate(c[0] * q, c[1] * q); g.rotate((view.angle - snap.v.angle) * Math.PI / 180); g.drawImage(snap.cv, -snap.w * q / 2, -snap.h * q / 2); g.restore();
+    to.poly(corners(f), null, INK, 0.25); strip(to, S, view, picked('pkind'));
+    g.fillStyle = '#fff'; g.strokeStyle = '#2C3B73'; g.lineWidth = 2 * dpr;       // crop handles
+    for (const u of [0, 0.5, 1]) for (const v of [0, 0.5, 1]) if (u !== 0.5 || v !== 0.5) { const e = 9 * dpr; g.beginPath(); g.rect((f.x + f.w * u) * q - e / 2, (f.y + f.h * v) * q - e / 2, e, e); g.fill(); g.stroke(); }
+    const h = handleAt(S), r = 13 * dpr; g.strokeStyle = 'rgba(44,59,115,.55)'; g.lineWidth = 1.5 * dpr; g.setLineDash([4 * dpr, 4 * dpr]); g.beginPath(); g.moveTo(S.cx * q, S.cy * q); g.lineTo(h[0] * q, h[1] * q); g.stroke(); g.setLineDash([]);
+    g.fillStyle = '#2C3B73'; g.strokeStyle = '#fff'; g.lineWidth = 2.5 * dpr; g.beginPath(); g.arc(h[0] * q, h[1] * q, r, 0, 7); g.fill(); g.stroke();
+    g.fillStyle = '#fff'; g.font = `500 ${15 * dpr}px system-ui,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('↻', h[0] * q, h[1] * q);
+  }
+  const LEAST = 30;              // mm, the smallest picture
+  function cropTo(c) {           // change the picture's edges while the ground under them stays put
+    const P = placer(sheet(), view); crop = c; const S = sheet(), g = P.from(S.cx, S.cy); view.lon = g[0]; view.lat = g[1];
+  }
+  function resize(w, h) {        // typed sizes: around the middle of the picture, as far as the sheet allows
+    const S = sheet(), side = (full, a, b, want) => { const n = Math.min(full, Math.max(LEAST, want || full - a - b)), x = Math.min(full - n, Math.max(0, (a + full - b - n) / 2)); return [x, full - n - x]; };
+    const [l, r] = side(S.W, crop.l, crop.r, w), [t, b] = side(S.H, crop.t, crop.b, h); cropTo({ l, r, t, b });
+  }
+  function edgeAt(S, p) {        // which sides are under the pointer
+    const n = 12 / cv.clientWidth * S.w, f = S.f, R = f.x + f.w, B = f.y + f.h; if (p[0] < f.x - n || p[0] > R + n || p[1] < f.y - n || p[1] > B + n) return null;
+    const e = { l: Math.abs(p[0] - f.x) < n, r: Math.abs(p[0] - R) < n, t: Math.abs(p[1] - f.y) < n, b: Math.abs(p[1] - B) < n };
+    return e.l || e.r || e.t || e.b ? e : null;
+  }
+  function later() { if (!frame) frame = requestAnimationFrame(draw); }
+  function changed() {           // after any move or new setting: redraw, and fetch the map once things are quiet
+    info(); later(); clearTimeout(settle); if (open) settle = setTimeout(() => { if (!held) load().catch(() => { }); }, 700);
+  }
+
+  // ---- messages ----
+  function say_(m, err) { note = m; noteErr = !!err; $('pStatus').textContent = say(m); $('pStatus').className = 'smsg' + (err ? ' err' : ''); }
+  const tooFar = S => reach(S) > MAX_SIDE;
+  function info() {
+    for (const [id, v] of [['pW', sheet().f.w], ['pH', sheet().f.h]]) if (document.activeElement !== $(id)) $(id).value = Math.round(v * 10) / 10;
+    const S = sheet(), m = v => Math.round(v / S.k).toLocaleString('en'), here = open ? view : { lat: map.getCenter().lat }, dpi = photoDpi(S, here, 19);
+    $('pInfo').textContent = tooFar(S) ? tr('That is more than {0} km of ground. Choose a smaller paper or a larger scale, such as 1:{1}.', MAX_SIDE / 1000, SCALES.find((s, i) => reach(S) * (SCALES[i + 1] || 1e9) / S.s > MAX_SIDE) || 200)
+      : tr('The sheet shows {0} × {1} m.', m(S.f.w), m(S.f.h)) + ((picked('pkind') === 'sat' || $('pBoth').checked) && dpi < 90 ? ' ' + tr('Satellite photos have about {0} cm per pixel here, so they will look soft at this scale.', Math.round(photoSize(here.lat, 19) * 100)) : '');
+    $('pInfo').style.color = tooFar(S) ? '#c0181f' : '';
+    $('pGo').disabled = saving || tooFar(S);
+  }
+
+  // ---- loading the map under the sheet ----
+  async function load() {
+    const S = sheet(); if (picked('pkind') !== 'map' && !(saving && $('pBoth').checked) || tooFar(S) || covers(data, S, view)) return;
+    if (loading) { await loading.catch(() => { }); return load(); }
+    loading = (async () => {
+      const side = Math.max(300, reach(S) * 1.01, Math.min(MAX_SIDE, reach(S) * 1.3)), b = C.bboxAround(view.lat, view.lon, side, side);
+      try {
+        const json = await fetchOSM(C.overpassQuery(b, LAYERS), side > 3000 ? 300000 : 90000, say_);
+        say_('Drawing the map…'); await pause(); data = prepare(json, b); say_('');
+      } catch (e) { console.warn(e); say_(e.say || tooHeavy(e) || e.message, true); throw e; }
+    })();
+    try { await loading; } finally { loading = null; }
+    later();
+    if (open) await load();      // the sheet may have moved on while this was loading
+  }
+
+  // ---- PDF ----
+  const N = v => String(+v.toFixed(5)), RGB = h => [1, 3, 5].map(i => N(parseInt(h.slice(i, i + 2), 16) / 255)).join(' ');
+  const bytes = s => new TextEncoder().encode(s);
+  async function squeeze(d) { return window.CompressionStream ? new Uint8Array(await new Response(new Blob([d]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer()) : null; }
+  function pdfFile() {
+    const objs = [null, null];     // 1: catalog, 2: pages
+    const F = {
+      pages: [],
+      add(head, body) { objs.push([head, body]); return objs.length; },
+      async stream(dict, d) { const z = await squeeze(d); return F.add(`<<${dict}${z ? '/Filter/FlateDecode' : ''}/Length ${(z || d).length}>>`, z || d); },
+      finish() {
+        objs[0] = ['<</Type/Catalog/Pages 2 0 R/ViewerPreferences<</PrintScaling/None>>>>']; objs[1] = [`<</Type/Pages/Count ${F.pages.length}/Kids[${F.pages.map(i => i + ' 0 R').join(' ')}]>>`];
+        const out = [], at = []; let n = 0; const put = d => { if (typeof d === 'string') d = bytes(d); out.push(d); n += d.length; };
+        put('%PDF-1.4\n%'); put(new Uint8Array([0xE2, 0xE3, 0xCF, 0xD3, 10]));
+        objs.forEach(([head, body], i) => { at.push(n); put(`${i + 1} 0 obj\n${head}`); if (body) { put('\nstream\n'); put(body); put('\nendstream'); } put('\nendobj\n'); });
+        const x = n; put(`xref\n0 ${objs.length + 1}\n0000000000 65535 f \n${at.map(a => String(a).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<</Size ${objs.length + 1}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF\n`);
+        return out;
+      }
+    };
+    return F;
+  }
+  const outline = p => p.map((c, i) => N(c[0]) + ' ' + N(c[1]) + (i ? ' l' : ' m')).join('\n') + ' h\n';
+  function pdfTo(F, page) {      // text is placed as small sharp pictures, so every alphabet works without embedding fonts
+    const made = new Map(), D = 16;       // pixels per mm, about 400 dpi
+    return {
+      poly(p, fill, line, w) { page.ops.push(`${fill ? RGB(fill) + ' rg ' : ''}${line ? RGB(line) + ' RG ' + N(w) + ' w ' : ''}\n${outline(p)}${fill && line ? 'B' : fill ? 'f' : 'S'}\n`); },
+      async text(o) {
+        const k = [o.t, o.size, o.weight, o.halo].join('|');
+        if (!made.has(k)) {
+          const pad = o.size * 0.35, w = textWidth(o.t, o.size, o.weight) + 2 * pad, h = o.size * 1.7, c = document.createElement('canvas'); c.width = Math.ceil(w * D); c.height = Math.ceil(h * D);
+          screenTo(c.getContext('2d'), D).text({ ...o, x: pad, y: h / 2, angle: 0, align: 'left' });
+          const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, n = c.width * c.height, a = new Uint8Array(n), rgb = new Uint8Array(n * 3).fill(255);
+          for (let i = 0; i < n; i++) { a[i] = d[i * 4 + 3]; if (a[i] || !o.halo) for (let j = 0; j < 3; j++) rgb[i * 3 + j] = a[i] ? d[i * 4 + j] : [27, 36, 71][j]; }
+          const img = `/Type/XObject/Subtype/Image/Width ${c.width}/Height ${c.height}/BitsPerComponent 8`;
+          const m = await F.stream(img + '/ColorSpace/DeviceGray', a), id = await F.stream(img + `/ColorSpace/DeviceRGB/SMask ${m} 0 R`, rgb);
+          made.set(k, { id, w: c.width / D, h: c.height / D, pad });
+        }
+        const T = made.get(k), dx = o.align === 'center' ? -T.w / 2 : -T.pad, s = Math.sin(o.angle || 0), c = Math.cos(o.angle || 0); page.images.add(T.id);
+        page.ops.push(`q ${N(c)} ${N(s)} ${N(-s)} ${N(c)} ${N(o.x)} ${N(o.y)} cm ${N(T.w)} 0 0 ${N(-T.h)} ${N(dx)} ${N(T.h / 2)} cm /I${T.id} Do Q\n`);
+      }
+    };
+  }
+  async function pdfPage(F, S, v, kind) {
+    const page = { ops: [], images: new Set() }, f = S.f, P = placer(S, v), pt = 72 / 25.4, only = shapeOnly();
+    page.ops.push(`${N(pt)} 0 0 ${N(-pt)} 0 ${N(S.h * pt)} cm\nq ${N(f.x)} ${N(f.y)} ${N(f.w)} ${N(f.h)} re W n\n${only ? outline(shapeOn(P)) + 'W n\n' : ''}`);
+    if (kind === 'sat') {
+      const big = Math.max(S.w, S.h) > 600, z = photoZoom(S, v, big ? 150 : 200), Q = Math.min(big ? 150 : 250, Math.max(100, photoDpi(S, v, z) * 1.3)) / 25.4, side = 1500 / Q;
+      const part = only ? box(shapeOn(P)) : null, cols = Math.ceil(f.w / side), rows = Math.ceil(f.h / side); let n = 0;
+      for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+        say_((d => () => tr('Loading satellite photos… {0}%', d))(Math.round(n++ / (cols * rows) * 100)));
+        const r = { x: f.x + i * side, y: f.y + j * side }; r.w = Math.min(side, f.x + f.w - r.x) + 2 / Q; r.h = Math.min(side, f.y + f.h - r.y) + 2 / Q;      // 2 pixels of overlap
+        if (part && !meets(part, [r.x, r.y, r.x + r.w, r.y + r.h])) continue;
+        const c = document.createElement('canvas'); c.width = Math.ceil(r.w * Q); c.height = Math.ceil(r.h * Q); r.w = c.width / Q; r.h = c.height / Q;
+        const g = c.getContext('2d'), list = photosIn(P, r, z); g.imageSmoothingQuality = 'high';
+        for (let a = 0; a < list.length; a += 12) await Promise.all(list.slice(a, a + 12).map(async t => {
+          let p = photo(t.z, t.x, t.y); try { await p.done; } catch (e) { p = photo(t.z, t.x, t.y); try { await p.done; } catch (e2) { throw fail('Some satellite photos could not load. Check your connection and try again.'); } }
+          putPhoto(g, t, p.cv, r, Q);
+        }));
+        const jpg = await new Promise(res => c.toBlob(res, 'image/jpeg', 0.88)); if (!jpg) throw new RangeError('memory');
+        const d = new Uint8Array(await jpg.arrayBuffer()), id = F.add(`<</Type/XObject/Subtype/Image/Width ${c.width}/Height ${c.height}/BitsPerComponent 8/ColorSpace/DeviceRGB/Filter/DCTDecode/Length ${d.length}>>`, d);
+        page.images.add(id); page.ops.push(`q ${N(r.w)} 0 0 ${N(-r.h)} ${N(r.x)} ${N(r.y + r.h)} cm /I${id} Do Q\n`); c.width = c.height = 0;
+      }
+    } else {
+      const m = affine((x, y) => P.to(...data.Q.inv(x, y)), 1000), see = box(corners(f).map(([x, y]) => data.Q.fwd(...P.from(x, y)))), c2 = v => String(Math.round(v * 100) / 100);
+      page.ops.push(`q ${m.map(v => v.toFixed(9)).join(' ')} cm 1 j\n`);
+      for (const l of layers(data, S.k)) {
+        page.ops.push(`${l.fill ? RGB(l.fill) + ' rg ' : ''}${l.line ? `${RGB(l.line)} RG ${N(l.w)} w ${l.dash ? 0 : 1} J [${(l.dash || []).map(N).join(' ')}] 0 d` : ''}\n`);
+        const reachM = l.w || 0, area = [see[0] - reachM, see[1] - reachM, see[2] + reachM, see[3] + reachM], end = l.fill ? (l.line ? 'h B\n' : 'h f\n') : 'S\n';
+        for (const it of l.items) if (meets(it.bb, area)) page.ops.push(it.rings.map(r => r.map((p, i) => c2(p[0]) + ' ' + c2(p[1]) + (i ? ' l' : ' m')).join(' ')).join(l.fill ? ' h ' : ' ') + ' ' + end);
+      }
+      page.ops.push('Q\n');
+    }
+    page.ops.push('Q [] 0 d 0 J 0 j\n');
+    const jobs = [], sink = pdfTo(F, page), to = { poly: sink.poly, text: o => jobs.push(o) };
+    if (kind === 'map') streetNames(data, S, P).forEach(to.text);
+    if (only) { page.ops.push(`q ${N(f.x)} ${N(f.y)} ${N(f.w)} ${N(f.h)} re W n\n`); to.poly(shapeOn(P), null, INK, 0.35); page.ops.push('Q\n'); }
+    to.poly(corners(f), null, INK, 0.25); strip(to, S, v, kind);
+    for (const o of jobs) await sink.text(o);
+    const id = await F.stream('', bytes(page.ops.join('')));
+    F.pages.push(F.add(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${N(S.w * pt)} ${N(S.h * pt)}]/Contents ${id} 0 R/Resources<</XObject<<${[...page.images].map(i => `/I${i} ${i} 0 R`).join('')}>>>>>>`));
+  }
+  async function savePDF() {
+    if (saving) return;
+    saving = true; cv.classList.add('busy'); for (const el of $('print').querySelectorAll('input,button')) el.disabled = true;
+    try {
+      const S = sheet(), v = { ...view }, kind = picked('pkind'), kinds = $('pBoth').checked ? [kind, kind === 'map' ? 'sat' : 'map'] : [kind], F = pdfFile();
+      if (kinds.includes('map')) { await load(); if (!covers(data, S, v)) throw fail('The map has not loaded yet. Try again in a moment.'); }
+      await document.fonts.load(`400 20px "Space Grotesk"`).catch(() => { });
+      say_(() => tr('Writing {0}…', 'PDF')); await pause();
+      for (const k of kinds) await pdfPage(F, S, v, k);
+      save(F.finish(), 'pdf', `solarplot_${picked('paper')}_1-${S.s}_${v.lat.toFixed(5)}_${v.lon.toFixed(5)}`);
+      say_('PDF saved. Print it at 100% (actual size), not "fit to page".');
+    } catch (e) { console.warn(e); say_(e.say || tooHeavy(e) || e.message, true); }
+    saving = false; cv.classList.remove('busy'); for (const el of $('print').querySelectorAll('input,button')) el.disabled = false; info();
+  }
+
+  // ---- moving and turning ----
+  const setTurn = a => { a = ((a + 180) % 360 + 360) % 360 - 180; view.angle = Math.round(a * 10) / 10; $('pAng').value = $('pAngr').value = view.angle; };
+  function bring(ll, mm) {       // slide the map until ground point ll lies at mm
+    const S = sheet(), p = placer(S, view).to(ll[0], ll[1]), c = placer(S, view).from(S.cx - (mm[0] - p[0]), S.cy - (mm[1] - p[1])); view.lon = c[0]; view.lat = Math.min(84, Math.max(-84, c[1]));
+  }
+  const fingers = new Map(); let turnFrom = null, edge = null;
+  const mmOf = e => { const r = cv.getBoundingClientRect(), S = sheet(); return [(e.clientX - r.left) / r.width * S.w, (e.clientY - r.top) / r.height * S.h]; };
+  const cursorOf = e => !e ? '' : (e.l && e.t) || (e.r && e.b) ? 'nwse-resize' : (e.r && e.t) || (e.l && e.b) ? 'nesw-resize' : e.l || e.r ? 'ew-resize' : 'ns-resize';
+  const bearing = (a, b) => Math.atan2(b[0] - a[0], a[1] - b[1]) * 180 / Math.PI;
+  cv.addEventListener('pointerdown', e => {
+    if (saving || e.button) return; const p = mmOf(e), S = sheet(), h = handleAt(S), near = 22 / cv.clientWidth * S.w;
+    cv.setPointerCapture(e.pointerId); fingers.set(e.pointerId, p); held = true;
+    turnFrom = fingers.size === 1 && Math.hypot(p[0] - h[0], p[1] - h[1]) < near ? e.pointerId : null;
+    edge = fingers.size === 1 && turnFrom === null ? edgeAt(S, p) : null; if (edge) Object.assign(edge, { from: p, crop: { ...crop } });
+  });
+  cv.addEventListener('pointermove', e => {
+    const S = sheet(), now = mmOf(e), was = fingers.get(e.pointerId);
+    if (!was) { const h = handleAt(S); cv.style.cursor = Math.hypot(now[0] - h[0], now[1] - h[1]) < 22 / cv.clientWidth * S.w ? 'crosshair' : cursorOf(edgeAt(S, now)); return; }
+    if (turnFrom === e.pointerId) { setTurn(Math.round(bearing([S.cx, S.cy], now))); fingers.set(e.pointerId, now); return changed(); }
+    if (edge) {
+      const dx = now[0] - edge.from[0], dy = now[1] - edge.from[1], o = edge.crop, c = { ...o }, put = (v, most) => Math.min(most, Math.max(0, v));
+      if (edge.l) c.l = put(o.l + dx, S.W - o.r - LEAST); else if (edge.r) c.r = put(o.r - dx, S.W - o.l - LEAST);
+      if (edge.t) c.t = put(o.t + dy, S.H - o.b - LEAST); else if (edge.b) c.b = put(o.b - dy, S.H - o.t - LEAST);
+      cropTo(c); return changed();
+    }
+    const other = [...fingers].find(([id]) => id !== e.pointerId);
+    const mid = p => other ? [(p[0] + other[1][0]) / 2, (p[1] + other[1][1]) / 2] : p, ground = placer(S, view).from(...mid(was));
+    if (other) { view.angle += bearing(other[1], now) - bearing(other[1], was); $('pAng').value = $('pAngr').value = Math.round(((view.angle + 180) % 360 + 360) % 360 - 180); }
+    bring(ground, mid(now)); fingers.set(e.pointerId, now); changed();
+  });
+  const release = e => { if (!fingers.delete(e.pointerId)) return; turnFrom = edge = null; if (!fingers.size) { setTurn(view.angle); held = false; changed(); } };
+  cv.addEventListener('pointerup', release); cv.addEventListener('pointercancel', release);
+  cv.addEventListener('keydown', e => {
+    const d = { ArrowLeft: [-5, 0], ArrowRight: [5, 0], ArrowUp: [0, -5], ArrowDown: [0, 5] }[e.key]; if (!d || saving) return;
+    e.preventDefault(); const S = sheet(); bring([view.lon, view.lat], [S.cx + d[0], S.cy + d[1]]); changed();
+  });
+
+  // ---- panel ----
+  function takeSite() {
+    const t = currentSite(), s = t.error ? { lat: map.getCenter().lat, lon: map.getCenter().lng } : t;
+    if (!t.error) { const Q = C.projector(t.b); s.ring = t.ring || C.boundary({ shape: t.shape, width: t.W, height: t.H, angle: t.angle }, Q).map(p => Q.inv(p[0], p[1])); }
+    return s;
+  }
+  function fit() {               // the largest usual scale at which the whole shape is on the sheet
+    const t = open ? site : takeSite(), S = sheet(), v = open ? view : { ...t, angle: 0 }; if (!t.ring) return;
+    const b = box(t.ring.map(p => placer({ ...S, k: 1 }, { ...t, angle: v.angle }).to(p[0], p[1]))), k = Math.min(S.f.w / (b[2] - b[0]), S.f.h / (b[3] - b[1]));
+    $('pScale').value = [...SCALES.slice(0, 4), 2500, ...SCALES.slice(4), 50000, 100000].find(s => 1000 / s <= k) || 100000;
+    if (open) { view.lat = t.lat; view.lon = t.lon; }
+    changed();
+  }
+  function show(on) {
+    if (on) {
+      const s = takeSite(), k = JSON.stringify([s.lat, s.lon, s.ring]); site = s;
+      if (k !== siteKey) { siteKey = k; view = { lat: s.lat, lon: s.lon, angle: 0 }; setTurn(0); }
+    }
+    open = on; document.body.classList.toggle('printing', on); $('stage').hidden = $('pTurn').hidden = $('pSave').hidden = !on; $('pPlace').hidden = on; $('pShapeRow').hidden = on && !site.ring;
+    if (!on) { clearTimeout(settle); fingers.clear(); held = false; map.invalidateSize(); drawBox(); }
+    scrollTo(0, 0); $('print').scrollTop = 0; changed();
+  }
+  $('pScales').innerHTML = SCALES.map(s => `<button type="button" data-s="${s}">1:${s}</button>`).join('') + '<button type="button" data-s="fit"></button>';
+  $('pScales').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.s === 'fit') return fit(); $('pScale').value = b.dataset.s; changed(); });
+  $('pScale').addEventListener('input', changed); $('pScale').addEventListener('change', () => { $('pScale').value = scale(); changed(); });
+  $('print').addEventListener('change', e => { if (/^(paper|orient)$/.test(e.target.name)) crop = { l: 0, t: 0, r: 0, b: 0 }; if (e.target.type === 'radio' || e.target.type === 'checkbox') changed(); });
+  $('pAngr').addEventListener('input', () => { setTurn(+$('pAngr').value); changed(); });
+  $('pAng').addEventListener('input', () => { view.angle = clampA($('pAng').value); $('pAngr').value = view.angle; changed(); });
+  $('pPlace').addEventListener('click', () => show(true)); $('printOpen').addEventListener('click', () => show(true)); $('pBack').addEventListener('click', () => show(false));
+  $('pReset').addEventListener('click', () => { view = { lat: site.lat, lon: site.lon, angle: 0 }; setTurn(0); changed(); });
+  $('pFull').addEventListener('click', () => { cropTo({ l: 0, t: 0, r: 0, b: 0 }); changed(); });
+  for (const id of ['pW', 'pH']) $(id).addEventListener('change', () => { resize(+$('pW').value, +$('pH').value); $(id).blur(); changed(); });
+  $('pGo').addEventListener('click', savePDF);
+  new ResizeObserver(later).observe($('stage')); map.on('moveend', () => { if (!open) info(); }); document.fonts.addEventListener('loadingdone', later);
+  const relabel = () => { $('pStatus').textContent = say(note); document.querySelector('#pScales [data-s=fit]').textContent = tr('Fit my shape'); info(); later(); };
+  I18N.onChange(relabel); relabel();
+  window.addEventListener('hashchange', () => { if (open) show(false); });
+})();
+
 map.on('moveend', remember); document.querySelector('aside').addEventListener('change', e => { if (!/^(lang|smode)$/.test(e.target.name)) remember(); });
 for (const id of ['bm_map', 'bm_sat']) $(id).addEventListener('change', remember);
 $('coffeeBtn').addEventListener('click', () => $('coffee').showModal());

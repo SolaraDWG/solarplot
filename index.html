@@ -41,6 +41,7 @@ label.ck input{width:18px;height:18px;accent-color:var(--acc)}
 .seg span{display:flex;align-items:center;justify-content:center;height:100%;text-align:center;padding:8px;border-radius:7px;font-weight:400;font-size:14px}
 .seg input:checked+span{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.15)}
 .seg input:focus-visible+span{outline:2px solid var(--acc)}
+.seg.auto{grid-template-columns:repeat(3,auto)}.seg.auto span{padding:8px 6px}
 .presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .lang{flex:none}
 .lang span{min-width:44px;padding:6px 10px}
@@ -74,9 +75,22 @@ dialog p{margin:0 0 14px;font-size:13px;color:var(--mute)}
 dialog svg{display:block;margin:0 auto 14px;border-radius:8px}
 dialog a.rv{display:block;background:var(--ink);color:#fff;text-decoration:none;font-weight:500;border-radius:8px;padding:11px;margin-bottom:8px}
 dialog button{width:100%}
+.turn{display:grid;grid-template-columns:1fr 84px;gap:4px 10px;align-items:center;margin-top:8px}
+.turn label{grid-column:1/-1;font-size:13px;color:var(--mute)}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.draw .row{margin-top:8px}.draw button{flex:1 1 auto;font-size:14px;padding:8px 10px}
+button.dl.all{flex-basis:100%;background:var(--deep)}
+.share{width:100%;margin-top:8px}
+.base{position:absolute;z-index:500;right:14px;top:12px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.vtx{background:#fff;border:2.5px solid var(--deep);border-radius:50%}
+.vtx.first{background:var(--acc)}
+.vtx.mid{opacity:.65;border-width:2px}
+.vtx.turnh{background:var(--deep);border-color:#fff;color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.4);cursor:grab;font:500 15px/21px system-ui,sans-serif;text-align:center}
+.drawing .leaflet-container{cursor:crosshair}
 details summary{cursor:pointer;font-weight:500;font-size:14px}
 details p{font-size:13px;color:var(--mute);margin:6px 0}
-@media(max-width:760px){body{grid-template-columns:1fr;grid-template-rows:55vh auto}.mapwrap{order:-1}aside{border-right:0}.hint{white-space:normal;width:max-content;max-width:calc(100% - 112px);text-align:center;border-radius:16px}}
+@media(max-width:1300px){.hint{top:64px}}
+@media(max-width:760px){body{grid-template-columns:1fr;grid-template-rows:55vh auto}.mapwrap{order:-1}aside{border-right:0}.hint{white-space:normal;width:max-content;max-width:calc(100% - 112px);top:64px;text-align:center;border-radius:16px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -120,15 +134,29 @@ details p{font-size:13px;color:var(--mute);margin:6px 0}
 
   <section>
     <h2 data-i="s2">2 · Shape and size (metres): pan the map to place it</h2>
-    <div class="seg" role="radiogroup" aria-label="Shape" data-ia="aria-label">
+    <div class="seg auto" role="radiogroup" aria-label="Shape" data-ia="aria-label">
       <label><input type="radio" name="shape" id="sh_rect" value="rect" checked><span data-i="rect">Rectangle</span></label>
       <label><input type="radio" name="shape" id="sh_circle" value="circle"><span data-i="circle">Circle</span></label>
+      <label><input type="radio" name="shape" id="sh_draw" value="draw"><span data-i="draw">Draw</span></label>
     </div>
-    <div class="grid2" style="margin-top:8px">
+    <div class="grid2" id="sizes" style="margin-top:8px">
       <div><label for="w" id="wl">Width (E–W)</label><input id="w" type="number" min="50" max="3000" step="50" value="800"></div>
-      <div id="hbox"><label for="h" data-i="height">Height (N–S)</label><input id="h" type="number" min="50" max="3000" step="50" value="800"></div>
+      <div id="hbox"><label for="h" id="hl">Height (N–S)</label><input id="h" type="number" min="50" max="3000" step="50" value="800"></div>
+    </div>
+    <div class="turn" id="turn">
+      <label for="ang" data-i="turn">Turn (degrees): match the street, or drag the round handle on the map</label>
+      <input id="angr" type="range" min="-180" max="180" step="1" value="0" aria-label="Turn (degrees)" data-ia="aria-label">
+      <input id="ang" type="number" min="-180" max="180" step="0.5" value="0">
     </div>
     <div class="presets" id="presets"></div>
+    <div class="draw" id="drawBox" hidden>
+      <p class="fmt" id="drawMsg" role="status"></p>
+      <div class="row">
+        <button type="button" id="dUndo" data-i="dUndo">Undo point</button>
+        <button type="button" id="dDone" data-i="dDone">Finish shape</button>
+        <button type="button" id="dClear" data-i="dClear">Start again</button>
+      </div>
+    </div>
   </section>
 
   <section>
@@ -141,6 +169,8 @@ details p{font-size:13px;color:var(--mute);margin:6px 0}
     <label class="ck"><input type="checkbox" id="l_trees" checked> <span data-i="trees">Large trees (documented positions)</span></label>
     <label class="ck"><input type="checkbox" id="l_terrain" checked> <span data-i="terrain">Terrain mesh</span></label>
     <label class="ck"><input type="checkbox" id="l_contours" checked> <span data-i="contours">Contour lines</span></label>
+    <label class="ck"><input type="checkbox" id="l_north" checked> <span data-i="north">North arrow</span></label>
+    <label class="ck"><input type="checkbox" id="l_sun" checked> <span data-i="sun">Sun path diagram (solar time)</span></label>
     <div class="grid2" style="margin-top:6px">
       <div><label for="ci" data-i="ci">Contour interval (m)</label><select id="ci"><option>0.5</option><option>1</option><option selected>2</option><option>5</option><option>10</option></select></div>
       <div><label for="dh" data-i="dh">Default building height (m)</label><input id="dh" type="number" min="3" max="60" step="1" value="9"></div>
@@ -154,12 +184,16 @@ details p{font-size:13px;color:var(--mute);margin:6px 0}
     <button class="main" id="go" data-i="go">Get site data</button>
     <div id="status" role="status" style="margin-top:8px"></div>
     <div class="bar"><i id="prog"></i></div>
+    <button type="button" class="share" id="share" data-i="share">Copy share link</button>
+    <div id="shareMsg" class="smsg" role="status" aria-live="polite"></div>
+    <input id="shareUrl" type="text" readonly hidden aria-label="Share link" data-ia="aria-label">
   </section>
 
   <section id="result" hidden>
     <div id="stats"></div>
     <canvas id="preview" style="margin-top:10px"></canvas>
     <div class="row" style="margin-top:10px">
+      <button class="dl all" id="zip" data-i="zip">Download all (ZIP)</button>
       <button class="dl" id="dxf" data-i="dxf">Download DXF</button>
       <button class="dl" id="obj" data-i="obj">Download OBJ</button>
       <button class="dl" id="ifc">IFC · Archicad</button>
@@ -175,6 +209,7 @@ details p{font-size:13px;color:var(--mute);margin:6px 0}
     <p data-i="about3">Trees are never invented: each one is a recorded tree at its recorded position. OpenStreetMap is used worldwide. Where a supported official tree register covers the area, it is added too: <a href="https://gdi.berlin.de/geonetwork/srv/api/records/48ad3a23-d974-3458-90b7-deb0d5941c0a" target="_blank" rel="noopener">Berlin</a>, <a href="https://opendata.paris.fr/explore/dataset/les-arbres/" target="_blank" rel="noopener">Paris</a>, <a href="https://catalog.data.gov/dataset/2015-street-tree-census-tree-data" target="_blank" rel="noopener">New York City (2015 census)</a> and <a href="https://geoportale.regione.lazio.it/" target="_blank" rel="noopener">Lazio monumental trees</a>. No official register covers the whole world, so some areas will have few or no trees.</p>
     <p data-i="about4">"Large" means protected or notable, or at least 15 m tall, 12 m crown or 0.6 m trunk diameter. Where height or crown width isn't recorded, the 3D shape uses an estimate and is labelled as estimated. Check protected trees with the local authority before you design around them.</p>
     <p data-i="about5">Tunnels are left out. A building is included whole if its centre is inside the shape. Everything else is cut exactly at the edge.</p>
+    <p data-i="about6">The sun path is calculated for the site's latitude and drawn as a sky dome around it, with the sun's track on 21 June, 21 March/September and 21 December and in between. Hours are solar time, where 12 is the sun at its highest, so they differ from clock time. Satellite photos are only for finding the place. They aren't part of the download.</p>
   </details>
 
   <p class="why" data-i="why">Why this exists: I love the sites that sell free open map data back to you at absurd prices. Got fed up, built my own.</p>
@@ -191,7 +226,11 @@ details p{font-size:13px;color:var(--mute);margin:6px 0}
 
 <div class="mapwrap">
   <div id="map"></div>
-  <div class="hint" data-i="hint">Pan and zoom the map. The blue shape is what you'll download</div>
+  <div class="hint" id="hint"></div>
+  <div class="seg base" role="radiogroup" aria-label="Map type" data-ia="aria-label">
+    <label><input type="radio" name="base" id="bm_map" value="map" checked><span data-i="bmMap">Map</span></label>
+    <label><input type="radio" name="base" id="bm_sat" value="sat"><span data-i="bmSat">Satellite</span></label>
+  </div>
   <div class="size" id="sizeLbl" role="button" tabindex="0" title="Click to copy the centre coordinates" data-ia="title"></div>
 </div>
 
@@ -208,10 +247,13 @@ const I18N = (() => {
     s1: '1 · იპოვეთ ადგილი', byPlace: 'მისამართი', byCoord: 'კოორდინატები', search: 'ძებნა',
     lat: 'განედი', lon: 'გრძედი', goCoord: 'კოორდინატებზე გადასვლა',
     coordHelp: 'ათწილადი (41.8902), გრადუსი-წუთი-წამი (41°53′25″N) ან გრადუსი-წუთი (41 53.41 N). ასევე შეგიძლიათ ჩასვათ წყვილი „განედი, გრძედი“ ან Google Maps-ის ბმული.',
-    s2: '2 · ფორმა და ზომა (მეტრებში): გადაწიეთ რუკა სასურველ ადგილზე', rect: 'მართკუთხედი', circle: 'წრე', height: 'სიგრძე (ჩრდ.–სამხ.)',
+    s2: '2 · ფორმა და ზომა (მეტრებში): გადაწიეთ რუკა სასურველ ადგილზე', rect: 'მართკუთხედი', circle: 'წრე', draw: 'დახაზვა',
+    turn: 'მობრუნება (გრადუსი): გაუსწორეთ ქუჩას ან გადაათრიეთ მრგვალი სახელური რუკაზე',
+    dUndo: 'წერტილის გაუქმება', dDone: 'დასრულება', dClear: 'თავიდან დაწყება',
     s3: '3 · რა შევიდეს მოდელში',
     buildings: 'შენობები (3D, სიმაღლე OSM-დან)', roads: 'ქუჩები და ბილიკები', rail: 'რკინიგზა და ტრამვაი', water: 'წყალი', green: 'პარკები და მწვანე ზონები',
-    trees: 'დიდი ხეები (დოკუმენტირებული მდებარეობით)', terrain: 'რელიეფის ზედაპირი (mesh)', contours: 'ჰორიზონტალები',
+    trees: 'დიდი ხეები (დოკუმენტირებული მდებარეობით)', terrain: 'რელიეფის ზედაპირი (mesh)', contours: 'ჰორიზონტალები', north: 'ჩრდილოეთის ისარი', sun: 'მზის ტრაექტორია (მზის დროით)',
+    share: 'ბმულის კოპირება', zip: 'ყველას ჩამოტვირთვა (ZIP)', bmMap: 'რუკა', bmSat: 'სატელიტი',
     ci: 'ჰორიზონტალების ბიჯი (მ)', dh: 'შენობის ნაგულისხმევი სიმაღლე (მ)', ts: 'რელიეფის ბადის ბიჯი (მ)', zm: 'სიმაღლეები', zmRel: 'ფარდობითი', zmSea: 'ზღვის დონიდან',
     tm: 'რომელი ხეები', tmLarge: 'მხოლოდ დიდი და დაცული', tmAll: 'რუკაზე დატანილი ყველა ხე',
     go: 'მონაცემების მიღება', dxf: 'DXF-ის ჩამოტვირთვა', obj: 'OBJ-ის ჩამოტვირთვა',
@@ -222,17 +264,28 @@ const I18N = (() => {
     about3: 'ხეები არასოდეს არის გამოგონილი: თითოეული აღრიცხული ხეა და თავის აღრიცხულ ადგილას დგას. OpenStreetMap გამოიყენება მთელ მსოფლიოში. თუ ტერიტორიას ფარავს მხარდაჭერილი ოფიციალური რეესტრი, ემატება ისიც: <a href="https://gdi.berlin.de/geonetwork/srv/api/records/48ad3a23-d974-3458-90b7-deb0d5941c0a" target="_blank" rel="noopener">ბერლინი</a>, <a href="https://opendata.paris.fr/explore/dataset/les-arbres/" target="_blank" rel="noopener">პარიზი</a>, <a href="https://catalog.data.gov/dataset/2015-street-tree-census-tree-data" target="_blank" rel="noopener">ნიუ-იორკი (2015 წლის აღწერა)</a> და <a href="https://geoportale.regione.lazio.it/" target="_blank" rel="noopener">ლაციოს მონუმენტური ხეები</a>. მთელი მსოფლიოს მომცველი ოფიციალური რეესტრი არ არსებობს, ამიტომ ზოგან ხეები ცოტა იქნება ან საერთოდ არ იქნება.',
     about4: '„დიდი“ ნიშნავს დაცულ ან გამორჩეულ ხეს, ან ხეს, რომლის სიმაღლე მინიმუმ 15 მ, ვარჯი 12 მ ან ღეროს დიამეტრი 0.6 მ არის. თუ სიმაღლე ან ვარჯის სიგანე აღრიცხული არ არის, 3D ფორმა მიახლოებითია და ასეც არის მონიშნული. დაპროექტებამდე დაცული ხეები ადგილობრივ უწყებასთან გადაამოწმეთ.',
     about5: 'გვირაბები გამოტოვებულია. შენობა მთლიანად შედის, თუ მისი ცენტრი ფიგურის შიგნითაა. დანარჩენი ყველაფერი ზუსტად საზღვარზე იჭრება.',
+    about6: 'მზის ტრაექტორია გამოთვლილია ტერიტორიის განედისთვის და მის გარშემო ცის თაღის სახითაა დახაზული: მზის გზა 21 ივნისს, 21 მარტს/სექტემბერს, 21 დეკემბერს და მათ შორის. საათები მზის დროითაა, სადაც 12 მზის უმაღლესი წერტილია, ამიტომ ჩვეულებრივი საათისგან განსხვავდება. სატელიტური ფოტოები მხოლოდ ადგილის საპოვნელადაა და ჩამოტვირთულ ფაილებში არ შედის.',
     why: 'რატომ არსებობს ეს საიტი: „მიყვარს“ საიტები, რომლებიც უფასო, ღია რუკის მონაცემებს აბსურდულ ფასად გვყიდიან. მომბეზრდა და საკუთარი გავაკეთე.',
     footer: 'რუკის მონაცემები © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-ის კონტრიბუტორები</a>, ODbL. რელიეფი: <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">AWS Terrain Tiles</a>. ხეები, სადაც ხელმისაწვდომია, ასევე: Geoportal Berlin, Ville de Paris (ODbL), NYC Parks და Regione Lazio. ჩამოტვირთულ ფაილებს იგივე მითითება ახლავს.',
-    cfTitle: 'დამპატიჟეთ ყავაზე', cfText: 'თუ Solarplot-მა ფული დაგიზოგათ, შეგიძლიათ Revolut-ით მცირე თანხა გამომიგზავნოთ. დაასკანერეთ ტელეფონით ან გახსენით ბმული.', close: 'დახურვა',
-    hint: 'გადაწიეთ და მიაახლოეთ რუკა. ჩამოიტვირთება ლურჯი ფიგურის შიგთავსი'
+    cfTitle: 'დამპატიჟეთ ყავაზე', cfText: 'თუ Solarplot-მა ფული დაგიზოგათ, შეგიძლიათ Revolut-ით მცირე თანხა გამომიგზავნოთ. დაასკანერეთ ტელეფონით ან გახსენით ბმული.', close: 'დახურვა'
   };
   const KA = {
     'Solarplot — free CAD, BIM & 3D site models': 'Solarplot — ტერიტორიის უფასო CAD, BIM და 3D მოდელები',
     'Search by': 'ძებნის ტიპი', 'City, address, coordinates or map link': 'ქალაქი, მისამართი ან ბმული', 'Place, address or coordinates': 'ადგილი, მისამართი ან კოორდინატები',
     'Shape': 'ფორმა', 'QR code for revolut.me/gigauril': 'QR კოდი: revolut.me/gigauril', 'Click to copy the centre coordinates': 'დააჭირეთ ცენტრის კოორდინატების დასაკოპირებლად',
     'Zoom in': 'მიახლოება', 'Zoom out': 'დაშორება',
-    'Diameter': 'დიამეტრი', 'Width (E–W)': 'სიგანე (აღმ.–დას.)', 'm': 'მ', 'click to copy': 'დააკოპირეთ',
+    "Pan and zoom the map. The outlined shape is what you'll download": 'გადაწიეთ და მიაახლოეთ რუკა. ჩამოიტვირთება მონიშნული ფიგურის შიგთავსი',
+    'Click the corners of your plot on the map': 'რუკაზე მონიშნეთ ნაკვეთის კუთხეები', 'Drag the points to adjust the shape': 'ფორმის შესაცვლელად გადაათრიეთ წერტილები',
+    'Click each corner on the map. To close the shape, click the first point or press Finish shape.': 'რუკაზე დააჭირეთ თითოეულ კუთხეს. ფიგურის დასახურად დააჭირეთ პირველ წერტილს ან ღილაკს „დასრულება“.',
+    'Drag a point to move it. Drag a small point between two corners to add a new one.': 'წერტილის გადასატანად გადაათრიეთ ის. ახალი კუთხის დასამატებლად გადაათრიეთ პატარა წერტილი ორ კუთხეს შორის.',
+    'Finish the outline first. It needs at least 3 corners.': 'ჯერ დაასრულეთ კონტური. საჭიროა მინიმუმ 3 კუთხე.', 'The outline crosses itself. Move a point so the sides no longer cross.': 'კონტური თავის თავს კვეთს. გადაიტანეთ წერტილი ისე, რომ გვერდები აღარ იკვეთებოდეს.',
+    'The shape is too big. Keep it within {0} m across.': 'ფიგურა ძალიან დიდია. მაქსიმალური სიგანეა {0} მ.', '{0} corners': '{0} კუთხე', 'm²': 'მ²',
+    'Map type': 'რუკის ტიპი', 'Turn (degrees)': 'მობრუნება (გრადუსი)', 'Drag to turn': 'მოსაბრუნებლად გადაათრიეთ', 'Share link': 'გასაზიარებელი ბმული',
+    'Link copied. It opens this exact place, size and layers.': 'ბმული დაკოპირდა. ის გახსნის ზუსტად ამ ადგილს, ზომასა და ფენებს.', 'Copy this link:': 'დააკოპირეთ ეს ბმული:',
+    'Satellite photos could not load. Check your connection or switch back to Map.': 'სატელიტური ფოტოები ვერ ჩაიტვირთა. შეამოწმეთ ინტერნეტკავშირი ან დაბრუნდით რუკაზე.',
+    'Packing the ZIP…': 'ZIP იქმნება…', 'ZIP saved without 3DM, because the Rhino library could not load.': 'ZIP შენახულია 3DM-ის გარეშე, რადგან Rhino-ს ბიბლიოთეკა ვერ ჩაიტვირთა.',
+    'Could not load a drawing library. Check your connection and try again.': 'საჭირო ბიბლიოთეკა ვერ ჩაიტვირთა. შეამოწმეთ ინტერნეტკავშირი და სცადეთ ხელახლა.',
+    'Diameter': 'დიამეტრი', 'Width (E–W)': 'სიგანე (აღმ.–დას.)', 'Height (N–S)': 'სიგრძე (ჩრდ.–სამხ.)', 'Width': 'სიგანე', 'Length': 'სიგრძე', 'm': 'მ', 'click to copy': 'დააკოპირეთ',
     // coordinates
     'Use degrees, or degrees minutes seconds.': 'გამოიყენეთ გრადუსები, ან გრადუსები, წუთები და წამები.',
     'Minutes and seconds must be below 60.': 'წუთები და წამები 60-ზე ნაკლები უნდა იყოს.',
@@ -300,7 +353,7 @@ const I18N = (() => {
 <script src="https://cdn.jsdelivr.net/npm/earcut@2.2.4/dist/earcut.min.js"></script>
 <script>
 /* Solarplot — core engine (no DOM).
-   OSM (Overpass JSON, "out geom") + terrain sampler  ->  model  ->  DXF (R12) / OBJ
+   OSM (Overpass JSON, "out geom") + terrain sampler  ->  model  ->  DXF (R12) / OBJ / IFC / 3DM
    Units: metres. Origin (0,0) = south-west corner of the selected box. */
 (function (root) {
   'use strict';
@@ -310,6 +363,15 @@ const I18N = (() => {
   function bboxAround(lat, lon, W, H) {
     const dLat = (H / 2) / (R * D), dLon = (W / 2) / (R * D * Math.cos(lat * D));
     return { s: lat - dLat, n: lat + dLat, w: lon - dLon, e: lon + dLon };
+  }
+  // box around a W x H rectangle turned `angle` degrees clockwise
+  function bboxRotated(lat, lon, W, H, angle) {
+    const a = (angle || 0) * D, c = Math.abs(Math.cos(a)), s = Math.abs(Math.sin(a));
+    return bboxAround(lat, lon, W * c + H * s, W * s + H * c);
+  }
+  function bboxOf(ring) {   // [[lon, lat]]
+    const x = ring.map(p => p[0]), y = ring.map(p => p[1]);
+    return { s: Math.min(...y), n: Math.max(...y), w: Math.min(...x), e: Math.max(...x) };
   }
   function projector(b) {
     const lat0 = (b.s + b.n) / 2, kx = R * D * Math.cos(lat0 * D), ky = R * D;
@@ -398,15 +460,37 @@ const I18N = (() => {
     return rings;
   }
 
-  // ---------- clipping to a convex boundary K (CCW): rectangle or circle ----------
-  function boundary(shape, W, H) {
-    if (shape !== 'circle') return [[0, 0], [W, 0], [W, H], [0, H]];
-    const K = [], r = Math.min(W, H) / 2, n = 128;
-    for (let i = 0; i < n; i++) { const a = i / n * 2 * Math.PI; K.push([W / 2 + r * Math.cos(a), H / 2 + r * Math.sin(a)]); }
+  // ---------- clipping to the outline K (CCW). Rectangle, circle and convex drawings take the fast path (K.convex) ----------
+  function boundary(opt, P) {
+    const { W, H } = P, K = [];
+    if (opt.shape === 'circle') {
+      const r = Math.min(W, H) / 2, n = 128;
+      for (let i = 0; i < n; i++) { const a = i / n * 2 * Math.PI; K.push([W / 2 + r * Math.cos(a), H / 2 + r * Math.sin(a)]); }
+    } else if (opt.shape === 'draw') {
+      K.push(...orient(dedupe(opt.ring.map(p => P.fwd(p[0], p[1]))), true));
+    } else if (opt.angle) {
+      const a = opt.angle * D, c = Math.cos(a), s = Math.sin(a), w = opt.width / 2, h = opt.height / 2;
+      for (const [x, y] of [[-w, -h], [w, -h], [w, h], [-w, h]]) K.push([W / 2 + x * c + y * s, H / 2 - x * s + y * c]);
+    } else K.push([0, 0], [W, 0], [W, H], [0, H]);
+    K.convex = K.every((p, i) => side(p, K[(i + 1) % K.length], K[(i + 2) % K.length]) >= -1e-9);
     return K;
   }
+  // do any two sides of a closed ring cross or touch (neighbours excepted)?
+  function selfCrosses(r) {
+    const n = r.length, sg = Math.sign;
+    for (let i = 0; i < n; i++) for (let j = i + 2; j < n; j++) {
+      if (i === 0 && j === n - 1) continue;
+      const a = r[i], b = r[i + 1], c = r[j], d = r[(j + 1) % n];
+      if (sg(side(a, b, c)) !== sg(side(a, b, d)) && sg(side(c, d, a)) !== sg(side(c, d, b))) return true;
+    }
+    return false;
+  }
   const side = (p, q, x) => (q[0] - p[0]) * (x[1] - p[1]) - (q[1] - p[1]) * (x[0] - p[0]);   // >=0 = inside (left)
-  function insideK(pt, K) { for (let i = 0; i < K.length; i++) if (side(K[i], K[(i + 1) % K.length], pt) < -1e-9) return false; return true; }
+  function insideK(pt, K) {
+    if (!K.convex) return inside(pt, K);
+    for (let i = 0; i < K.length; i++) if (side(K[i], K[(i + 1) % K.length], pt) < -1e-9) return false;
+    return true;
+  }
   function clipSeg(a, b, K) {
     let t0 = 0, t1 = 1; const dx = b[0] - a[0], dy = b[1] - a[1];
     for (let i = 0; i < K.length; i++) {
@@ -419,19 +503,38 @@ const I18N = (() => {
     }
     return [[a[0] + t0 * dx, a[1] + t0 * dy], [a[0] + t1 * dx, a[1] + t1 * dy], t1 === 1];
   }
+  // parts of a-b inside K, as [from, to, reaches b]. Several when K is not convex
+  function clipSegs(a, b, K) {
+    if (K.convex) { const c = clipSeg(a, b, K); return c ? [c] : []; }
+    const dx = b[0] - a[0], dy = b[1] - a[1], ts = [0, 1], at = t => [a[0] + t * dx, a[1] + t * dy], out = [];
+    for (let i = 0; i < K.length; i++) {
+      const p = K[i], q = K[(i + 1) % K.length], ex = q[0] - p[0], ey = q[1] - p[1], den = dx * ey - dy * ex;
+      if (den === 0) continue;
+      const t = ((p[0] - a[0]) * ey - (p[1] - a[1]) * ex) / den, u = ((p[0] - a[0]) * dy - (p[1] - a[1]) * dx) / den;
+      if (t > 0 && t < 1 && u >= -1e-9 && u <= 1 + 1e-9) ts.push(t);
+    }
+    ts.sort((x, y) => x - y);
+    for (let i = 0, t0 = null; i < ts.length - 1; i++) {
+      const isIn = ts[i + 1] - ts[i] > 1e-12 ? inside(at((ts[i] + ts[i + 1]) / 2), K) : t0 !== null;
+      if (isIn && t0 === null) t0 = ts[i];
+      if (t0 !== null && (!isIn || i === ts.length - 2)) { const t1 = isIn ? 1 : ts[i]; out.push([at(t0), t1 === 1 ? b : at(t1), t1 === 1]); t0 = null; }
+    }
+    return out;
+  }
   function clipLine(pts, K) {
     const runs = []; let cur = null;
     for (let i = 0; i < pts.length - 1; i++) {
-      const c = clipSeg(pts[i], pts[i + 1], K);
-      if (!c) { cur = null; continue; }
-      const [a, b, bIn] = c;
-      if (cur && Math.hypot(cur[cur.length - 1][0] - a[0], cur[cur.length - 1][1] - a[1]) < 1e-6) cur.push(b);
-      else { cur = [a, b]; runs.push(cur); }
-      if (!bIn) cur = null;
+      const parts = clipSegs(pts[i], pts[i + 1], K);
+      if (!parts.length) cur = null;
+      for (const [a, b, bIn] of parts) {
+        if (cur && Math.hypot(cur[cur.length - 1][0] - a[0], cur[cur.length - 1][1] - a[1]) < 1e-6) cur.push(b);
+        else { cur = [a, b]; runs.push(cur); }
+        if (!bIn) cur = null;
+      }
     }
     return runs.filter(r => { let L = 0; for (let i = 1; i < r.length; i++) L += Math.hypot(r[i][0] - r[i - 1][0], r[i][1] - r[i - 1][1]); return L > 1e-3; });
   }
-  function clipPoly(r, K) {
+  function clipPoly(r, K, minArea = 0.01) {
     let out = r;
     for (let e = 0; e < K.length && out.length; e++) {
       const p = K[e], q = K[(e + 1) % K.length], inp = out; out = [];
@@ -443,7 +546,17 @@ const I18N = (() => {
       }
     }
     out = dedupe(out);
-    return out.length >= 3 && Math.abs(area(out)) > 0.01 ? out : null;
+    return out.length >= 3 && Math.abs(area(out)) > minArea ? out : null;
+  }
+
+  // polygon with holes against a non-convex K, through Clipper in whole millimetres
+  function clipArea(p, K, CL) {
+    const S = 1000, to = r => r.map(q => ({ X: Math.round(q[0] * S), Y: Math.round(q[1] * S) })), from = r => dedupe(r.map(q => [q.X / S, q.Y / S]));
+    const c = new CL.Clipper(), tree = new CL.PolyTree();
+    c.AddPaths([p.outer, ...p.holes].map(to), CL.PolyType.ptSubject, true); c.AddPath(to(K), CL.PolyType.ptClip, true);
+    c.Execute(CL.ClipType.ctIntersection, tree, CL.PolyFillType.pftEvenOdd, CL.PolyFillType.pftNonZero);
+    return CL.JS.PolyTreeToExPolygons(tree).map(e => ({ outer: from(e.outer), holes: e.holes.map(from).filter(h => h.length >= 3) }))
+      .filter(e => e.outer.length >= 3 && Math.abs(area(e.outer)) > 1e-4);
   }
 
   // ---------- trees ----------
@@ -514,8 +627,8 @@ const I18N = (() => {
   // ---------- OSM -> features ----------
   function extract(json, b, opt) {
     const P = projector(b), W = P.W, H = P.H;
-    const K = boundary(opt.shape, W, H);
-    const m = { W, H, clip: K, shape: opt.shape === 'circle' ? 'circle' : 'rect', bbox: b, buildings: [], roads: [], rails: [], waterways: [], water: [], green: [] };
+    const K = boundary(opt, P);
+    const m = { W, H, clip: K, shape: opt.shape || 'rect', bbox: b, buildings: [], roads: [], rails: [], waterways: [], water: [], green: [] };
     const xy = g => g.filter(Boolean).map(p => P.fwd(p.lon, p.lat));
     const lvlH = opt.levelHeight || 3.2, defH = opt.defaultHeight || 9;
 
@@ -563,20 +676,24 @@ const I18N = (() => {
         continue;
       }
       const isWaterPoly = t.natural === 'water' || t.waterway === 'riverbank' || /^(reservoir|basin)$/.test(t.landuse || '');
-      if (isWaterPoly && polys) { pushArea(m.water, polys, K); continue; }
+      if (isWaterPoly && polys) { pushArea(m.water, polys, K, opt.clipper); continue; }
       if (t.waterway && el.type === 'way' && /^(river|stream|canal|drain|ditch)$/.test(t.waterway)) {
         if (tunnel) continue;
         for (const run of clipLine(line, K)) m.waterways.push({ pts: run, type: t.waterway });
         continue;
       }
       if (polys && (GREEN.leisure.test(t.leisure || '') || GREEN.landuse.test(t.landuse || '') || GREEN.natural.test(t.natural || ''))) {
-        pushArea(m.green, polys, K);
+        pushArea(m.green, polys, K, opt.clipper);
       }
     }
     return m;
   }
-  function pushArea(list, polys, K) {
+  function pushArea(list, polys, K, clipper) {
     for (const p of polys) {
+      if (!K.convex) {
+        for (const e of clipArea(p, K, clipper)) list.push({ outer: orient(e.outer, true), holes: e.holes.map(h => orient(h, false)) });
+        continue;
+      }
       const o = clipPoly(p.outer, K); if (!o) continue;
       list.push({ outer: orient(o, true), holes: p.holes.map(h => clipPoly(h, K)).filter(Boolean).map(h => orient(h, false)) });
     }
@@ -597,6 +714,40 @@ const I18N = (() => {
     const fx = Math.min(Math.max(x / g.sx, 0), g.nx - 1.000001), fy = Math.min(Math.max(y / g.sy, 0), g.ny - 1.000001);
     const i = Math.floor(fx), j = Math.floor(fy), u = fx - i, v = fy - j, n = g.nx, z = g.z;
     return z[j * n + i] * (1 - u) * (1 - v) + z[j * n + i + 1] * u * (1 - v) + z[(j + 1) * n + i] * (1 - u) * v + z[(j + 1) * n + i + 1] * u * v;
+  }
+  // triangles of the grid, cut exactly along the outline
+  function terrainMesh(m, earcut, clipper) {
+    const g = m.grid, K = m.clip, v = [], f = [], ids = new Map();
+    const P = (i, j) => [i * g.sx, j * g.sy, g.z[j * g.nx + i] - m.zOff];
+    if (m.shape === 'rect' && !m.angle) {
+      for (let j = 0; j < g.ny; j++) for (let i = 0; i < g.nx; i++) v.push(P(i, j));
+      for (let j = 0; j < g.ny - 1; j++) for (let i = 0; i < g.nx - 1; i++) { const a = j * g.nx + i; f.push([a, a + 1, a + 1 + g.nx], [a, a + 1 + g.nx, a + g.nx]); }
+      return { v, f };
+    }
+    const id = p => { const k = Math.round(p[0] * 1000) + ',' + Math.round(p[1] * 1000); let n = ids.get(k); if (n === undefined) { ids.set(k, n = v.length); v.push(p); } return n; };
+    const edge = new Uint8Array(g.nx * g.ny);   // cells the outline passes through
+    K.forEach((a, n) => {
+      const b = K[(n + 1) % K.length], lo = (u, w, s) => Math.max(0, Math.floor(Math.min(u, w) / s - 1e-6)), hi = (u, w, s, max) => Math.min(max - 2, Math.floor(Math.max(u, w) / s + 1e-6));
+      for (let j = lo(a[1], b[1], g.sy); j <= hi(a[1], b[1], g.sy, g.ny); j++) for (let i = lo(a[0], b[0], g.sx); i <= hi(a[0], b[0], g.sx, g.nx); i++) {
+        const x0 = i * g.sx - 1e-6, y0 = j * g.sy - 1e-6, x1 = x0 + g.sx + 2e-6, y1 = y0 + g.sy + 2e-6;
+        if (clipSeg(a, b, [[x0, y0], [x1, y0], [x1, y1], [x0, y1]])) edge[j * g.nx + i] = 1;
+      }
+    });
+    for (let j = 0; j < g.ny - 1; j++) for (let i = 0; i < g.nx - 1; i++) {
+      const cut = edge[j * g.nx + i];
+      if (!cut && !insideK([(i + 0.5) * g.sx, (j + 0.5) * g.sy], K)) continue;
+      for (const t of [[P(i, j), P(i + 1, j), P(i + 1, j + 1)], [P(i, j), P(i + 1, j + 1), P(i, j + 1)]]) {
+        if (!cut) { f.push(t.map(id)); continue; }
+        const [A, B, C] = t, d = side(A, B, C), z = q => (side(B, C, q) * A[2] + side(C, A, q) * B[2] + side(A, B, q) * C[2]) / d;
+        // outline cut to the triangle, then put back on its plane
+        const parts = K.convex ? [clipPoly(K, t, 1e-6)].filter(Boolean) : clipArea({ outer: K, holes: [] }, t, clipper).map(e => e.outer);
+        for (const r of parts) {
+          const T = tris(r, [], earcut);
+          for (const q of T.tris) { const n = q.map(k => id([T.pts[k][0], T.pts[k][1], z(T.pts[k])])); if (n[0] !== n[1] && n[1] !== n[2] && n[0] !== n[2]) f.push(n); }
+        }
+      }
+    }
+    return { v, f };
   }
   function contours(g, interval, zOff) {
     const out = [], n = g.nx;
@@ -648,8 +799,9 @@ const I18N = (() => {
 
   // ---------- model ----------
   // sampler(lon,lat) -> metres a.s.l., or null for flat
-  function buildModel(json, b, opt, sampler) {
+  function buildModel(json, b, opt, sampler, earcut) {
     const m = extract(json, b, opt), P = projector(b);
+    m.angle = m.shape === 'rect' && opt.angle || 0;
     m.grid = null; m.zOff = 0; m.contours = [];
     if (sampler) {
       const step = Math.max(opt.terrainStep || 10, Math.max(m.W, m.H) / (opt.maxCells || 220));
@@ -657,8 +809,8 @@ const I18N = (() => {
       m.zOff = opt.seaLevel ? 0 : Math.floor(m.grid.min);
       if (opt.contours) m.contours = contours(m.grid, opt.contourInterval || 2, m.zOff).flatMap(cn => clipLine(cn.pts, m.clip).map(pts => ({ level: cn.level, z: cn.z, pts })));
     }
-    m.inTri = (...ps) => m.shape === 'rect' || insideK([(ps[0][0] + ps[1][0] + ps[2][0]) / 3, (ps[0][1] + ps[1][1] + ps[2][1]) / 3], m.clip);
     m.elev = (x, y) => m.grid ? gridAt(m.grid, x, y) - m.zOff : 0;
+    m.terrain = m.grid && opt.terrainMesh !== false ? terrainMesh(m, earcut, opt.clipper) : null;
     const step = m.grid ? Math.min(m.grid.sx, m.grid.sy) : Infinity;
     for (const rd of m.roads) {   // extra vertices so 3D streets follow the terrain
       const o = [rd.pts[0]];
@@ -672,6 +824,7 @@ const I18N = (() => {
     for (const bd of m.buildings) bd.base = Math.min(...bd.outer.map(p => m.elev(p[0], p[1])));
     const T = placeTrees(json, P, m.clip, opt); m.trees = T.trees;
     for (const t of m.trees) t.base = m.elev(t.x, t.y);
+    m.sun = opt.sun ? sunPath(m) : null; m.north = opt.north ? northArrow(m) : null;
     m.stats = {
       buildings: m.buildings.length, roads: m.roads.length, rails: m.rails.length,
       water: m.water.length + m.waterways.length, green: m.green.length, contours: m.contours.length,
@@ -710,13 +863,91 @@ const I18N = (() => {
     return [L, Rr];
   }
 
+  // ---------- sun path and north arrow ----------
+  // The sky dome over the centre of the site. Hours are solar time (12 = sun at its highest), so no time zone is needed.
+  const SUN_DAYS = [[23.44, '21 Jun'], [20.15, ''], [11.6, ''], [0, '21 Mar/Sep'], [-10.8, ''], [-20.15, ''], [-23.44, '21 Dec']];
+  function sunVector(lat, dec, hour) {   // unit vector to the sun: east, north, up
+    const f = lat * D, d = dec * D, h = (hour - 12) * 15 * D;
+    return [-Math.cos(d) * Math.sin(h), Math.sin(d) * Math.cos(f) - Math.cos(d) * Math.cos(h) * Math.sin(f), Math.sin(f) * Math.sin(d) + Math.cos(f) * Math.cos(d) * Math.cos(h)];
+  }
+  function sunPath(m) {
+    const lat = (m.bbox.s + m.bbox.n) / 2, cx = m.W / 2, cy = m.H / 2, cz = m.elev(cx, cy);
+    const R = 1.08 * Math.max(...m.clip.map(p => Math.hypot(p[0] - cx, p[1] - cy))), th = R * 0.035;
+    const at = (v, k = 1) => [cx + v[0] * R * k, cy + v[1] * R * k, cz + Math.max(0, v[2]) * R * k];
+    const lines = [], labels = [], label = (text, p, h = th) => labels.push({ text, x: p[0], y: p[1], z: p[2], h });
+    for (const [dec, name] of SUN_DAYS) {
+      const c = -Math.tan(lat * D) * Math.tan(dec * D); if (c >= 1) continue;        // polar night
+      const half = c <= -1 ? 12 : Math.acos(c) / D / 15, n = Math.max(2, Math.ceil(half * 6)), pts = [];
+      for (let i = 0; i <= n; i++) pts.push(at(sunVector(lat, dec, 12 - half + 2 * half * i / n)));
+      lines.push({ pts, main: !!name });
+      if (!name) continue;
+      const v = sunVector(lat, dec, 12 - half), low = c > -1;
+      label(name, at(v, low ? 1.04 + 0.2 * Math.max(0, -v[0]) : 1.04));
+      if (dec) for (let h = 0; h < 24; h++) { const u = sunVector(lat, dec, h); if (u[2] > 0.01) label(String(h), at(u, 1.02), th * 0.8); }
+    }
+    for (let h = 0; h < 24; h++) {        // same hour through the year
+      let run = [];
+      for (let i = 0; i <= 16; i++) {
+        const v = sunVector(lat, -23.44 + 46.88 * i / 16, h);
+        if (v[2] >= 0) run.push(at(v));
+        if ((v[2] < 0 || i === 16) && run.length) { if (run.length > 1) lines.push({ pts: run, main: false }); run = []; }
+      }
+    }
+    const dir = a => [Math.sin(a * D), Math.cos(a * D), 0];
+    lines.push({ pts: Array.from({ length: 73 }, (_, i) => at(dir(i * 5))), main: true });
+    for (let a = 0; a < 360; a += 10) lines.push({ pts: [at(dir(a)), at(dir(a), a % 30 ? 0.985 : 0.965)], main: false });
+    ['N', 'E', 'S', 'W'].forEach((t, i) => { const p = at(dir(i * 90), 1.32); label(t, [p[0] - th * 0.6, p[1] - th * 0.9, p[2]], th * 1.8); });
+    return { lat, R, cx, cy, cz, lines, labels };
+  }
+  function northArrow(m) {   // beside the north-east corner, or outside the sun path when there is one
+    const s = 0.12 * Math.max(m.W, m.H), x = (m.sun ? m.sun.cx + m.sun.R * 1.45 : m.W) + s * 0.6, y = m.H - s * 1.4;
+    return { left: [[x, y + s], [x - s * 0.32, y], [x, y + s * 0.22]], right: [[x, y + s], [x, y + s * 0.22], [x + s * 0.32, y]], label: { text: 'N', x: x - s * 0.1, y: y + s * 1.1, z: 0, h: s * 0.3 }, z: m.elev(m.W / 2, m.H / 2) };
+  }
+  // letters as strokes on a 4 x 6 grid, for formats without text
+  const GLYPH = {
+    0: '0040460600', 1: '152620', 2: '064643030040', 3: '06464000|0343', 4: '060343|4640', 5: '460603434000', 6: '460600404303', 7: '064610', 8: '0006464000|0343', 9: '430306464000',
+    N: '00064046', E: '46060040|0333', S: '460603434000', W: '0610233046', J: '46400002', U: '06004046', D: '00062644422000', C: '46060040', M: '0006234640', A: '002640|1232', R: '0006464303|2340', P: '0006464303', '/': '0046'
+  };
+  function strokes(l) {
+    const u = l.h / 6, out = []; let x = l.x;
+    for (const ch of l.text.toUpperCase()) {
+      for (const s of (GLYPH[ch] || '').split('|')) if (s) out.push(s.match(/../g).map(q => [x + q[0] * u, l.y + q[1] * u, l.z]));
+      x += 5.5 * u;
+    }
+    return out;
+  }
+  function tubes(lines, r) {   // three-sided rods, so lines also show up in mesh formats
+    const v = [], f = [];
+    for (const pts of lines) for (let i = 1; i < pts.length; i++) {
+      const a = pts[i - 1], b = pts[i], d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(...d); if (l < 1e-6) continue;
+      const cross = (p, q) => [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]], unit = p => { const n = Math.hypot(...p); return p.map(c => c / n); };
+      const w = unit(d), n1 = unit(cross(w, Math.abs(w[2]) > 0.9 ? [1, 0, 0] : [0, 0, 1])), n2 = cross(w, n1), o = v.length;
+      for (const e of [a, b]) for (let k = 0; k < 3; k++) { const t = k * 2 * Math.PI / 3, c = r * Math.cos(t), s = r * Math.sin(t); v.push([0, 1, 2].map(j => e[j] + n1[j] * c + n2[j] * s)); }
+      for (let k = 0; k < 3; k++) { const q = (k + 1) % 3; f.push([o + k, o + q, o + 3 + q], [o + k, o + 3 + q, o + 3 + k]); }
+      f.push([o, o + 2, o + 1], [o + 3, o + 4, o + 5]);
+    }
+    return { v, f };
+  }
+  const sunMesh = S => tubes([...S.lines.map(l => l.pts), ...S.labels.flatMap(strokes)], S.R * 0.0015);
+  function northMesh(N) {
+    const M = tubes([...strokes({ ...N.label, z: N.z }), [...N.left, N.left[0]].map(p => [...p, N.z])], N.label.h * 0.04), o = M.v.length;
+    N.right.forEach(p => M.v.push([...p, N.z])); M.f.push([o, o + 1, o + 2]);
+    return M;
+  }
+
   // ---------- DXF (R12, ASCII) ----------
   const LAYERS = [
     ['BOUNDARY', 1], ['INFO', 7], ['BUILDINGS_2D', 7], ['BUILDINGS_3D', 8], ['ROADS_MAJOR', 6], ['ROADS_MINOR', 4],
     ['PATHS', 9], ['ROADS_3D', 8], ['RAILWAYS', 5], ['WATERWAYS', 5], ['WATER', 5], ['GREEN', 3],
     ['TREES_2D', 3], ['TREES_3D', 3], ['TREES_INFO', 3],
-    ['TERRAIN', 9], ['CONTOURS', 8], ['CONTOURS_MAJOR', 2]
+    ['TERRAIN', 9], ['CONTOURS', 8], ['CONTOURS_MAJOR', 2], ['NORTH', 7], ['SUN_PATH', 30], ['SUN_HOURS', 40], ['SUN_TEXT', 30]
   ];
+  function outline(m, opt) {
+    if (m.shape === 'circle') return `Circle, diameter ${Math.round(m.W)} m`;
+    if (m.shape === 'draw') return `Drawn outline, ${Math.round(area(m.clip))} m2`;
+    return m.angle ? `Box ${Math.round(opt.width)} x ${Math.round(opt.height)} m, turned ${m.angle} degrees clockwise` : `Box ${Math.round(m.W)} x ${Math.round(m.H)} m`;
+  }
+  const sunNote = S => `Sun path for latitude ${S.lat.toFixed(3)}: 21 Dec to 21 Jun, hours in solar time (12 = sun at its highest, not clock time). North is up (+Y).`;
   function toDXF(m, opt, earcut) {
     const o = [], f = v => (Math.round(v * 1000) / 1000).toString();
     const p = (c, v) => { o.push(c, v); };
@@ -730,11 +961,13 @@ const I18N = (() => {
       d = d || c; p(0, '3DFACE'); p(8, ly);
       [a, b, c, d].forEach((q, i) => { p(10 + i, f(q[0])); p(20 + i, f(q[1])); p(30 + i, f(q[2])); });
     };
-    const text = (ly, x, y, h, s) => { p(0, 'TEXT'); p(8, ly); p(10, f(x)); p(20, f(y)); p(30, 0); p(40, f(h)); p(1, s); };
+    const text = (ly, x, y, h, s, z = 0) => { p(0, 'TEXT'); p(8, ly); p(10, f(x)); p(20, f(y)); p(30, f(z)); p(40, f(h)); p(1, s); };
 
-    const zmax = Math.max(0, ...m.buildings.map(b => b.base + b.height), m.trees.reduce((z, t) => Math.max(z, t.base + t.height), 0), m.grid ? m.grid.max - m.zOff : 0);
+    const S = m.sun, N = m.north, b = m.bbox, th = Math.max(2, m.W / 160), r = S ? S.R * 1.45 : 0;
+    const x0 = S ? S.cx - r : 0, y0 = Math.min(-Math.max(m.H * 0.06, th * 7.5), S ? S.cy - r : 0), x1 = Math.max(m.W, S ? S.cx + r : 0, N ? N.right[2][0] : 0), y1 = Math.max(m.H, S ? S.cy + r : 0);
+    const zmax = Math.max(0, ...m.buildings.map(b => b.base + b.height), m.trees.reduce((z, t) => Math.max(z, t.base + t.height), 0), m.grid ? m.grid.max - m.zOff : 0, S ? S.cz + S.R : 0);
     p(0, 'SECTION'); p(2, 'HEADER'); p(9, '$ACADVER'); p(1, 'AC1009');
-    p(9, '$EXTMIN'); p(10, 0); p(20, f(-Math.max(m.H * 0.06, Math.max(2, m.W / 160) * 6))); p(30, 0); p(9, '$EXTMAX'); p(10, f(m.W)); p(20, f(m.H)); p(30, f(zmax)); p(0, 'ENDSEC');
+    p(9, '$EXTMIN'); p(10, f(x0)); p(20, f(y0)); p(30, 0); p(9, '$EXTMAX'); p(10, f(x1)); p(20, f(y1)); p(30, f(zmax)); p(0, 'ENDSEC');
     p(0, 'SECTION'); p(2, 'TABLES');
     p(0, 'TABLE'); p(2, 'LTYPE'); p(70, 1); p(0, 'LTYPE'); p(2, 'CONTINUOUS'); p(70, 0); p(3, 'Solid line'); p(72, 65); p(73, 0); p(40, 0); p(0, 'ENDTAB');
     p(0, 'TABLE'); p(2, 'LAYER'); p(70, LAYERS.length);
@@ -743,11 +976,19 @@ const I18N = (() => {
     p(0, 'SECTION'); p(2, 'ENTITIES');
 
     poly('BOUNDARY', m.clip, true, 0);
-    const b = m.bbox, th = Math.max(2, m.W / 160);
     text('INFO', 0, -th * 2, th, `Map data (c) OpenStreetMap contributors, ODbL - openstreetmap.org/copyright. Terrain: AWS Terrain Tiles (Mapzen).`);
-    text('INFO', 0, -th * 3.6, th, `Units: metres. Origin (0,0) = SW corner lat ${b.s.toFixed(6)}, lon ${b.w.toFixed(6)}. ${m.shape === 'circle' ? 'Circle, diameter ' + Math.round(m.W) + ' m' : 'Box ' + Math.round(m.W) + ' x ' + Math.round(m.H) + ' m'}. Z ${opt.seaLevel ? 'above sea level' : 'relative, 0 = ' + m.zOff + ' m a.s.l.'}.`);
+    text('INFO', 0, -th * 3.6, th, `Units: metres. Origin (0,0) = SW corner lat ${b.s.toFixed(6)}, lon ${b.w.toFixed(6)}. ${outline(m, opt)}. Z ${opt.seaLevel ? 'above sea level' : 'relative, 0 = ' + m.zOff + ' m a.s.l.'}.`);
 
     if (opt.treeCredits && opt.treeCredits.length) text('INFO', 0, -th * 5.2, th, ascii('Tree registers: ' + opt.treeCredits.join('; ')));
+    if (S) {
+      text('INFO', 0, -th * 6.8, th, sunNote(S));
+      for (const l of S.lines) poly(l.main ? 'SUN_PATH' : 'SUN_HOURS', l.pts, false, l.pts.map(q => q[2]));
+      for (const l of S.labels) text('SUN_TEXT', l.x, l.y, l.h, l.text, l.z);
+    }
+    if (N) {
+      poly('NORTH', N.left, true, 0); face('NORTH', ...N.right.map(q => [...q, 0]));
+      text('NORTH', N.label.x, N.label.y, N.label.h, N.label.text);
+    }
 
     for (const g of m.green) { poly('GREEN', g.outer, true, 0); g.holes.forEach(h => poly('GREEN', h, true, 0)); }
     for (const w of m.water) { poly('WATER', w.outer, true, 0); w.holes.forEach(h => poly('WATER', h, true, 0)); }
@@ -773,14 +1014,7 @@ const I18N = (() => {
       text('TREES_INFO', t.x + t.trunk, t.y, 0.8, ascii(`${treeName(t)} [${t.source}]`));
       const M = treeMesh(t); for (const q of M.f) face('TREES_3D', M.v[q[0]], M.v[q[1]], M.v[q[2]]);
     }
-    if (m.grid && opt.terrainMesh !== false) {
-      const g = m.grid, z = (i, j) => g.z[j * g.nx + i] - m.zOff;
-      for (let j = 0; j < g.ny - 1; j++) for (let i = 0; i < g.nx - 1; i++) {
-        const A = [i * g.sx, j * g.sy, z(i, j)], B = [(i + 1) * g.sx, j * g.sy, z(i + 1, j)],
-          C = [(i + 1) * g.sx, (j + 1) * g.sy, z(i + 1, j + 1)], Dd = [i * g.sx, (j + 1) * g.sy, z(i, j + 1)];
-        if (m.inTri(A, B, C)) face('TERRAIN', A, B, C); if (m.inTri(A, C, Dd)) face('TERRAIN', A, C, Dd);
-      }
-    }
+    if (m.terrain) for (const t of m.terrain.f) face('TERRAIN', ...t.map(i => m.terrain.v[i]));
     if (m.grid && opt.roads3d !== false) {
       for (const r of m.roads) {
         const [Lf, Rt] = ribbon(r.dense || r.pts, r.width), e = q => m.elev(q[0], q[1]) + 0.08;
@@ -807,14 +1041,8 @@ const I18N = (() => {
         for (const t of T.tris) F(ids[t[0]], ids[t[1]], ids[t[2]]);
       }
     };
-    if (m.grid && opt.terrainMesh !== false) {
-      const g = m.grid; out.push('o terrain'); const base = n + 1;
-      for (let j = 0; j < g.ny; j++) for (let i = 0; i < g.nx; i++) V(i * g.sx, j * g.sy, g.z[j * g.nx + i] - m.zOff);
-      for (let j = 0; j < g.ny - 1; j++) for (let i = 0; i < g.nx - 1; i++) {
-        const a = base + j * g.nx + i, b = a + 1, c = a + 1 + g.nx, d = a + g.nx, P = (ii, jj) => [ii * g.sx, jj * g.sy];
-        if (m.inTri(P(i, j), P(i + 1, j), P(i + 1, j + 1))) F(a, b, c); if (m.inTri(P(i, j), P(i + 1, j + 1), P(i, j + 1))) F(a, c, d);
-      }
-    }
+    const addMesh = (name, M) => { out.push('o ' + name); const o = n + 1; for (const q of M.v) V(...q); for (const t of M.f) F(o + t[0], o + t[1], o + t[2]); };
+    if (m.terrain) addMesh('terrain', m.terrain);
     drapeArea('water', m.water, 0.03);
     drapeArea('green', m.green, 0.04);
     if (m.roads.length) {
@@ -846,6 +1074,8 @@ const I18N = (() => {
         for (const q of fs) F(at(q[0]), at(q[1]), at(q[2]));
       }
     }
+    if (m.north) addMesh('north_arrow', northMesh(m.north));
+    if (m.sun) { out.push('# ' + sunNote(m.sun).replace('(+Y)', '(-Z)')); addMesh('sun_path', sunMesh(m.sun)); }
     return out.join('\n') + '\n';
   }
 
@@ -891,12 +1121,7 @@ const I18N = (() => {
     };
 
     // terrain
-    if (m.grid && opt.terrainMesh !== false) {
-      const g = m.grid, v = [], f = [];
-      for (let j = 0; j < g.ny; j++) for (let i = 0; i < g.nx; i++) v.push([i * g.sx, j * g.sy, g.z[j * g.nx + i] - m.zOff]);
-      for (let j = 0; j < g.ny - 1; j++) for (let i = 0; i < g.nx - 1; i++) { const a = j * g.nx + i, b = a + 1, c = a + 1 + g.nx, d = a + g.nx, P = (ii, jj) => [ii * g.sx, jj * g.sy]; if (m.inTri(P(i, j), P(i + 1, j), P(i + 1, j + 1))) f.push([a, b, c]); if (m.inTri(P(i, j), P(i + 1, j + 1), P(i, j + 1))) f.push([a, c, d]); }
-      proxy('Terrain', [mesh(v, f)], 'Tessellation', style('Terrain', [0.82, 0.8, 0.74]));
-    }
+    if (m.terrain) proxy('Terrain', [mesh(m.terrain.v, m.terrain.f)], 'Tessellation', style('Terrain', [0.82, 0.8, 0.74]));
     // draped areas
     const areaMesh = (list, dz) => {
       const v = [], f = [];
@@ -942,6 +1167,11 @@ const I18N = (() => {
         pv('ProtectedOrNotable', `IFCBOOLEAN(${t.notable ? '.T.' : '.F.'})`), pv('Source', `IFCLABEL(${str(t.source)})`)
       ], 'Tree');
     });
+    if (m.north) { const M = northMesh(m.north); proxy('North arrow', [mesh(M.v, M.f)], 'Tessellation', style('North arrow', [0.11, 0.14, 0.28])); }
+    if (m.sun) {
+      const M = sunMesh(m.sun);
+      proxy('Sun path', [mesh(M.v, M.f)], 'Tessellation', style('Sun path', [0.93, 0.6, 0.15]), [E(`IFCPROPERTYSINGLEVALUE('Note',$,IFCTEXT(${str(sunNote(m.sun))}),$)`)], 'Sun path');
+    }
     if (elems.length) E(`IFCRELCONTAINEDINSPATIALSTRUCTURE(${gid()},$,$,$,(${elems.join(',')}),${site})`);
 
     const now = new Date().toISOString().slice(0, 19);
@@ -962,7 +1192,8 @@ const I18N = (() => {
       major: ['Streets - major', col(150, 150, 150)], minor: ['Streets - minor', col(175, 175, 175)], path: ['Paths', col(210, 205, 195)],
       cl: ['Plan - street centrelines', col(74, 106, 168)], rail: ['Plan - railways', col(44, 59, 115)], ww: ['Plan - waterways', col(120, 170, 220)],
       water: ['Water', col(140, 190, 235)], green: ['Green areas', col(158, 204, 133)], tree: ['Trees', col(92, 143, 82)], treeP: ['Plan - trees', col(60, 110, 60)], cont: ['Contours', col(138, 163, 184)],
-      contM: ['Contours - major', col(85, 101, 127)], bnd: ['Boundary', col(74, 106, 168)]
+      contM: ['Contours - major', col(85, 101, 127)], bnd: ['Boundary', col(74, 106, 168)],
+      north: ['North arrow', col(27, 36, 71)], sun: ['Sun path', col(224, 140, 30)], sunH: ['Sun path - hours', col(240, 190, 110)]
     };
     const mesh = (verts, faces) => {
       const ms = new rh.Mesh(), V = ms.vertices(), F = ms.faces();
@@ -977,17 +1208,7 @@ const I18N = (() => {
       if (p.length > 1) doc.objects().addPolyline(p, attr(ly));
     };
     // terrain
-    if (m.grid && opt.terrainMesh !== false) {
-      const g = m.grid, v = [], f = [];
-      for (let j = 0; j < g.ny; j++) for (let i = 0; i < g.nx; i++) v.push([i * g.sx, j * g.sy, g.z[j * g.nx + i] - m.zOff]);
-      const P = (ii, jj) => [ii * g.sx, jj * g.sy];
-      for (let j = 0; j < g.ny - 1; j++) for (let i = 0; i < g.nx - 1; i++) {
-        const a = j * g.nx + i, b = a + 1, c = a + 1 + g.nx, d = a + g.nx;
-        if (m.inTri(P(i, j), P(i + 1, j), P(i + 1, j + 1))) f.push([a, b, c]);
-        if (m.inTri(P(i, j), P(i + 1, j + 1), P(i, j + 1))) f.push([a, c, d]);
-      }
-      addMesh(v, f, LY.terrain, 'Terrain');
-    }
+    if (m.terrain) addMesh(m.terrain.v, m.terrain.f, LY.terrain, 'Terrain');
     // draped areas
     for (const [list, ly, dz, nm] of [[m.water, LY.water, 0.03, 'Water'], [m.green, LY.green, 0.04, 'Green area']]) {
       for (const a of list) {
@@ -1032,10 +1253,19 @@ const I18N = (() => {
     // contours + boundary
     for (const c of m.contours) pline(c.pts, (Math.round(c.level / (opt.contourInterval || 2)) % 5 === 0) ? LY.contM : LY.cont, false, c.z);
     pline(m.clip, LY.bnd, true, 0);
+    const line3 = (pts, ly) => doc.objects().addPolyline(pts, attr(ly));
+    if (m.north) {
+      const N = m.north; pline(N.left, LY.north, true, 0); addMesh(N.right.map(q => [...q, 0]), [[0, 1, 2]], LY.north, 'North arrow');
+      for (const l of strokes(N.label)) line3(l, LY.north);
+    }
+    if (m.sun) {
+      for (const l of m.sun.lines) line3(l.pts, l.main ? LY.sun : LY.sunH);
+      for (const l of m.sun.labels.flatMap(strokes)) line3(l, LY.sun);
+    }
     return doc.toByteArray();
   }
 
-  root.SiteCore = { boundary, insideK, bboxAround, projector, overpassQuery, extract, buildModel, toDXF, toOBJ, toIFC, toRhino, gridAt, clipPoly, clipLine, assemble };
+  root.SiteCore = { boundary, insideK, selfCrosses, area, bboxAround, bboxRotated, bboxOf, projector, overpassQuery, extract, buildModel, toDXF, toOBJ, toIFC, toRhino, gridAt, clipPoly, clipLine, assemble };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -1047,7 +1277,7 @@ const say = m => typeof m === 'function' ? m() : tr(m);
 const fail = m => Object.assign(new Error(say(m)), { say: m });
 const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
 const MAX_SIDE = 3000;
-let model = null, opts = null, center = null;
+let model = null, opts = null, fileBase = '';
 
 // ---- map ----
 // ---- coordinates: parse decimal, DMS, DDM, hemisphere letters, map links ----
@@ -1154,34 +1384,199 @@ const Coords = (() => {
   return { pair, single, dms };
 })();
 
-const map = L.map('map', { zoomControl: true }).setView([41.8902, 12.4922], 16);
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(map);
-const rect = L.rectangle([[0, 0], [0, 0]], { color: '#2C3B73', weight: 2.5, fillOpacity: 0.08, interactive: false }).addTo(map);
-const circ = L.circle([0, 0], { radius: 1, color: '#2C3B73', weight: 2.5, fillOpacity: 0.08, interactive: false });
-const shape = () => $('sh_circle').checked ? 'circle' : 'rect';
+const map = L.map('map', { zoomControl: true, maxZoom: 20 }).setView([41.8902, 12.4922], 16);
+const streets = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 20, maxNativeZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(map);
+const SAT = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?blankTile=false';
+// Outside cities the closest zooms often have no photo: then the matching part of a wider tile is enlarged
+const Satellite = L.GridLayer.extend({
+  createTile(c, done) {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 256;
+    const load = up => {
+      const k = 2 ** up, img = new Image();
+      img.onload = () => { cv.getContext('2d').drawImage(img, (c.x % k) * 256 / k, (c.y % k) * 256 / k, 256 / k, 256 / k, 0, 0, 256, 256); done(null, cv); };
+      img.onerror = () => up < 4 && c.z - up > 12 ? load(up + 1) : done(new Error('no photo'), cv);
+      img.src = L.Util.template(SAT, { z: c.z - up, x: c.x >> up, y: c.y >> up });
+    };
+    load(0); return cv;
+  }
+});
+const satellite = new Satellite({ maxZoom: 20, maxNativeZoom: 19, attribution: 'Imagery © <a href="https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9">Esri</a>, Vantor, Earthstar Geographics, and the GIS User Community' });
+let satOk = false;
+satellite.on('tileload', () => { satOk = true; }).on('tileerror', () => { if (!satOk) smsg('Satellite photos could not load. Check your connection or switch back to Map.', true); });
+const line = { color: '#2C3B73', weight: 2.5, fillOpacity: 0.08, interactive: false };
+const outlineL = L.polygon([], line), circ = L.circle([0, 0], { ...line, radius: 1 }), trace = L.polyline([], { ...line, fill: false }), rubber = L.polyline([], { ...line, fill: false, weight: 1.5, dashArray: '5 5' });
+function setBase() {
+  const sat = $('bm_sat').checked; satOk = false;
+  (sat ? streets : satellite).remove(); (sat ? satellite : streets).addTo(map);
+  for (const l of [outlineL, circ, trace, rubber]) l.setStyle({ color: sat ? '#fff' : '#2C3B73', fillColor: sat ? '#fff' : '#2C3B73' });
+}
+for (const id of ['bm_map', 'bm_sat']) $(id).addEventListener('change', setBase);
+
+const shape = () => $('sh_draw').checked ? 'draw' : $('sh_circle').checked ? 'circle' : 'rect';
 const clampS = v => Math.min(MAX_SIDE, Math.max(50, +v || 800));
+const clampA = v => Math.min(180, Math.max(-180, +v || 0));
 const dims = () => shape() === 'circle' ? [clampS($('w').value), clampS($('w').value)] : [clampS($('w').value), clampS($('h').value)];
-const PRESETS = { rect: [[500, 500], [800, 800], [1000, 600], [1500, 1000], [2000, 2000]], circle: [[400], [800], [1200], [2000]] };
+let drawn = { pts: [], closed: false };      // hand-drawn outline, [[lat, lon]]. It stays where it was drawn when the map moves
+const ringOf = pts => pts.map(p => [p[1], p[0]]);
+
+// what the download covers: { shape, b (box), W, H, angle, ring, lat, lon, area }, or { error }
+function currentSite() {
+  const s = shape();
+  if (s === 'draw') {
+    if (!drawn.closed) return { shape: s, error: 'Finish the outline first. It needs at least 3 corners.' };
+    const ring = ringOf(drawn.pts), b = C.bboxOf(ring), P = C.projector(b), xy = ring.map(p => P.fwd(p[0], p[1])), r = { shape: s, b, W: P.W, H: P.H, angle: 0, ring, lat: (b.s + b.n) / 2, lon: (b.w + b.e) / 2, area: Math.abs(C.area(xy)) };
+    if (C.selfCrosses(xy) || r.area < 1) r.error = 'The outline crosses itself. Move a point so the sides no longer cross.';
+    else if (Math.max(P.W, P.H) > MAX_SIDE) r.error = () => tr('The shape is too big. Keep it within {0} m across.', MAX_SIDE);
+    return r;
+  }
+  const c = map.getCenter(), [W, H] = dims(), angle = s === 'rect' ? clampA($('ang').value) % 180 : 0;
+  const b = C.bboxRotated(c.lat, c.lng, W, H, angle);
+  return { shape: s, b, W, H, angle, lat: c.lat, lon: c.lng };
+}
+
+const PRESETS = { rect: [[500, 500], [800, 800], [1000, 600], [1500, 1000], [2000, 2000]], circle: [[400], [800], [1200], [2000]], draw: [] };
 function drawPresets() {
   const s = shape();
   $('presets').innerHTML = PRESETS[s].map(v => `<button type="button" data-v="${v.join(',')}">${s === 'circle' ? '⌀ ' + v[0] : v.join(' × ')}</button>`).join('');
 }
 $('presets').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  const [a, c] = b.dataset.v.split(',').map(Number); $('w').value = a; if (c) $('h').value = c; drawBox();
+  const [a, c] = b.dataset.v.split(',').map(Number); $('w').value = a; if (c) $('h').value = c; drawBox(); remember();
 });
-function drawBox() {
-  const c = map.getCenter(), [W, H] = dims(), s = shape(), b = C.bboxAround(c.lat, c.lng, W, H);
-  if (s === 'circle') { rect.remove(); circ.setLatLng(c).setRadius(W / 2).addTo(map); }
-  else { circ.remove(); rect.setBounds([[b.s, b.w], [b.n, b.e]]).addTo(map); }
-  $('hbox').style.visibility = s === 'circle' ? 'hidden' : 'visible';
-  $('wl').textContent = tr(s === 'circle' ? 'Diameter' : 'Width (E–W)');
-  $('sizeLbl').innerHTML = `${s === 'circle' ? '⌀ ' + W : W + ' × ' + H} ${tr('m')} · ${c.lat.toFixed(5)}, ${c.lng.toFixed(5)}<small>${Coords.dms(c.lat, 'lat')} ${Coords.dms(c.lng, 'lon')} · ${tr('click to copy')}</small>`;
-}
-for (const id of ['sh_rect', 'sh_circle']) $(id).addEventListener('change', () => { drawPresets(); drawBox(); });
-drawPresets();
-map.on('move', drawBox); $('w').addEventListener('input', drawBox); $('h').addEventListener('input', drawBox); drawBox();
+const dot = (cls, size, text = '') => L.divIcon({ className: 'vtx ' + cls, iconSize: [size, size], html: text });
+const turnHandle = L.marker([0, 0], { icon: dot('turnh', 26, '↻'), draggable: true, keyboard: false, zIndexOffset: 1000 });
+let turning = false;
+turnHandle.on('dragstart', () => { turning = true; }).on('dragend', () => { turning = false; drawBox(); remember(); }).on('drag', () => {
+  const c = map.latLngToContainerPoint(map.getCenter()), p = map.latLngToContainerPoint(turnHandle.getLatLng());
+  setAngle(Math.round(Math.atan2(p.x - c.x, c.y - p.y) * 180 / Math.PI)); drawBox();
+});
+function setAngle(a) { $('ang').value = $('angr').value = a; }
 
+function drawBox() {
+  const t = currentSite(), s = t.shape, c = s === 'draw' && t.b ? L.latLng(t.lat, t.lon) : map.getCenter();
+  outlineL.remove(); circ.remove();
+  if (s === 'circle') circ.setLatLng(c).setRadius(t.W / 2).addTo(map);
+  else if (s === 'draw') { if (t.ring) outlineL.setLatLngs(drawn.pts).addTo(map); }
+  else {
+    const P = C.projector(t.b), K = C.boundary({ shape: s, width: t.W, height: t.H, angle: t.angle }, P);
+    outlineL.setLatLngs(K.map(p => P.inv(p[0], p[1]).reverse())).addTo(map);
+  }
+  if (s === 'rect') {
+    if (!turning) {       // just outside the middle of the top side
+      const a = clampA($('ang').value) * Math.PI / 180, o = map.latLngToContainerPoint(c), edge = map.latLngToContainerPoint([C.bboxAround(c.lat, c.lng, t.W, t.H).n, c.lng]), r = o.y - edge.y + 26;
+      turnHandle.setLatLng(map.containerPointToLatLng([o.x + r * Math.sin(a), o.y - r * Math.cos(a)]));
+    }
+    turnHandle.addTo(map);
+  } else turnHandle.remove();
+  $('sizes').hidden = $('presets').hidden = s === 'draw'; $('turn').hidden = s !== 'rect'; $('drawBox').hidden = s !== 'draw';
+  $('hbox').style.visibility = s === 'circle' ? 'hidden' : 'visible';
+  $('wl').textContent = tr(s === 'circle' ? 'Diameter' : t.angle ? 'Width' : 'Width (E–W)'); $('hl').textContent = tr(t.angle ? 'Length' : 'Height (N–S)');
+  const size = s === 'draw' ? (t.ring ? Math.round(t.area).toLocaleString('en') + ' ' + tr('m²') : tr('{0} corners', drawn.pts.length)) : (s === 'circle' ? '⌀ ' + t.W : t.W + ' × ' + t.H) + ' ' + tr('m') + (t.angle ? ` · ${t.angle}°` : '');
+  $('sizeLbl').innerHTML = `${size} · ${c.lat.toFixed(5)}, ${c.lng.toFixed(5)}<small>${Coords.dms(c.lat, 'lat')} ${Coords.dms(c.lng, 'lon')} · ${tr('click to copy')}</small>`;
+  const open = s === 'draw' && !drawn.closed;
+  $('hint').textContent = tr(open ? 'Click the corners of your plot on the map' : s === 'draw' ? 'Drag the points to adjust the shape' : "Pan and zoom the map. The outlined shape is what you'll download");
+  $('drawMsg').textContent = say(open ? 'Click each corner on the map. To close the shape, click the first point or press Finish shape.' : t.error || 'Drag a point to move it. Drag a small point between two corners to add a new one.');
+  $('drawMsg').style.color = !open && t.error ? '#c0181f' : '';
+  $('dUndo').hidden = $('dDone').hidden = !open; $('dUndo').disabled = !drawn.pts.length; $('dDone').disabled = drawn.pts.length < 3;
+  document.querySelector('.mapwrap').classList.toggle('drawing', open);
+  map.doubleClickZoom[open ? 'disable' : 'enable']();
+}
+
+// ---- drawing the outline by hand ----
+const handles = L.layerGroup().addTo(map);
+function drawHandles() {      // corners, plus a small point on each side that becomes a corner when dragged
+  handles.clearLayers(); rubber.remove(); trace.remove();
+  if (shape() !== 'draw') return;
+  const p = drawn.pts, n = p.length;
+  if (!drawn.closed) trace.setLatLngs(p).addTo(map);
+  p.forEach((q, i) => {
+    const m = L.marker(q, { icon: dot(i || drawn.closed ? '' : 'first', 16), draggable: true, keyboard: false, zIndexOffset: 500 }).addTo(handles);
+    m.on('drag', () => { const l = m.getLatLng(); p[i] = [l.lat, l.lng]; if (!drawn.closed) trace.setLatLngs(p); drawBox(); });
+    m.on('dragend', () => { drawHandles(); remember(); });
+    m.on('click', () => { if (!drawn.closed && i === 0) finishDrawing(); });
+  });
+  if (drawn.closed) p.forEach((q, i) => {
+    const r = p[(i + 1) % n], a = map.latLngToContainerPoint(q), b = map.latLngToContainerPoint(r); if (a.distanceTo(b) < 44) return;
+    const m = L.marker([(q[0] + r[0]) / 2, (q[1] + r[1]) / 2], { icon: dot('mid', 11), draggable: true, keyboard: false }).addTo(handles);
+    m.on('dragstart', () => { const l = m.getLatLng(); p.splice(i + 1, 0, [l.lat, l.lng]); });
+    m.on('drag', () => { const l = m.getLatLng(); p[i + 1] = [l.lat, l.lng]; drawBox(); });
+    m.on('dragend', () => { drawHandles(); remember(); });
+  });
+}
+function setDrawn(pts, closed) { drawn = { pts, closed }; drawHandles(); drawBox(); remember(); }
+function finishDrawing() { if (drawn.pts.length >= 3) setDrawn(drawn.pts, true); }
+map.on('click', e => {
+  if (shape() !== 'draw' || drawn.closed) return;
+  const last = drawn.pts[drawn.pts.length - 1];
+  if (last && map.latLngToContainerPoint(last).distanceTo(e.containerPoint) < 6) return;     // second half of a double click
+  setDrawn([...drawn.pts, [e.latlng.lat, e.latlng.lng]], false);
+});
+map.on('dblclick', () => { if (shape() === 'draw' && !drawn.closed) finishDrawing(); });
+map.on('mousemove', e => { if (shape() === 'draw' && !drawn.closed && drawn.pts.length) rubber.setLatLngs([drawn.pts[drawn.pts.length - 1], e.latlng]).addTo(map); });
+map.on('zoomend', drawHandles);
+$('dUndo').addEventListener('click', () => setDrawn(drawn.pts.slice(0, -1), false));
+$('dDone').addEventListener('click', finishDrawing);
+$('dClear').addEventListener('click', () => setDrawn([], false));
+
+for (const id of ['sh_rect', 'sh_circle', 'sh_draw']) $(id).addEventListener('change', () => { drawPresets(); drawHandles(); drawBox(); });
+$('angr').addEventListener('input', () => { $('ang').value = $('angr').value; drawBox(); });
+$('ang').addEventListener('input', () => { $('angr').value = clampA($('ang').value); drawBox(); });
+map.on('move zoomend', drawBox); $('w').addEventListener('input', drawBox); $('h').addEventListener('input', drawBox);
+
+// ---- settings as text: the share link and the remembered settings use the same form ----
+const LAYER_KEYS = { b: 'buildings', r: 'roads', x: 'rail', w: 'water', g: 'green', t: 'trees', m: 'terrain', c: 'contours', n: 'north', s: 'sun' };
+const Settings = {
+  read() {
+    const s = shape(), c = map.getCenter(), o = { lat: c.lat.toFixed(6), lon: c.lng.toFixed(6), z: map.getZoom(), s, w: clampS($('w').value), h: clampS($('h').value), a: clampA($('ang').value) };
+    if (s === 'draw' && drawn.closed) {      // first corner, then steps, in millionths of a degree
+      let py = 0, px = 0;
+      o.p = drawn.pts.map(q => { const y = Math.round(q[0] * 1e6), x = Math.round(q[1] * 1e6), t = (y - py).toString(36) + '.' + (x - px).toString(36); py = y; px = x; return t; }).join('_');
+    }
+    o.l = Object.keys(LAYER_KEYS).filter(k => $('l_' + LAYER_KEYS[k]).checked).join('') || '0';
+    for (const k of ['ci', 'dh', 'ts', 'zm', 'tm']) o[k] = $(k).value;
+    o.v = $('bm_sat').checked ? 'sat' : 'map';
+    return Object.entries(o).map(([k, v]) => k + '=' + encodeURIComponent(v)).join('&');
+  },
+  apply(text) {          // anything missing or out of range is left as it is
+    const q = new URLSearchParams(text), num = (k, lo, hi) => { const v = q.get(k); return v !== null && v.trim() && +v >= lo && +v <= hi ? +v : null; };
+    const lat = num('lat', -85, 85), lon = num('lon', -180, 180); if (lat === null || lon === null) return false;
+    for (const [k, id, lo, hi] of [['w', 'w', 50, MAX_SIDE], ['h', 'h', 50, MAX_SIDE], ['dh', 'dh', 3, 60]]) { const v = num(k, lo, hi); if (v !== null) $(id).value = v; }
+    setAngle(num('a', -180, 180) ?? 0);
+    for (const k of ['ci', 'ts', 'zm', 'tm']) if ([...$(k).options].some(o => o.value === q.get(k))) $(k).value = q.get(k);
+    if (q.has('l')) for (const k in LAYER_KEYS) $('l_' + LAYER_KEYS[k]).checked = q.get('l').includes(k);
+    if (['rect', 'circle', 'draw'].includes(q.get('s'))) $('sh_' + q.get('s')).checked = true;
+    let y = 0, x = 0;
+    const pts = (q.get('p') || '').split('_').slice(0, 500).map(t => { const [a, b] = t.split('.'); y += parseInt(a, 36); x += parseInt(b, 36); return [y / 1e6, x / 1e6]; });
+    const ok = pts.length >= 3 && pts.every(p => Math.abs(p[0]) <= 85 && Math.abs(p[1]) <= 180);
+    drawn = { pts: ok ? pts : [], closed: ok };
+    $(q.get('v') === 'sat' ? 'bm_sat' : 'bm_map').checked = true;
+    setBase(); map.setView([lat, lon], num('z', 0, 20) ?? 16, { animate: false }); drawPresets(); drawBox(); drawHandles();
+    return true;
+  }
+};
+let ready = false, rememberT = 0;
+function remember() {
+  if (!ready) return;
+  clearTimeout(rememberT);
+  rememberT = setTimeout(() => {
+    const t = Settings.read(); try { localStorage.setItem('solarplot-settings', t); } catch (e) { }
+    if (location.hash.includes('lat=') && location.hash.slice(1) !== t) history.replaceState(null, '', location.pathname + location.search);   // the link no longer matches the page
+  }, 300);
+}
+function openLink() {          // on a small screen, zoom out until the shared shape fits
+  if (!Settings.apply(location.hash.slice(1))) return false;
+  const b = currentSite().b;
+  if (b) { const z = map.getBoundsZoom([[b.s, b.w], [b.n, b.e]]); if (z < map.getZoom()) map.setZoom(z, { animate: false }); }
+  return true;
+}
+$('share').addEventListener('click', async () => {
+  const t = location.href.split(/[?#]/)[0] + '#' + Settings.read();
+  $('shareUrl').value = t;
+  let ok = true; try { await navigator.clipboard.writeText(t); } catch (e) { ok = false; }
+  shareNow = ok ? 'Link copied. It opens this exact place, size and layers.' : 'Copy this link:';
+  $('shareUrl').hidden = ok; $('shareMsg').textContent = say(shareNow); if (!ok) $('shareUrl').select();
+});
+let shareNow = '';
 
 // ---- search ----
 let pin = null;
@@ -1229,7 +1624,7 @@ $('cform').addEventListener('submit', e => {
   goTo(a.v, b.v);
 });
 async function copyCentre() {
-  const c = map.getCenter(), t = `${c.lat.toFixed(6)}, ${c.lng.toFixed(6)}`;
+  const s = currentSite(), c = map.getCenter(), t = s.b ? `${s.lat.toFixed(6)}, ${s.lon.toFixed(6)}` : `${c.lat.toFixed(6)}, ${c.lng.toFixed(6)}`;
   try { await navigator.clipboard.writeText(t); smsg(() => tr('Copied {0}', t)); } catch (err) { smsg(() => tr('Centre: {0}', t)); }
 }
 $('sizeLbl').addEventListener('click', copyCentre);
@@ -1372,19 +1767,32 @@ async function officialTrees(b) {
   return res;
 }
 
+// libraries that only some visitors need
+const scripts = {};
+function loadScript(url, msg = 'Could not load a drawing library. Check your connection and try again.') {
+  return scripts[url] || (scripts[url] = new Promise((res, rej) => {
+    const s = document.createElement('script'); s.src = url;
+    s.onload = res; s.onerror = () => { delete scripts[url]; s.remove(); rej(fail(msg)); };
+    document.head.appendChild(s);
+  }));
+}
+
 // ---- main ----
 $('go').addEventListener('click', async () => {
-  const c = map.getCenter(), [W, H] = dims(); center = c;
-  const b = C.bboxAround(c.lat, c.lng, W, H);
+  if (shape() === 'draw' && !drawn.closed) finishDrawing();
+  const site = currentSite(); if (site.error) return status(site.error, true);
+  const { b } = site, { W, H } = C.projector(b);
   const L_ = { buildings: $('l_buildings').checked, roads: $('l_roads').checked, rail: $('l_rail').checked, water: $('l_water').checked, green: $('l_green').checked, trees: $('l_trees').checked };
   const wantTerrain = $('l_terrain').checked || $('l_contours').checked;
   opts = {
-    shape: shape(), contours: $('l_contours').checked, contourInterval: +$('ci').value, defaultHeight: +$('dh').value || 9, levelHeight: 3.2,
+    shape: site.shape, angle: site.angle, width: site.W, height: site.H, ring: site.ring, north: $('l_north').checked, sun: $('l_sun').checked, contours: $('l_contours').checked, contourInterval: +$('ci').value, defaultHeight: +$('dh').value || 9, levelHeight: 3.2,
     terrainStep: +$('ts').value, seaLevel: $('zm').value === 'sea', terrainMesh: $('l_terrain').checked, roads3d: true,
     trees: L_.trees, treeMode: $('tm').value, officialTrees: [], treeCredits: [], treesFailed: []
   };
+  const size = site.shape === 'draw' ? `plot${Math.round(site.area)}m2` : site.shape === 'circle' ? `d${Math.round(site.W)}m` : `${Math.round(site.W)}x${Math.round(site.H)}m${site.angle ? '_turned' + site.angle : ''}`;
   $('go').disabled = true; $('result').hidden = true; prog(0.05);
   try {
+    if (site.shape === 'draw') { await loadScript('https://cdn.jsdelivr.net/npm/clipper-lib@6.4.2/clipper.min.js'); opts.clipper = ClipperLib; }
     let json = { elements: [] };
     if (Object.values(L_).some(Boolean)) { json = await fetchOSM(C.overpassQuery(b, L_)); }
     if (L_.trees) {
@@ -1399,7 +1807,7 @@ $('go').addEventListener('click', async () => {
       catch (e) { status('Terrain unavailable here — continuing flat.', true); }
     }
     status('Building model…'); await new Promise(r => setTimeout(r, 30));
-    model = C.buildModel(json, b, opts, sampler);
+    model = C.buildModel(json, b, opts, sampler, earcut); fileBase = `solarplot_${site.lat.toFixed(5)}_${site.lon.toFixed(5)}_${size}`;
     prog(1); showResult(); status('Ready. Download below.');
   } catch (e) { status(e.say || e.message, true); prog(0); }
   $('go').disabled = false;
@@ -1438,41 +1846,66 @@ function drawPreview() {
     g.fillStyle = 'rgba(78,138,70,.55)'; g.fill(); g.strokeStyle = t.official ? '#1f5a22' : 'rgba(31,90,34,.35)'; g.stroke();
   }
   g.restore(); g.strokeStyle = '#4A6AA8'; g.lineWidth = 2 * devicePixelRatio; path(model.clip, true); g.stroke();
+  if (model.north) {
+    const d = devicePixelRatio, x = S - 20 * d, y = 38 * d;
+    g.fillStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.arc(x, y - 9 * d, 19 * d, 0, 7); g.fill();
+    g.fillStyle = '#1B2447'; g.beginPath(); g.moveTo(x, y - 13 * d); g.lineTo(x + 6 * d, y + 5 * d); g.lineTo(x, y + d); g.lineTo(x - 6 * d, y + 5 * d); g.fill();
+    g.font = `500 ${10 * d}px "Space Grotesk",sans-serif`; g.textAlign = 'center'; g.fillText('N', x, y - 15 * d);
+  }
 }
 
 function save(text, ext) {
-  const name = `solarplot_${center.lat.toFixed(5)}_${center.lng.toFixed(5)}_${model.shape === 'circle' ? 'd' + Math.round(model.W) : Math.round(model.W) + 'x' + Math.round(model.H)}m.${ext}`;
   const url = URL.createObjectURL(new Blob([text], { type: 'application/octet-stream' }));
-  const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  const a = document.createElement('a'); a.href = url; a.download = `${fileBase}.${ext}`; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 4000);
   try { window.goatcounter && window.goatcounter.count({ path: 'download-' + ext, title: ext.toUpperCase() + ' download', event: true }); } catch (e) { }
 }
-$('dxf').addEventListener('click', () => { status(() => tr('Writing {0}…', 'DXF')); setTimeout(() => { save(C.toDXF(model, opts, earcut), 'dxf'); status(() => tr('{0} saved.', 'DXF')); }, 20); });
-$('ifc').addEventListener('click', () => { status(() => tr('Writing {0}…', 'IFC')); setTimeout(() => { save(C.toIFC(model, opts, earcut), 'ifc'); status(() => tr('{0} saved.', 'IFC')); }, 20); });
+const pause = () => new Promise(r => setTimeout(r, 20));
+const FORMATS = {
+  dxf: () => C.toDXF(model, opts, earcut), obj: () => C.toOBJ(model, opts, earcut), ifc: () => C.toIFC(model, opts, earcut),
+  '3dm': async () => { const rh = await loadRhino(); status(() => tr('Writing {0}…', '3DM')); await pause(); return C.toRhino(rh, model, opts, earcut); }
+};
+const DL = ['zip', 'dxf', 'obj', 'ifc', 'r3dm'];
+async function download(work) {     // one at a time
+  for (const id of DL) $(id).disabled = true;
+  try { await work(); } catch (e) { status(e.say || e.message, true); }
+  for (const id of DL) $(id).disabled = false;
+}
+for (const ext in FORMATS) $(ext === '3dm' ? 'r3dm' : ext).addEventListener('click', () => download(async () => {
+  const N = ext.toUpperCase();
+  if (ext === '3dm') status('Loading the Rhino library (first time only)…'); else status(() => tr('Writing {0}…', N));
+  await pause(); save(await FORMATS[ext](), ext); status(() => tr('{0} saved.', N));
+}));
+$('zip').addEventListener('click', () => download(async () => {
+  await loadScript('https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js');
+  const files = {}; let no3dm = false;
+  for (const ext in FORMATS) {
+    status(() => tr('Writing {0}…', ext.toUpperCase())); await pause();
+    let d; try { d = await FORMATS[ext](); } catch (e) { if (ext !== '3dm') throw e; console.warn(e); no3dm = true; continue; }
+    files[`${fileBase}.${ext}`] = typeof d === 'string' ? new TextEncoder().encode(d) : d;
+  }
+  status('Packing the ZIP…'); await pause();
+  const out = await new Promise((res, rej) => fflate.zip(files, { level: 6 }, (e, d) => e ? rej(e) : res(d)));
+  save(out, 'zip'); status(no3dm ? 'ZIP saved without 3DM, because the Rhino library could not load.' : () => tr('{0} saved.', 'ZIP'), no3dm);
+}));
 function relabel() {
-  drawBox(); $('smsg').textContent = say(smsgNow); $('status').textContent = say(statusNow);
+  drawBox(); $('smsg').textContent = say(smsgNow); $('status').textContent = say(statusNow); $('shareMsg').textContent = say(shareNow);
   if (!$('result').hidden) drawStats();
   for (const [cls, t] of [['in', 'Zoom in'], ['out', 'Zoom out']]) { const z = document.querySelector('.leaflet-control-zoom-' + cls); z.title = tr(t); z.setAttribute('aria-label', tr(t)); }
+  turnHandle.options.title = tr('Drag to turn'); const h = turnHandle.getElement(); if (h) h.title = tr('Drag to turn');
 }
-I18N.onChange(relabel); relabel();
+let last = null; try { last = localStorage.getItem('solarplot-settings'); } catch (e) { }
+if (last) Settings.apply(last);
+openLink(); drawPresets(); drawBox();
+window.addEventListener('hashchange', openLink);
+I18N.onChange(relabel); relabel(); ready = true;
+map.on('moveend', remember); document.querySelector('aside').addEventListener('change', e => { if (!/^(lang|smode)$/.test(e.target.name)) remember(); });
+for (const id of ['bm_map', 'bm_sat']) $(id).addEventListener('change', remember);
 $('coffeeBtn').addEventListener('click', () => $('coffee').showModal());
 $('coffeeClose').addEventListener('click', () => $('coffee').close());
 $('coffee').addEventListener('click', e => { if (e.target === $('coffee')) $('coffee').close(); });
+const loadRhino = () => loadScript('https://cdn.jsdelivr.net/npm/rhino3dm@8.35.0/rhino3dm.min.js', 'Could not load the Rhino library. Check your connection and try again.').then(() => rhinoLib || (rhinoLib = rhino3dm().catch(e => { rhinoLib = null; throw e; })));
 let rhinoLib = null;
-function loadRhino() {
-  return rhinoLib || (rhinoLib = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/rhino3dm@8.35.0/rhino3dm.min.js';
-    s.onload = () => rhino3dm().then(res, rej); s.onerror = () => { rhinoLib = null; rej(fail('Could not load the Rhino library. Check your connection and try again.')); };
-    document.head.appendChild(s);
-  }));
-}
-$('r3dm').addEventListener('click', async () => {
-  $('r3dm').disabled = true; status('Loading the Rhino library (first time only)…');
-  try { const rh = await loadRhino(); status(() => tr('Writing {0}…', '3DM')); await new Promise(r => setTimeout(r, 20)); save(C.toRhino(rh, model, opts, earcut), '3dm'); status(() => tr('{0} saved.', '3DM')); }
-  catch (e) { status(e.say || e.message, true); }
-  $('r3dm').disabled = false;
-});
-$('obj').addEventListener('click', () => { status(() => tr('Writing {0}…', 'OBJ')); setTimeout(() => { save(C.toOBJ(model, opts, earcut), 'obj'); status(() => tr('{0} saved.', 'OBJ')); }, 20); });
 }
 </script>
 <script data-goatcounter="https://solaradwg.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>

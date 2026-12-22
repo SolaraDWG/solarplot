@@ -126,6 +126,10 @@ details p{font-size:13px;color:var(--mute);margin:6px 0}
 .seg.five{grid-template-columns:repeat(5,1fr)}
 #stage{position:absolute;inset:0;z-index:1001;background:#D3DCE7;display:flex;align-items:center;justify-content:center}
 #sheet{box-shadow:0 2px 16px rgba(27,36,71,.3);touch-action:none;cursor:grab}
+#pWait{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max-content;max-width:min(320px,calc(100% - 40px));background:var(--ink);color:#fff;border-radius:12px;padding:12px 18px;text-align:center;pointer-events:none;box-shadow:0 4px 20px rgba(27,36,71,.35)}
+#pWait b{display:block;font-size:16px;font-weight:500}
+#pWait small{display:block;font-size:13px;margin-top:3px;opacity:.85}
+#pWait button{margin-top:10px;min-height:38px;padding:6px 16px;font-size:14px;pointer-events:auto}
 #sheet.busy{opacity:.6;pointer-events:none}
 #printOpen{position:absolute;z-index:500;left:14px;bottom:24px;background:var(--deep);color:#fff;font-size:14px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
 body.printing{grid-template-columns:1fr 330px}
@@ -284,7 +288,9 @@ body.printing aside:not(.print),body.printing .phead h2{display:none}
   </div>
   <div class="size" id="sizeLbl" role="button" tabindex="0" title="Click to copy the centre coordinates" data-ia="title"></div>
   <button type="button" id="printOpen" data-i="pTitle">Print to scale (PDF)</button>
-  <div id="stage" hidden><canvas id="sheet" tabindex="0" aria-label="Sheet of paper. Drag the map to move it, or use the arrow keys." data-ia="aria-label"></canvas></div>
+  <div id="stage" hidden><canvas id="sheet" tabindex="0" aria-label="Sheet of paper. Drag the map to move it, or use the arrow keys." data-ia="aria-label"></canvas>
+    <div id="pWait" hidden><b id="pWaitT"></b><small id="pWaitS"></small><button type="button" id="pRetry" data-i="pRetry" hidden>Try again</button></div>
+  </div>
 </div>
 
 <aside class="print" id="print">
@@ -366,7 +372,7 @@ const I18N = (() => {
     about6: 'მზის ტრაექტორია გამოთვლილია ტერიტორიის განედისთვის და მის გარშემო ცის თაღის სახითაა დახაზული: მზის გზა 21 ივნისს, 21 მარტს/სექტემბერს, 21 დეკემბერს და მათ შორის. საათები მზის დროითაა, სადაც 12 მზის უმაღლესი წერტილია, ამიტომ ჩვეულებრივი საათისგან განსხვავდება. სატელიტური ფოტოები მხოლოდ ადგილის საპოვნელადაა და CAD და BIM ფაილებში არ შედის, მხოლოდ სატელიტურ PDF-ში.',
     why: 'რატომ არსებობს ეს საიტი: „მიყვარს“ საიტები, რომლებიც უფასო, ღია რუკის მონაცემებს აბსურდულ ფასად გვყიდიან. მომბეზრდა და საკუთარი გავაკეთე.',
     footer: 'რუკის მონაცემები © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-ის კონტრიბუტორები</a>, ODbL. რელიეფი: <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">AWS Terrain Tiles</a>. ხეები, სადაც ხელმისაწვდომია, ასევე: Geoportal Berlin, Ville de Paris (ODbL), NYC Parks და Regione Lazio. ჩამოტვირთულ ფაილებს იგივე მითითება ახლავს.',
-    pTitle: 'მასშტაბში ბეჭდვა (PDF)', pPort: 'შვეული', pLand: 'თარაზული', pScaleL: 'მასშტაბი', pBoth: 'ორივე (2 გვ.)', pNames: 'ქუჩები', pBar: 'სახაზავი', pNorth: 'ჩრდილოეთი', pText: 'ინფორმაცია',
+    pRetry: 'ხელახლა ცდა', pTitle: 'მასშტაბში ბეჭდვა (PDF)', pPort: 'შვეული', pLand: 'თარაზული', pScaleL: 'მასშტაბი', pBoth: 'ორივე (2 გვ.)', pNames: 'ქუჩები', pBar: 'სახაზავი', pNorth: 'ჩრდილოეთი', pText: 'ინფორმაცია',
     pShape: 'ფიგურა', pPlace: 'ფურცელზე განთავსება', pMove: 'გადასატანად გადაათრიეთ რუკა, მოსაბრუნებლად ↻, მოსაჭრელად კი გვერდები ან კუთხეები.', pW: 'ზომა, მმ', pFull: 'სრულად', pAngle: 'მობრუნ. °',
     pReset: 'ცენტრში', pGo: 'PDF-ის შენახვა', pBack: '← რუკაზე დაბრუნება',
     cfTitle: 'დამპატიჟეთ ყავაზე', cfText: 'თუ Solarplot-მა ფული დაგიზოგათ, შეგიძლიათ Revolut-ით მცირე თანხა გამომიგზავნოთ. დაასკანერეთ ტელეფონით ან გახსენით ბმული.', cfIban: 'ან გადმორიცხეთ ქართულ საბანკო ანგარიშზე. დასაკოპირებლად დააჭირეთ IBAN-ს:', bankTbc: 'თიბისი ბანკი', bankBog: 'საქართველოს ბანკი', close: 'დახურვა'
@@ -394,6 +400,7 @@ const I18N = (() => {
     'Paper size, coordinates and website': 'ქაღალდის ზომა, კოორდინატები და საიტი', 'Picture width (mm)': 'სურათის სიგანე (მმ)', 'Picture height (mm)': 'სურათის სიმაღლე (მმ)', 'Paper': 'ქაღალდი', 'Paper direction': 'ფურცლის მიმართულება', 'Fit shape': 'მორგება', 'Sheet of paper. Drag the map to move it, or use the arrow keys.': 'ფურცელი. რუკის გადასატანად გადაათრიეთ ის ან გამოიყენეთ ისრები.',
     'The sheet shows {0} × {1} m.': 'ფურცელზე ჩანს {0} × {1} მ.', 'That is more than {0} km of ground. Choose a smaller paper or a larger scale, such as 1:{1}.': 'ეს {0} კმ-ზე მეტია. აირჩიეთ უფრო მცირე ფურცელი ან უფრო მსხვილი მასშტაბი, მაგალითად 1:{1}.',
     'Photos are soft at this scale ({0} cm per pixel).': 'ფოტო ბუნდოვანი იქნება ({0} სმ/პიქსელი).',
+    'Loading the map… {0} s': 'რუკა იტვირთება… {0} წმ', 'The map did not load': 'რუკა ვერ ჩაიტვირთა', 'It comes from free servers that can be slow when busy.': 'რუკა უფასო სერვერებიდან მოდის და დატვირთვისას შეიძლება ნელი იყოს.',
     'Drawing the map…': 'რუკა იხაზება…', 'Loading satellite photos… {0}%': 'სატელიტური ფოტოები იტვირთება… {0}%', 'Some satellite photos could not load. Check your connection and try again.': 'ზოგი სატელიტური ფოტო ვერ ჩაიტვირთა. შეამოწმეთ ინტერნეტკავშირი და სცადეთ ხელახლა.',
     'The map has not loaded yet. Try again in a moment.': 'რუკა ჯერ არ ჩაიტვირთა. სცადეთ ცოტა ხანში.', 'Saved. Print at 100%, not "fit to page".': 'შენახულია. დაბეჭდეთ 100%-ით, მორგების გარეშე.',
     // coordinates
@@ -1789,20 +1796,33 @@ async function readOverpass(r, note) {
   if (j.remark && /error|timeout|out of memory/i.test(j.remark)) throw new Error(j.remark.slice(0, 80));
   return j;
 }
+let goodServer = OVERPASS[0];
+// ask one server, and bring in the next as soon as it fails or keeps us waiting. The first good answer wins
+function askServers(query, wait, note) {
+  const list = [goodServer, ...OVERPASS.filter(u => u !== goodServer)], ctls = [], patience = wait > 90000 ? 25000 : 5000;
+  return new Promise((res, rej) => {
+    let i = 0, running = 0, done = false, timer = 0;
+    const next = () => {
+      clearTimeout(timer); if (done || i >= list.length) return;
+      const url = list[i++], ctl = new AbortController(), to = setTimeout(() => ctl.abort(), wait); ctls.push(ctl); running++;
+      const tell = m => { if (!done) note(m); }; tell(() => tr('Asking OpenStreetMap ({0})…', new URL(url).host));
+      timer = setTimeout(next, patience);
+      (async () => {
+        const r = await fetch(url, { method: 'POST', body: query, signal: ctl.signal });
+        if (!r.ok) throw new Error(r.status === 429 ? 'busy (429)' : 'HTTP ' + r.status);
+        return readOverpass(r, tell);
+      })().then(j => { if (done) return; done = true; clearTimeout(timer); goodServer = url; for (const c of ctls) if (c !== ctl) c.abort(); res(j); },
+        e => { running--; if (done) return; if (i < list.length) next(); else if (!running) { done = true; rej(e.name === 'AbortError' ? new Error('too slow') : e); } })
+        .finally(() => clearTimeout(to));
+    };
+    next();
+  });
+}
 async function fetchOSM(query, wait, note = status) {
   let lastErr;
   for (let round = 0; round < 3; round++) {
     if (round) { note(() => tr('All servers busy, retrying in {0} s…', round * 5)); await new Promise(r => setTimeout(r, round * 5000)); }
-    for (const url of OVERPASS) {
-      const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), wait);
-      try {
-        note(() => tr('Asking OpenStreetMap ({0})…', new URL(url).host));
-        const r = await fetch(url, { method: 'POST', body: query, signal: ctl.signal });
-        if (!r.ok) throw new Error(r.status === 429 ? 'busy (429)' : 'HTTP ' + r.status);
-        return await readOverpass(r, note);
-      } catch (e) { lastErr = e.name === 'AbortError' ? new Error('too slow') : e; }
-      finally { clearTimeout(to); }
-    }
+    try { return await askServers(query, wait, note); } catch (e) { lastErr = e; }
   }
   throw fail(() => tr('OpenStreetMap servers are busy right now ({0}). Wait a minute and try again, or pick a smaller area.', tr(lastErr.message)));
 }
@@ -2253,8 +2273,9 @@ const Print = (() => {
     return e.l || e.r || e.t || e.b ? e : null;
   }
   function later() { if (!frame) frame = requestAnimationFrame(draw); }
+  $('pRetry').addEventListener('click', () => load().catch(() => { }));
   function changed() {           // after any move or new setting: redraw, and fetch the map once things are quiet
-    info(); later(); clearTimeout(settle); if (open) settle = setTimeout(() => { if (!held) load().catch(() => { }); }, 700);
+    info(); later(); waiting(); clearTimeout(settle); if (open) settle = setTimeout(() => { if (!held) load().catch(() => { }); }, 700);
   }
 
   // ---- messages ----
@@ -2270,17 +2291,25 @@ const Print = (() => {
   }
 
   // ---- loading the map under the sheet ----
+  let since = 0, ticking = 0, failed = null;
+  function waiting() {           // the message on the sheet itself
+    const on = !!loading || !!failed && picked('pkind') === 'map'; $('pWait').hidden = !on; $('pRetry').hidden = !failed || !!loading; if (!on) return;
+    $('pWaitT').textContent = loading ? tr('Loading the map… {0} s', Math.round((Date.now() - since) / 1000)) : tr('The map did not load');
+    $('pWaitS').textContent = loading ? tr('It comes from free servers that can be slow when busy.') : say(failed);
+  }
   async function load() {
     const S = sheet(); if (picked('pkind') !== 'map' && !(saving && $('pBoth').checked) || tooFar(S) || covers(data, S, view)) return;
     if (loading) { await loading.catch(() => { }); return load(); }
+    since = Date.now(); failed = null;
     loading = (async () => {
       const side = Math.max(300, reach(S) * 1.01, Math.min(MAX_SIDE, reach(S) * 1.3)), b = C.bboxAround(view.lat, view.lon, side, side);
       try {
         const json = await fetchOSM(C.overpassQuery(b, LAYERS), side > 3000 ? 300000 : 90000, say_);
         say_('Drawing the map…'); await pause(); data = prepare(json, b); say_('');
-      } catch (e) { console.warn(e); say_(e.say || tooHeavy(e) || e.message, true); throw e; }
+      } catch (e) { console.warn(e); failed = e.say || tooHeavy(e) || e.message; say_(''); throw e; }
     })();
-    try { await loading; } finally { loading = null; }
+    waiting(); ticking = setInterval(waiting, 500);
+    try { await loading; } finally { loading = null; clearInterval(ticking); waiting(); }
     later();
     if (open) await load();      // the sheet may have moved on while this was loading
   }
@@ -2452,7 +2481,7 @@ const Print = (() => {
   for (const id of ['pW', 'pH']) $(id).addEventListener('change', () => { resize(+$('pW').value, +$('pH').value); $(id).blur(); changed(); });
   $('pGo').addEventListener('click', savePDF);
   new ResizeObserver(later).observe($('stage')); map.on('moveend', () => { if (!open) info(); }); document.fonts.addEventListener('loadingdone', later);
-  const relabel = () => { $('pStatus').textContent = say(note); document.querySelector('#pScales [data-s=fit]').textContent = tr('Fit shape'); info(); later(); };
+  const relabel = () => { $('pStatus').textContent = say(note); document.querySelector('#pScales [data-s=fit]').textContent = tr('Fit shape'); info(); later(); waiting(); };
   I18N.onChange(relabel); relabel();
   window.addEventListener('hashchange', () => { if (open) show(false); });
 })();

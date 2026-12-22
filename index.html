@@ -132,7 +132,9 @@ details p{font-size:13px;color:var(--mute);margin:6px 0}
 #pWait button{margin-top:10px;min-height:38px;padding:6px 16px;font-size:14px;pointer-events:auto}
 #sheet.busy{opacity:.6;pointer-events:none}
 #printOpen{position:absolute;z-index:500;left:14px;bottom:24px;background:var(--deep);color:#fff;font-size:14px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
-#sectOpen{position:absolute;z-index:500;left:14px;bottom:24px;background:#fff;border:1px solid var(--acc);font-size:14px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+#sectOpen{position:absolute;z-index:500;left:14px;bottom:24px;display:flex;align-items:center;gap:11px;padding:9px 18px 9px 13px;min-height:52px;background:var(--deep);color:#fff;border:2px solid #fff;border-radius:12px;font-size:16px;box-shadow:0 3px 14px rgba(27,36,71,.45)}
+#sectOpen:hover{background:var(--acc)}
+#sectOpen svg{flex:none}
 #sect{position:absolute;z-index:900;left:0;right:0;bottom:0;height:min(48%,440px);background:#fff;border-top:1px solid var(--line);box-shadow:0 -2px 14px rgba(27,36,71,.15);display:flex;flex-direction:column;gap:6px;padding:10px 14px}
 #sect h2{font-size:17px;font-weight:400;color:var(--ink);margin:0;flex:1 1 auto}
 #sect .bar2{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:13px}
@@ -304,7 +306,7 @@ body.printing aside:not(.print),body.printing .phead h2{display:none}
   </div>
   <div class="size" id="sizeLbl" role="button" tabindex="0" title="Click to copy the centre coordinates" data-ia="title"></div>
   <button type="button" id="printOpen" data-i="pTitle">Print to scale (PDF)</button>
-  <button type="button" id="sectOpen" data-i="sTitle">Terrain section</button>
+  <button type="button" id="sectOpen"><svg viewBox="0 0 44 30" width="44" height="30" fill="none" stroke="currentColor" aria-hidden="true"><path d="M4 29V21C9 20 11 14 16 14s6 6 11 6 7-5 13-5V29z" fill="currentColor" fill-opacity=".3" stroke="none"/><path d="M4 21C9 20 11 14 16 14s6 6 11 6 7-5 13-5" stroke-width="2"/><path d="M4 9h9M16.5 9h2M22 9h9M34.5 9H40" stroke-width="2"/><path d="M4 10V5M40 10V5" stroke-width="2"/><path d="M0 6 4 0l4 6zM36 6l4-6 4 6z" fill="currentColor" stroke="none"/></svg><span data-i="sTitle">Terrain section</span></button>
   <div id="sect" role="region" aria-labelledby="sectT" hidden>
     <div class="bar2">
       <h2 id="sectT" data-i="sTitle">Terrain section</h2>

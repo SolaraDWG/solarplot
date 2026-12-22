@@ -14,16 +14,16 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:300 15px/1.5 "Space Grotesk","Noto Sans Georgian",system-ui,sans-serif;display:grid;grid-template-columns:360px 1fr;grid-template-rows:100%}
-aside{overflow-y:auto;border-right:1px solid var(--line);padding:22px 22px 28px;display:flex;flex-direction:column;gap:18px}
+aside{overflow-y:auto;border-right:1px solid var(--line);padding:12px 22px 28px;display:flex;flex-direction:column;gap:12px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
 h1{font-size:34px;line-height:1.05;margin:0;font-weight:300;letter-spacing:-.04em}
 h1 span{color:var(--acc)}
-.links{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:12px}
+.links{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:8px}
 .ig{font-size:13px;font-weight:400;color:var(--ink);text-decoration:none;border-bottom:1.5px solid var(--acc)}
 .ig:hover{color:var(--acc)}
 .me{font-size:13px;font-weight:500;margin-top:4px}
-.sub{margin:10px 0 0;color:var(--mute);font-size:14px}
-h2{font-size:14px;font-weight:500;margin:0 0 8px;color:var(--mute)}
+.sub{margin:6px 0 0;color:var(--mute);font-size:14px;line-height:1.4}
+h2{font-size:14px;font-weight:500;margin:0 0 6px;color:var(--mute)}
 section{display:flex;flex-direction:column}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 input,select,button{font:inherit;font-size:16px}
@@ -37,7 +37,10 @@ label.ck{display:flex;align-items:center;gap:9px;padding:5px 0;cursor:pointer}
 label.ck input{width:18px;height:18px;accent-color:var(--acc)}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end}
 .grid2 label{font-size:13px;color:var(--mute)}
-#status{font-size:14px;min-height:21px}
+#status{font-size:14px}#status:not(:empty){margin-top:6px}
+#sform button{flex:none}
+#result{scroll-margin-top:112px}
+.get{position:sticky;bottom:-28px;z-index:2;background:var(--bg);margin:0 -22px;padding:10px 22px;border-top:1px solid var(--line)}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:9px;padding:3px}
 .seg label{cursor:pointer}.seg input{position:absolute;opacity:0}
 .seg span{display:flex;align-items:center;justify-content:center;height:100%;text-align:center;padding:8px;border-radius:7px;font-weight:400;font-size:14px}
@@ -50,7 +53,7 @@ label.ck input{width:18px;height:18px;accent-color:var(--acc)}
 .presets button{min-height:34px;padding:5px 10px;font-size:13px;font-weight:400}
 #status.err{color:#c0181f}
 [hidden]{display:none!important}
-.smsg{font-size:13px;min-height:19px;margin-top:6px;color:var(--mute)}
+.smsg{font-size:13px;color:var(--mute)}.smsg:not(:empty){margin-top:6px}
 .smsg.err{color:#c0181f}
 .fmt{font-size:13px;color:var(--mute);margin:6px 0 0;line-height:1.45}
 .size{cursor:pointer}
@@ -68,7 +71,7 @@ label.ck input{width:18px;height:18px;accent-color:var(--acc)}
 .why{font-size:13px;color:var(--mute);font-style:italic;margin:auto 0 -10px}
 footer{font-size:13px;color:var(--mute)}
 footer a{color:inherit}
-.coffee{font-size:14px;font-weight:500;min-height:40px;padding:8px 14px;border:1px solid var(--acc);border-radius:20px;white-space:nowrap}
+.coffee{font-size:13px;font-weight:500;min-height:38px;padding:7px 11px;border:1px solid var(--acc);border-radius:20px;white-space:nowrap}
 .coffee:hover{background:var(--deep);border-color:var(--deep);color:#fff}
 dialog{border:0;border-radius:14px;padding:24px;max-width:300px;text-align:center;color:var(--ink);box-shadow:0 10px 40px rgba(0,0,0,.25)}
 dialog::backdrop{background:rgba(0,0,0,.45)}
@@ -159,7 +162,7 @@ body.printing aside:not(.print),body.printing .phead h2{display:none}
       <label><input type="radio" name="smode" id="sm_place" value="place" checked><span data-i="byPlace">Place or address</span></label>
       <label><input type="radio" name="smode" id="sm_coord" value="coord"><span data-i="byCoord">Coordinates</span></label>
     </div>
-    <form id="sform" class="row" style="margin-top:8px">
+    <form id="sform" class="row" style="margin-top:8px;flex-wrap:nowrap">
       <input id="q" type="text" placeholder="City, address, coordinates or map link" autocomplete="off" aria-label="Place, address or coordinates" data-ia="placeholder aria-label">
       <button type="submit" data-i="search">Go</button>
     </form>
@@ -222,26 +225,29 @@ body.printing aside:not(.print),body.printing .phead h2{display:none}
     </div>
   </section>
 
-  <section>
+  <section class="get">
     <button class="main" id="go" data-i="go">Get site data</button>
-    <div id="status" role="status" style="margin-top:8px"></div>
+    <div id="status" role="status"></div>
     <div class="bar"><i id="prog"></i></div>
-    <button type="button" class="share" id="share" data-i="share">Copy share link</button>
-    <div id="shareMsg" class="smsg" role="status" aria-live="polite"></div>
-    <input id="shareUrl" type="text" readonly hidden aria-label="Share link" data-ia="aria-label">
   </section>
 
   <section id="result" hidden>
-    <div id="stats"></div>
-    <canvas id="preview" style="margin-top:10px"></canvas>
-    <div class="row" style="margin-top:10px">
+    <div class="row">
       <button class="dl all" id="zip" data-i="zip">Download all (ZIP)</button>
       <button class="dl" id="dxf" data-i="dxf">Download DXF</button>
       <button class="dl" id="obj" data-i="obj">Download OBJ</button>
       <button class="dl" id="ifc">IFC · Archicad</button>
       <button class="dl" id="r3dm">3DM · Rhino</button>
     </div>
+    <div id="stats" style="margin-top:10px"></div>
+    <canvas id="preview" style="margin-top:10px"></canvas>
     <p class="sub" style="font-size:13px" data-i="formats">DXF opens in AutoCAD, Rhino, ArchiCAD, Revit and QGIS. To get DWG, save as DWG in AutoCAD. OBJ is for Blender, Rhino, 3ds Max and SketchUp. IFC is for Archicad, Revit and other BIM tools: buildings come in as real extruded elements with their height. For Revit, open or link the IFC (Revit has no open file format). 3DM opens in Rhino and Grasshopper with named layers. 1 unit = 1 metre.</p>
+  </section>
+
+  <section>
+    <button type="button" class="share" style="margin-top:0" id="share" data-i="share">Copy share link</button>
+    <div id="shareMsg" class="smsg" role="status" aria-live="polite"></div>
+    <input id="shareUrl" type="text" readonly hidden aria-label="Share link" data-ia="aria-label">
   </section>
 
   <details>
@@ -1956,7 +1962,7 @@ function drawStats() {
   }
   $('stats').innerHTML = cells.map(([k, v]) => `<div><b>${v}</b>${tr(k)}</div>`).join('') + `<div style="grid-column:1/-1">${tr('Terrain: {0}', terrain)}</div>` + (tn.length ? `<div style="grid-column:1/-1">${tn.join(' ')}</div>` : '');
 }
-function showResult() { drawStats(); $('result').hidden = false; drawPreview(); }
+function showResult() { drawStats(); $('result').hidden = false; drawPreview(); $('result').scrollIntoView({ block: 'start' }); }
 
 function drawPreview() {
   const cv = $('preview'); cv.style.display = 'block';

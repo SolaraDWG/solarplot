@@ -103,7 +103,6 @@ details p{font-size:13px;color:var(--mute);margin:6px 0}
 .ratio{display:flex;align-items:center;gap:8px;font-size:18px}
 #stage{position:absolute;inset:0;z-index:1001;background:#D3DCE7;display:flex;align-items:center;justify-content:center}
 #sheet{box-shadow:0 2px 16px rgba(27,36,71,.3);touch-action:none;cursor:grab}
-#sheet:active{cursor:grabbing}
 #sheet.busy{opacity:.6;pointer-events:none}
 #printOpen{position:absolute;z-index:500;left:14px;bottom:24px;background:var(--deep);color:#fff;font-size:14px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
 body.printing{grid-template-columns:1fr 320px}
@@ -299,13 +298,17 @@ body.printing aside:not(.print){display:none}
     <button type="button" class="main" data-i="pPlace">Place it on the sheet</button>
   </section>
   <section id="pTurn" hidden>
-    <p class="fmt" style="margin:0" data-i="pMove">Drag the map to move it on the paper. Drag the round handle, or use the slider, to turn it.</p>
+    <p class="fmt" style="margin:0" data-i="pMove">Drag the map to move it on the paper. Drag the round handle, or use the slider, to turn it. Drag the sides or corners to crop. The scale stays the same.</p>
     <div class="turn">
       <label for="pAng" data-i="pAngle">Turn (degrees)</label>
       <input id="pAngr" type="range" min="-180" max="180" step="1" value="0" aria-label="Turn (degrees)" data-ia="aria-label">
       <input id="pAng" type="number" min="-180" max="180" step="0.5" value="0">
     </div>
-    <div class="row" style="margin-top:8px"><button type="button" id="pReset" data-i="pReset">Centre again</button></div>
+    <div class="grid2" style="margin-top:8px">
+      <div><label for="pW" data-i="pW">Picture width (mm)</label><input id="pW" type="number" min="30" step="1"></div>
+      <div><label for="pH" data-i="pH">Picture height (mm)</label><input id="pH" type="number" min="30" step="1"></div>
+    </div>
+    <div class="row" style="margin-top:8px"><button type="button" id="pReset" data-i="pReset">Centre again</button><button type="button" id="pFull" data-i="pFull">Full sheet</button></div>
   </section>
   <section id="pSave" hidden>
     <button type="button" class="main" id="pGo" data-i="pGo">Save PDF</button>
@@ -348,7 +351,7 @@ const I18N = (() => {
     why: 'რატომ არსებობს ეს საიტი: „მიყვარს“ საიტები, რომლებიც უფასო, ღია რუკის მონაცემებს აბსურდულ ფასად გვყიდიან. მომბეზრდა და საკუთარი გავაკეთე.',
     footer: 'რუკის მონაცემები © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-ის კონტრიბუტორები</a>, ODbL. რელიეფი: <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">AWS Terrain Tiles</a>. ხეები, სადაც ხელმისაწვდომია, ასევე: Geoportal Berlin, Ville de Paris (ODbL), NYC Parks და Regione Lazio. ჩამოტვირთულ ფაილებს იგივე მითითება ახლავს.',
     pTitle: 'მასშტაბში ბეჭდვა (PDF)', pPaper: 'ქაღალდი', pPort: 'შვეული', pLand: 'თარაზული', pScaleL: 'მასშტაბი', pKind: 'რუკა', pBoth: 'ორივე ერთ PDF-ში (2 გვერდი)', pNames: 'ქუჩების სახელები', pBar: 'მასშტაბის სახაზავი', pText: 'ქაღალდის ზომა, კოორდინატები და საიტი',
-    pShape: 'მხოლოდ მონიშნული ფიგურა', pPlace: 'ფურცელზე განთავსება', pMove: 'რუკის გადასატანად გადაათრიეთ ის ფურცელზე. მოსაბრუნებლად გადაათრიეთ მრგვალი სახელური ან გამოიყენეთ სლაიდერი.', pAngle: 'მობრუნება (გრადუსი)',
+    pShape: 'მხოლოდ მონიშნული ფიგურა', pPlace: 'ფურცელზე განთავსება', pMove: 'რუკის გადასატანად გადაათრიეთ ის ფურცელზე. მოსაბრუნებლად გადაათრიეთ მრგვალი სახელური ან გამოიყენეთ სლაიდერი. მოსაჭრელად გადაათრიეთ გვერდები ან კუთხეები. მასშტაბი არ იცვლება.', pW: 'სურათის სიგანე (მმ)', pH: 'სურათის სიმაღლე (მმ)', pFull: 'მთელი ფურცელი', pAngle: 'მობრუნება (გრადუსი)',
     pReset: 'ცენტრში დაბრუნება', pGo: 'PDF-ის შენახვა', pBack: 'რუკაზე დაბრუნება',
     cfTitle: 'დამპატიჟეთ ყავაზე', cfText: 'თუ Solarplot-მა ფული დაგიზოგათ, შეგიძლიათ Revolut-ით მცირე თანხა გამომიგზავნოთ. დაასკანერეთ ტელეფონით ან გახსენით ბმული.', cfIban: 'ან გადმორიცხეთ ქართულ საბანკო ანგარიშზე. დასაკოპირებლად დააჭირეთ IBAN-ს:', bankTbc: 'თიბისი ბანკი', bankBog: 'საქართველოს ბანკი', close: 'დახურვა'
   };
@@ -2031,13 +2034,14 @@ const Print = (() => {
   const OSM_CREDIT = 'Map data © OpenStreetMap contributors, ODbL · openstreetmap.org/copyright', SAT_CREDIT = 'Imagery © Esri, Vantor, Earthstar Geographics, and the GIS User Community';
   const cv = $('sheet'), picked = name => document.querySelector(`input[name=${name}]:checked`).value;
   let open = false, view = { lat: 0, lon: 0, angle: 0 }, site = null, siteKey = '', data = null, loading = null, saving = false, note = '', noteErr = false;
+  let crop = { l: 0, t: 0, r: 0, b: 0 };        // mm taken off each side of the picture
 
   // ---- sheet geometry ----
   const scale = () => Math.min(100000, Math.max(50, Math.round(+$('pScale').value) || 1000));
   function sheet() {
     let [w, h] = PAPER[picked('paper')]; if (picked('orient') === 'land') [w, h] = [h, w];
-    const f = { x: MARGIN, y: MARGIN, w: w - 2 * MARGIN, h: h - 2 * MARGIN - STRIP }, s = scale();
-    return { w, h, f, cx: f.x + f.w / 2, cy: f.y + f.h / 2, s, k: 1000 / s };      // k: mm on paper per metre of ground
+    const W = w - 2 * MARGIN, H = h - 2 * MARGIN - STRIP, s = scale(), f = { x: MARGIN + crop.l, y: MARGIN + crop.t, w: W - crop.l - crop.r, h: H - crop.t - crop.b };
+    return { w, h, W, H, f, cx: f.x + f.w / 2, cy: f.y + f.h / 2, s, k: 1000 / s };      // k: mm on paper per metre of ground
   }
   const reach = S => Math.hypot(S.f.w, S.f.h) / S.k;                                // metres, corner to corner
   function perDegree(lat) {      // true metres per degree on the WGS84 ellipsoid, so distances can be measured off the paper
@@ -2183,7 +2187,7 @@ const Print = (() => {
     if (shapeOnly()) { g.fillStyle = '#fff'; g.fillRect(0, 0, S.w * q, S.h * q); g.beginPath(); shapeOn(P).forEach((p, i) => i ? g.lineTo(p[0] * q, p[1] * q) : g.moveTo(p[0] * q, p[1] * q)); g.closePath(); g.save(); g.clip(); g.fillStyle = '#E8EEF3'; g.fillRect(0, 0, S.w * q, S.h * q); } else g.save();
     if (kind === 'sat') {
       const z = photoZoom(S, view, 25.4 * q);
-      for (const t of photosIn(P, f, z)) { const p = photo(t.z, t.x, t.y); if (p.ok) putPhoto(g, t, p.cv, { x: 0, y: 0 }, q), g.setTransform(1, 0, 0, 1, 0, 0); else p.done.then(later, () => { }); }
+      for (const t of photosIn(P, f, z)) { const p = photo(t.z, t.x, t.y); if (p.ok) putPhoto(g, t, p.cv, f, q), g.setTransform(1, 0, 0, 1, 0, 0); else p.done.then(later, () => { }); }
       g.setTransform(1, 0, 0, 1, -f.x * q, -f.y * q);
     } else if (data) {
       const m = affine((x, y) => P.to(...data.Q.inv(x, y)), 1000);
@@ -2199,7 +2203,7 @@ const Print = (() => {
     g.restore(); g.setTransform(1, 0, 0, 1, -f.x * q, -f.y * q);
     if (kind === 'map' && data) { const to = screenTo(g, q); for (const o of streetNames(data, S, P)) to.text(o); }
     if (shapeOnly()) screenTo(g, q).poly(shapeOn(P), null, INK, 0.35);
-    snap = { cv: c, v: { ...view }, key: snapKey(S) }; cost = performance.now() - t0;
+    snap = { cv: c, w: f.w, h: f.h, v: { ...view }, key: snapKey(S) }; cost = performance.now() - t0;
   }
   const snapKey = S => [S.w, S.h, S.s, q, picked('pkind'), $('pShape').checked, $('pNames').checked].join();
   function handleAt(S) { const r = Math.min(S.f.w, S.f.h) * 0.4, a = view.angle * Math.PI / 180; return [S.cx + r * Math.sin(a), S.cy - r * Math.cos(a)]; }
@@ -2211,11 +2215,26 @@ const Print = (() => {
     const g = cv.getContext('2d'), f = S.f, to = screenTo(g, q); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height);
     // while a heavy map is being dragged, slide the last picture and redraw it once the hand rests
     const c = placer(S, view).to(snap.v.lon, snap.v.lat); g.save(); g.beginPath(); g.rect(f.x * q, f.y * q, f.w * q, f.h * q); g.clip(); g.fillStyle = '#E8EEF3'; g.fillRect(0, 0, cv.width, cv.height);
-    g.translate(c[0] * q, c[1] * q); g.rotate((view.angle - snap.v.angle) * Math.PI / 180); g.drawImage(snap.cv, -f.w * q / 2, -f.h * q / 2); g.restore();
+    g.translate(c[0] * q, c[1] * q); g.rotate((view.angle - snap.v.angle) * Math.PI / 180); g.drawImage(snap.cv, -snap.w * q / 2, -snap.h * q / 2); g.restore();
     to.poly(corners(f), null, INK, 0.25); strip(to, S, view, picked('pkind'));
+    g.fillStyle = '#fff'; g.strokeStyle = '#2C3B73'; g.lineWidth = 2 * dpr;       // crop handles
+    for (const u of [0, 0.5, 1]) for (const v of [0, 0.5, 1]) if (u !== 0.5 || v !== 0.5) { const e = 9 * dpr; g.beginPath(); g.rect((f.x + f.w * u) * q - e / 2, (f.y + f.h * v) * q - e / 2, e, e); g.fill(); g.stroke(); }
     const h = handleAt(S), r = 13 * dpr; g.strokeStyle = 'rgba(44,59,115,.55)'; g.lineWidth = 1.5 * dpr; g.setLineDash([4 * dpr, 4 * dpr]); g.beginPath(); g.moveTo(S.cx * q, S.cy * q); g.lineTo(h[0] * q, h[1] * q); g.stroke(); g.setLineDash([]);
     g.fillStyle = '#2C3B73'; g.strokeStyle = '#fff'; g.lineWidth = 2.5 * dpr; g.beginPath(); g.arc(h[0] * q, h[1] * q, r, 0, 7); g.fill(); g.stroke();
     g.fillStyle = '#fff'; g.font = `500 ${15 * dpr}px system-ui,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('↻', h[0] * q, h[1] * q);
+  }
+  const LEAST = 30;              // mm, the smallest picture
+  function cropTo(c) {           // change the picture's edges while the ground under them stays put
+    const P = placer(sheet(), view); crop = c; const S = sheet(), g = P.from(S.cx, S.cy); view.lon = g[0]; view.lat = g[1];
+  }
+  function resize(w, h) {        // typed sizes: around the middle of the picture, as far as the sheet allows
+    const S = sheet(), side = (full, a, b, want) => { const n = Math.min(full, Math.max(LEAST, want || full - a - b)), x = Math.min(full - n, Math.max(0, (a + full - b - n) / 2)); return [x, full - n - x]; };
+    const [l, r] = side(S.W, crop.l, crop.r, w), [t, b] = side(S.H, crop.t, crop.b, h); cropTo({ l, r, t, b });
+  }
+  function edgeAt(S, p) {        // which sides are under the pointer
+    const n = 12 / cv.clientWidth * S.w, f = S.f, R = f.x + f.w, B = f.y + f.h; if (p[0] < f.x - n || p[0] > R + n || p[1] < f.y - n || p[1] > B + n) return null;
+    const e = { l: Math.abs(p[0] - f.x) < n, r: Math.abs(p[0] - R) < n, t: Math.abs(p[1] - f.y) < n, b: Math.abs(p[1] - B) < n };
+    return e.l || e.r || e.t || e.b ? e : null;
   }
   function later() { if (!frame) frame = requestAnimationFrame(draw); }
   function changed() {           // after any move or new setting: redraw, and fetch the map once things are quiet
@@ -2226,6 +2245,7 @@ const Print = (() => {
   function say_(m, err) { note = m; noteErr = !!err; $('pStatus').textContent = say(m); $('pStatus').className = 'smsg' + (err ? ' err' : ''); }
   const tooFar = S => reach(S) > MAX_SIDE;
   function info() {
+    for (const [id, v] of [['pW', sheet().f.w], ['pH', sheet().f.h]]) if (document.activeElement !== $(id)) $(id).value = Math.round(v * 10) / 10;
     const S = sheet(), m = v => Math.round(v / S.k).toLocaleString('en'), here = open ? view : { lat: map.getCenter().lat }, dpi = photoDpi(S, here, 19);
     $('pInfo').textContent = tooFar(S) ? tr('That is more than {0} km of ground. Choose a smaller paper or a larger scale, such as 1:{1}.', MAX_SIDE / 1000, SCALES.find((s, i) => reach(S) * (SCALES[i + 1] || 1e9) / S.s > MAX_SIDE) || 200)
       : tr('The sheet shows {0} × {1} m.', m(S.f.w), m(S.f.h)) + ((picked('pkind') === 'sat' || $('pBoth').checked) && dpi < 90 ? ' ' + tr('Satellite photos have about {0} cm per pixel here, so they will look soft at this scale.', Math.round(photoSize(here.lat, 19) * 100)) : '');
@@ -2350,24 +2370,32 @@ const Print = (() => {
   function bring(ll, mm) {       // slide the map until ground point ll lies at mm
     const S = sheet(), p = placer(S, view).to(ll[0], ll[1]), c = placer(S, view).from(S.cx - (mm[0] - p[0]), S.cy - (mm[1] - p[1])); view.lon = c[0]; view.lat = Math.min(84, Math.max(-84, c[1]));
   }
-  const fingers = new Map(); let turnFrom = null;
+  const fingers = new Map(); let turnFrom = null, edge = null;
   const mmOf = e => { const r = cv.getBoundingClientRect(), S = sheet(); return [(e.clientX - r.left) / r.width * S.w, (e.clientY - r.top) / r.height * S.h]; };
+  const cursorOf = e => !e ? '' : (e.l && e.t) || (e.r && e.b) ? 'nwse-resize' : (e.r && e.t) || (e.l && e.b) ? 'nesw-resize' : e.l || e.r ? 'ew-resize' : 'ns-resize';
   const bearing = (a, b) => Math.atan2(b[0] - a[0], a[1] - b[1]) * 180 / Math.PI;
   cv.addEventListener('pointerdown', e => {
     if (saving || e.button) return; const p = mmOf(e), S = sheet(), h = handleAt(S), near = 22 / cv.clientWidth * S.w;
     cv.setPointerCapture(e.pointerId); fingers.set(e.pointerId, p); held = true;
     turnFrom = fingers.size === 1 && Math.hypot(p[0] - h[0], p[1] - h[1]) < near ? e.pointerId : null;
+    edge = fingers.size === 1 && turnFrom === null ? edgeAt(S, p) : null; if (edge) Object.assign(edge, { from: p, crop: { ...crop } });
   });
   cv.addEventListener('pointermove', e => {
     const S = sheet(), now = mmOf(e), was = fingers.get(e.pointerId);
-    if (!was) { const h = handleAt(S); cv.style.cursor = Math.hypot(now[0] - h[0], now[1] - h[1]) < 22 / cv.clientWidth * S.w ? 'crosshair' : ''; return; }
+    if (!was) { const h = handleAt(S); cv.style.cursor = Math.hypot(now[0] - h[0], now[1] - h[1]) < 22 / cv.clientWidth * S.w ? 'crosshair' : cursorOf(edgeAt(S, now)); return; }
     if (turnFrom === e.pointerId) { setTurn(Math.round(bearing([S.cx, S.cy], now))); fingers.set(e.pointerId, now); return changed(); }
+    if (edge) {
+      const dx = now[0] - edge.from[0], dy = now[1] - edge.from[1], o = edge.crop, c = { ...o }, put = (v, most) => Math.min(most, Math.max(0, v));
+      if (edge.l) c.l = put(o.l + dx, S.W - o.r - LEAST); else if (edge.r) c.r = put(o.r - dx, S.W - o.l - LEAST);
+      if (edge.t) c.t = put(o.t + dy, S.H - o.b - LEAST); else if (edge.b) c.b = put(o.b - dy, S.H - o.t - LEAST);
+      cropTo(c); return changed();
+    }
     const other = [...fingers].find(([id]) => id !== e.pointerId);
     const mid = p => other ? [(p[0] + other[1][0]) / 2, (p[1] + other[1][1]) / 2] : p, ground = placer(S, view).from(...mid(was));
     if (other) { view.angle += bearing(other[1], now) - bearing(other[1], was); $('pAng').value = $('pAngr').value = Math.round(((view.angle + 180) % 360 + 360) % 360 - 180); }
     bring(ground, mid(now)); fingers.set(e.pointerId, now); changed();
   });
-  const release = e => { if (!fingers.delete(e.pointerId)) return; turnFrom = null; if (!fingers.size) { setTurn(view.angle); held = false; changed(); } };
+  const release = e => { if (!fingers.delete(e.pointerId)) return; turnFrom = edge = null; if (!fingers.size) { setTurn(view.angle); held = false; changed(); } };
   cv.addEventListener('pointerup', release); cv.addEventListener('pointercancel', release);
   cv.addEventListener('keydown', e => {
     const d = { ArrowLeft: [-5, 0], ArrowRight: [5, 0], ArrowUp: [0, -5], ArrowDown: [0, 5] }[e.key]; if (!d || saving) return;
@@ -2399,11 +2427,13 @@ const Print = (() => {
   $('pScales').innerHTML = SCALES.map(s => `<button type="button" data-s="${s}">1:${s}</button>`).join('') + '<button type="button" data-s="fit"></button>';
   $('pScales').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.s === 'fit') return fit(); $('pScale').value = b.dataset.s; changed(); });
   $('pScale').addEventListener('input', changed); $('pScale').addEventListener('change', () => { $('pScale').value = scale(); changed(); });
-  $('print').addEventListener('change', e => { if (e.target.type === 'radio' || e.target.type === 'checkbox') changed(); });
+  $('print').addEventListener('change', e => { if (/^(paper|orient)$/.test(e.target.name)) crop = { l: 0, t: 0, r: 0, b: 0 }; if (e.target.type === 'radio' || e.target.type === 'checkbox') changed(); });
   $('pAngr').addEventListener('input', () => { setTurn(+$('pAngr').value); changed(); });
   $('pAng').addEventListener('input', () => { view.angle = clampA($('pAng').value); $('pAngr').value = view.angle; changed(); });
   $('pPlace').addEventListener('click', () => show(true)); $('printOpen').addEventListener('click', () => show(true)); $('pBack').addEventListener('click', () => show(false));
   $('pReset').addEventListener('click', () => { view = { lat: site.lat, lon: site.lon, angle: 0 }; setTurn(0); changed(); });
+  $('pFull').addEventListener('click', () => { cropTo({ l: 0, t: 0, r: 0, b: 0 }); changed(); });
+  for (const id of ['pW', 'pH']) $(id).addEventListener('change', () => { resize(+$('pW').value, +$('pH').value); $(id).blur(); changed(); });
   $('pGo').addEventListener('click', savePDF);
   new ResizeObserver(later).observe($('stage')); map.on('moveend', () => { if (!open) info(); }); document.fonts.addEventListener('loadingdone', later);
   const relabel = () => { $('pStatus').textContent = say(note); document.querySelector('#pScales [data-s=fit]').textContent = tr('Fit my shape'); info(); later(); };

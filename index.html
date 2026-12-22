@@ -290,6 +290,9 @@ body.printing aside:not(.print){display:none}
     </div>
     <label class="ck"><input type="checkbox" id="pBoth"> <span data-i="pBoth">Both in one PDF (2 pages)</span></label>
     <label class="ck"><input type="checkbox" id="pNames" checked> <span data-i="pNames">Street names</span></label>
+    <label class="ck"><input type="checkbox" id="pBar" checked> <span data-i="pBar">Scale bar</span></label>
+    <label class="ck"><input type="checkbox" id="pNorth" checked> <span data-i="north">North arrow</span></label>
+    <label class="ck"><input type="checkbox" id="pText" checked> <span data-i="pText">Paper size, coordinates and website</span></label>
     <label class="ck" id="pShapeRow"><input type="checkbox" id="pShape"> <span data-i="pShape">Only the shape I outlined</span></label>
   </section>
   <section id="pPlace">
@@ -344,7 +347,7 @@ const I18N = (() => {
     about6: 'მზის ტრაექტორია გამოთვლილია ტერიტორიის განედისთვის და მის გარშემო ცის თაღის სახითაა დახაზული: მზის გზა 21 ივნისს, 21 მარტს/სექტემბერს, 21 დეკემბერს და მათ შორის. საათები მზის დროითაა, სადაც 12 მზის უმაღლესი წერტილია, ამიტომ ჩვეულებრივი საათისგან განსხვავდება. სატელიტური ფოტოები მხოლოდ ადგილის საპოვნელადაა და CAD და BIM ფაილებში არ შედის, მხოლოდ სატელიტურ PDF-ში.',
     why: 'რატომ არსებობს ეს საიტი: „მიყვარს“ საიტები, რომლებიც უფასო, ღია რუკის მონაცემებს აბსურდულ ფასად გვყიდიან. მომბეზრდა და საკუთარი გავაკეთე.',
     footer: 'რუკის მონაცემები © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-ის კონტრიბუტორები</a>, ODbL. რელიეფი: <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">AWS Terrain Tiles</a>. ხეები, სადაც ხელმისაწვდომია, ასევე: Geoportal Berlin, Ville de Paris (ODbL), NYC Parks და Regione Lazio. ჩამოტვირთულ ფაილებს იგივე მითითება ახლავს.',
-    pTitle: 'მასშტაბში ბეჭდვა (PDF)', pPaper: 'ქაღალდი', pPort: 'შვეული', pLand: 'თარაზული', pScaleL: 'მასშტაბი', pKind: 'რუკა', pBoth: 'ორივე ერთ PDF-ში (2 გვერდი)', pNames: 'ქუჩების სახელები',
+    pTitle: 'მასშტაბში ბეჭდვა (PDF)', pPaper: 'ქაღალდი', pPort: 'შვეული', pLand: 'თარაზული', pScaleL: 'მასშტაბი', pKind: 'რუკა', pBoth: 'ორივე ერთ PDF-ში (2 გვერდი)', pNames: 'ქუჩების სახელები', pBar: 'მასშტაბის სახაზავი', pText: 'ქაღალდის ზომა, კოორდინატები და საიტი',
     pShape: 'მხოლოდ მონიშნული ფიგურა', pPlace: 'ფურცელზე განთავსება', pMove: 'რუკის გადასატანად გადაათრიეთ ის ფურცელზე. მოსაბრუნებლად გადაათრიეთ მრგვალი სახელური ან გამოიყენეთ სლაიდერი.', pAngle: 'მობრუნება (გრადუსი)',
     pReset: 'ცენტრში დაბრუნება', pGo: 'PDF-ის შენახვა', pBack: 'რუკაზე დაბრუნება',
     cfTitle: 'დამპატიჟეთ ყავაზე', cfText: 'თუ Solarplot-მა ფული დაგიზოგათ, შეგიძლიათ Revolut-ით მცირე თანხა გამომიგზავნოთ. დაასკანერეთ ტელეფონით ან გახსენით ბმული.', cfIban: 'ან გადმორიცხეთ ქართულ საბანკო ანგარიშზე. დასაკოპირებლად დააჭირეთ IBAN-ს:', bankTbc: 'თიბისი ბანკი', bankBog: 'საქართველოს ბანკი', close: 'დახურვა'
@@ -2147,12 +2150,16 @@ const Print = (() => {
   function strip(to, S, v, kind) {
     const y = S.h - MARGIN - STRIP + 2, x = MARGIN, big = `1:${S.s}`; let len = 1;
     for (let p = 1; p < 1e6; p *= 10) for (const n of [1, 2, 5]) if (n * p * S.k <= 50) len = n * p;
-    to.text({ t: big, x, y: y + 3, size: 5, weight: 500 }); to.text({ t: picked('paper'), x: x + textWidth(big, 5, 500) + 2.5, y: y + 3.3, size: 3.4 });
+    to.text({ t: big, x, y: y + 3, size: 5, weight: 500 }); if ($('pText').checked) to.text({ t: picked('paper'), x: x + textWidth(big, 5, 500) + 2.5, y: y + 3.3, size: 3.4 });
     const bx = x + 46, w = len * S.k, unit = len >= 1000 ? 'km' : 'm', num = l => unit === 'km' ? l / 1000 : l;
-    for (let i = 0; i < 4; i++) to.poly([[bx + w * i / 4, y + 0.4], [bx + w * (i + 1) / 4, y + 0.4], [bx + w * (i + 1) / 4, y + 1.9], [bx + w * i / 4, y + 1.9]], i % 2 ? '#FFFFFF' : INK, INK, 0.15);
-    for (const [q, t] of [[0, '0'], [w / 2, String(num(len / 2))], [w, num(len) + ' ' + unit]]) to.text({ t, x: bx + q, y: y + 4, size: 2.2, align: 'center' });
+    if ($('pBar').checked) {
+      for (let i = 0; i < 4; i++) to.poly([[bx + w * i / 4, y + 0.4], [bx + w * (i + 1) / 4, y + 0.4], [bx + w * (i + 1) / 4, y + 1.9], [bx + w * i / 4, y + 1.9]], i % 2 ? '#FFFFFF' : INK, INK, 0.15);
+      for (const [q, t] of [[0, '0'], [w / 2, String(num(len / 2))], [w, num(len) + ' ' + unit]]) to.text({ t, x: bx + q, y: y + 4, size: 2.2, align: 'center' });
+    }
+    // the data credit always stays: the OpenStreetMap and Esri terms require it on the map itself or next to it
     to.text({ t: kind === 'sat' ? SAT_CREDIT : OSM_CREDIT, x, y: y + 7.6, size: 1.9 });
-    to.text({ t: `${v.lat.toFixed(5)}, ${v.lon.toFixed(5)} · solaradwg.github.io/solarplot`, x, y: y + 10.2, size: 1.9 });
+    if ($('pText').checked) to.text({ t: `${v.lat.toFixed(5)}, ${v.lon.toFixed(5)} · solaradwg.github.io/solarplot`, x, y: y + 10.2, size: 1.9 });
+    if (!$('pNorth').checked) return;
     const nx = S.w - MARGIN - 6, ny = y + 5.5, a = v.angle * Math.PI / 180, turn = (px, py) => [nx + px * Math.cos(a) - py * Math.sin(a), ny + px * Math.sin(a) + py * Math.cos(a)];
     to.poly([turn(0, -2.6), turn(1.9, 4), turn(0, 2.7), turn(-1.9, 4)], INK); const [tx, ty] = turn(0, -4.2); to.text({ t: 'N', x: tx, y: ty, size: 2.8, weight: 500, align: 'center' });
   }

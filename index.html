@@ -21,6 +21,7 @@ h1 span{color:var(--acc)}
 .links{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:12px}
 .ig{font-size:13px;font-weight:400;color:var(--ink);text-decoration:none;border-bottom:1.5px solid var(--acc)}
 .ig:hover{color:var(--acc)}
+.me{font-size:13px;font-weight:500;margin-top:4px}
 .sub{margin:10px 0 0;color:var(--mute);font-size:14px}
 h2{font-size:14px;font-weight:500;margin:0 0 8px;color:var(--mute)}
 section{display:flex;flex-direction:column}
@@ -126,7 +127,7 @@ body.printing aside:not(.print){display:none}
     </div>
     <p class="sub" data-i="sub">Pick an area, get the site as CAD, BIM and 3D. Buildings, streets, water, greenery, large trees, terrain and contours, free, from open data.</p>
     <div class="links">
-      <a class="ig" href="https://www.instagram.com/gigartsy/" target="_blank" rel="noopener" data-i="ig">by @gigartsy · Instagram</a>
+      <div><a class="ig" href="https://www.instagram.com/gigartsy/" target="_blank" rel="noopener" data-i="ig">by @gigartsy · Instagram</a><div class="me" data-i="me">Luka Gigauri</div></div>
       <button type="button" class="coffee" id="coffeeBtn" data-i="coffeeBtn">☕ Buy me a coffee</button>
     </div>
   </div>
@@ -325,7 +326,7 @@ body.printing aside:not(.print){display:none}
 const I18N = (() => {
   const KA_HTML = {
     sub: 'აირჩიეთ ტერიტორია და მიიღეთ ის CAD, BIM და 3D ფორმატებში: შენობები, ქუჩები, წყალი, გამწვანება, დიდი ხეები, რელიეფი და ჰორიზონტალები. უფასოდ, ღია მონაცემებიდან.',
-    ig: 'ავტორი: @gigartsy · Instagram',
+    ig: 'ავტორი: @gigartsy · Instagram', me: 'ლუკა გიგაური',
     coffeeBtn: '☕ დამპატიჟეთ ყავაზე',
     s1: '1 · იპოვეთ ადგილი', byPlace: 'მისამართი', byCoord: 'კოორდინატები', search: 'ძებნა',
     lat: 'განედი', lon: 'გრძედი', goCoord: 'კოორდინატებზე გადასვლა',

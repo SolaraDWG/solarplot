@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Solarplot — free CAD, BIM &amp; 3D site models</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23fff'/><path d='M13.5 10.2C12.5 8.6 10.9 8 9.2 8 6.6 8 4.8 9.6 4.8 11.8c0 5.4 9 2.9 9 8.2 0 2.5-2 4-4.6 4-2.1 0-3.9-.9-4.8-2.6M19 25V8h4.2a4.9 4.9 0 0 1 0 9.8H19' fill='none' stroke='%234A6AA8' stroke-width='3.6'/></svg>">
 <meta name="description" content="Pick any area on the map and download buildings, streets, water, green areas, terrain and contours as DXF (AutoCAD, Rhino), IFC (Archicad, Revit), 3DM (Rhino) or OBJ (3D). Free, open data from OpenStreetMap.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@300..700&family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet">
@@ -140,8 +141,8 @@ details p{font-size:13px;color:var(--mute);margin:6px 0}
       <label><input type="radio" name="shape" id="sh_draw" value="draw"><span data-i="draw">Draw</span></label>
     </div>
     <div class="grid2" id="sizes" style="margin-top:8px">
-      <div><label for="w" id="wl">Width (E–W)</label><input id="w" type="number" min="50" max="3000" step="50" value="800"></div>
-      <div id="hbox"><label for="h" id="hl">Height (N–S)</label><input id="h" type="number" min="50" max="3000" step="50" value="800"></div>
+      <div><label for="w" id="wl">Width (E–W)</label><input id="w" type="number" min="50" max="15000" step="50" value="800"></div>
+      <div id="hbox"><label for="h" id="hl">Height (N–S)</label><input id="h" type="number" min="50" max="15000" step="50" value="800"></div>
     </div>
     <div class="turn" id="turn">
       <label for="ang" data-i="turn">Turn (degrees): match the street, or drag the round handle on the map</label>
@@ -286,6 +287,8 @@ const I18N = (() => {
     'Packing the ZIP…': 'ZIP იქმნება…', 'ZIP saved without 3DM, because the Rhino library could not load.': 'ZIP შენახულია 3DM-ის გარეშე, რადგან Rhino-ს ბიბლიოთეკა ვერ ჩაიტვირთა.',
     'Could not load a drawing library. Check your connection and try again.': 'საჭირო ბიბლიოთეკა ვერ ჩაიტვირთა. შეამოწმეთ ინტერნეტკავშირი და სცადეთ ხელახლა.',
     'Diameter': 'დიამეტრი', 'Width (E–W)': 'სიგანე (აღმ.–დას.)', 'Height (N–S)': 'სიგრძე (ჩრდ.–სამხ.)', 'Width': 'სიგანე', 'Length': 'სიგრძე', 'm': 'მ', 'click to copy': 'დააკოპირეთ',
+    'ZIP saved without 3DM, because this area is too big for that format.': 'ZIP შენახულია 3DM-ის გარეშე, რადგან ტერიტორია ამ ფორმატისთვის ძალიან დიდია.',
+    'This model is too heavy for this device. Turn off some layers or pick a smaller area.': 'ეს მოდელი ამ მოწყობილობისთვის ძალიან მძიმეა. გამორთეთ ზოგი ფენა ან აირჩიეთ უფრო მცირე ტერიტორია.',
     // coordinates
     'Use degrees, or degrees minutes seconds.': 'გამოიყენეთ გრადუსები, ან გრადუსები, წუთები და წამები.',
     'Minutes and seconds must be below 60.': 'წუთები და წამები 60-ზე ნაკლები უნდა იყოს.',
@@ -319,7 +322,7 @@ const I18N = (() => {
     'Building model…': 'მოდელი იქმნება…', 'Ready. Download below.': 'მზადაა. ჩამოტვირთეთ ქვემოთ.',
     // result
     'Buildings': 'შენობები', 'Street lines': 'ქუჩები', 'Rail lines': 'რელსები', 'Water': 'წყალი', 'Green areas': 'მწვანე ზონები', 'Contours': 'ჰორიზონტ.', 'Trees': 'ხეები',
-    'Terrain: {0}': 'რელიეფი: {0}', 'off': 'გამორთულია', '{0} pts, {1} m a.s.l.': '{0} წერტილი, ზღვის დონიდან {1} მ',
+    'Terrain: {0}': 'რელიეფი: {0}', 'off': 'გამორთულია', '{0} pts, one every {2} m, {1} m a.s.l.': '{0} წერტილი, ბიჯი {2} მ, ზღვის დონიდან {1} მ',
     'Trees: {0} from official registers, {1} from OpenStreetMap.': 'ხეები: {0} ოფიციალური რეესტრებიდან, {1} OpenStreetMap-იდან.',
     '{0} more are small or have no recorded size. Choose "All mapped trees" to add them.': 'კიდევ {0} პატარაა ან ზომა მითითებული არ აქვს. დასამატებლად აირჩიეთ „რუკაზე დატანილი ყველა ხე“.',
     'Could not reach: {0}. Try again for the official trees.': 'ვერ დავუკავშირდით: {0}. ოფიციალური ხეებისთვის სცადეთ ხელახლა.',
@@ -750,13 +753,14 @@ const I18N = (() => {
     return { v, f };
   }
   function contours(g, interval, zOff) {
-    const out = [], n = g.nx;
-    for (let lv = Math.ceil(g.min / interval) * interval; lv <= g.max; lv += interval) {
-      const L = lv + 1e-6, segs = [];
-      for (let j = 0; j < g.ny - 1; j++) for (let i = 0; i < n - 1; i++) {
-        const P = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]];
-        const V = P.map(p => g.z[p[1] * n + p[0]]);
-        const up = V.map(v => v >= L);
+    const out = [], n = g.nx, levels = [];
+    for (let lv = Math.ceil(g.min / interval) * interval; lv <= g.max; lv += interval) levels.push(lv);
+    const segsAt = levels.map(() => []);
+    for (let j = 0; j < g.ny - 1; j++) for (let i = 0; i < n - 1; i++) {
+      const P = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]];
+      const V = P.map(p => g.z[p[1] * n + p[0]]), lo = Math.min(...V), hi = Math.max(...V);
+      for (let q = Math.max(0, Math.floor((lo - levels[0]) / interval)); q < levels.length && levels[q] <= hi; q++) {   // only the levels this cell reaches
+        const lv = levels[q], L = lv + 1e-6, segs = segsAt[q], up = V.map(v => v >= L);
         if (up[0] === up[1] && up[1] === up[2] && up[2] === up[3]) continue;
         const cr = [];
         for (let e = 0; e < 4; e++) {
@@ -774,8 +778,8 @@ const I18N = (() => {
           else { segs.push([cr[3], cr[0]], [cr[1], cr[2]]); }
         }
       }
-      for (const pts of joinSegs(segs)) out.push({ level: lv, z: lv - zOff, pts });
     }
+    levels.forEach((lv, q) => { for (const pts of joinSegs(segsAt[q])) out.push({ level: lv, z: lv - zOff, pts }); });
     return out;
   }
   function joinSegs(segs) {
@@ -798,13 +802,15 @@ const I18N = (() => {
   }
 
   // ---------- model ----------
+  // finest terrain spacing for an area this wide: 220 cells across, or 30 m (about the detail of the source) once that is finer
+  const gridStep = side => Math.min(side / 220, Math.max(30, side / 500));
   // sampler(lon,lat) -> metres a.s.l., or null for flat
   function buildModel(json, b, opt, sampler, earcut) {
     const m = extract(json, b, opt), P = projector(b);
     m.angle = m.shape === 'rect' && opt.angle || 0;
     m.grid = null; m.zOff = 0; m.contours = [];
     if (sampler) {
-      const step = Math.max(opt.terrainStep || 10, Math.max(m.W, m.H) / (opt.maxCells || 220));
+      const step = Math.max(opt.terrainStep || 10, gridStep(Math.max(m.W, m.H)));
       m.grid = makeGrid(m.W, m.H, step, (x, y) => { const ll = P.inv(x, y); return sampler(ll[0], ll[1]); });
       m.zOff = opt.seaLevel ? 0 : Math.floor(m.grid.min);
       if (opt.contours) m.contours = contours(m.grid, opt.contourInterval || 2, m.zOff).flatMap(cn => clipLine(cn.pts, m.clip).map(pts => ({ level: cn.level, z: cn.z, pts })));
@@ -935,6 +941,13 @@ const I18N = (() => {
     return M;
   }
 
+  // file text as a list of byte chunks: a big city passes the browser's limit for one string
+  function writer() {
+    const parts = [], enc = new TextEncoder(); let s = '';
+    const flush = () => { if (s) parts.push(enc.encode(s)); s = ''; };
+    return { line(t) { s += t + '\n'; if (s.length > 1e6) flush(); }, done() { flush(); return parts; } };
+  }
+
   // ---------- DXF (R12, ASCII) ----------
   const LAYERS = [
     ['BOUNDARY', 1], ['INFO', 7], ['BUILDINGS_2D', 7], ['BUILDINGS_3D', 8], ['ROADS_MAJOR', 6], ['ROADS_MINOR', 4],
@@ -949,8 +962,8 @@ const I18N = (() => {
   }
   const sunNote = S => `Sun path for latitude ${S.lat.toFixed(3)}: 21 Dec to 21 Jun, hours in solar time (12 = sun at its highest, not clock time). North is up (+Y).`;
   function toDXF(m, opt, earcut) {
-    const o = [], f = v => (Math.round(v * 1000) / 1000).toString();
-    const p = (c, v) => { o.push(c, v); };
+    const o = writer(), f = v => (Math.round(v * 1000) / 1000).toString();
+    const p = (c, v) => o.line(c + '\n' + v);
     const poly = (ly, pts, closed, z3) => {   // z3: array of z per pt (3D) or number (2D elevation)
       const is3 = Array.isArray(z3);
       p(0, 'POLYLINE'); p(8, ly); p(66, 1); p(10, 0); p(20, 0); p(30, is3 ? 0 : f(z3 || 0)); p(70, (closed ? 1 : 0) | (is3 ? 8 : 0));
@@ -965,7 +978,7 @@ const I18N = (() => {
 
     const S = m.sun, N = m.north, b = m.bbox, th = Math.max(2, m.W / 160), r = S ? S.R * 1.45 : 0;
     const x0 = S ? S.cx - r : 0, y0 = Math.min(-Math.max(m.H * 0.06, th * 7.5), S ? S.cy - r : 0), x1 = Math.max(m.W, S ? S.cx + r : 0, N ? N.right[2][0] : 0), y1 = Math.max(m.H, S ? S.cy + r : 0);
-    const zmax = Math.max(0, ...m.buildings.map(b => b.base + b.height), m.trees.reduce((z, t) => Math.max(z, t.base + t.height), 0), m.grid ? m.grid.max - m.zOff : 0, S ? S.cz + S.R : 0);
+    const zmax = Math.max(0, m.buildings.reduce((z, b) => Math.max(z, b.base + b.height), 0), m.trees.reduce((z, t) => Math.max(z, t.base + t.height), 0), m.grid ? m.grid.max - m.zOff : 0, S ? S.cz + S.R : 0);
     p(0, 'SECTION'); p(2, 'HEADER'); p(9, '$ACADVER'); p(1, 'AC1009');
     p(9, '$EXTMIN'); p(10, f(x0)); p(20, f(y0)); p(30, 0); p(9, '$EXTMAX'); p(10, f(x1)); p(20, f(y1)); p(30, f(zmax)); p(0, 'ENDSEC');
     p(0, 'SECTION'); p(2, 'TABLES');
@@ -1023,30 +1036,30 @@ const I18N = (() => {
       }
     }
     p(0, 'ENDSEC'); p(0, 'EOF');
-    let s = ''; for (let i = 0; i < o.length; i += 2) s += o[i] + '\n' + o[i + 1] + '\n';
-    return s;
+    return o.done();
   }
 
   // ---------- OBJ (Y-up) ----------
   function toOBJ(m, opt, earcut) {
-    const out = ['# Solarplot site model - metres, Y up. Map data (c) OpenStreetMap contributors (ODbL). Terrain: AWS Terrain Tiles.'];
-    if (opt.treeCredits && opt.treeCredits.length) out.push('# Tree registers: ' + ascii(opt.treeCredits.join('; ')));
+    const out = writer();
+    out.line('# Solarplot site model - metres, Y up. Map data (c) OpenStreetMap contributors (ODbL). Terrain: AWS Terrain Tiles.');
+    if (opt.treeCredits && opt.treeCredits.length) out.line('# Tree registers: ' + ascii(opt.treeCredits.join('; ')));
     let n = 0; const f = v => (Math.round(v * 1000) / 1000).toString();
-    const V = (x, y, z) => { out.push(`v ${f(x)} ${f(z)} ${f(-y)}`); return ++n; };
-    const F = (...ids) => out.push('f ' + ids.join(' '));
+    const V = (x, y, z) => { out.line(`v ${f(x)} ${f(z)} ${f(-y)}`); return ++n; };
+    const F = (...ids) => out.line('f ' + ids.join(' '));
     const drapeArea = (name, list, dz) => {
-      if (!list.length) return; out.push('o ' + name);
+      if (!list.length) return; out.line('o ' + name);
       for (const a of list) {
         const T = tris(a.outer, a.holes, earcut), ids = T.pts.map(p => V(p[0], p[1], m.elev(p[0], p[1]) + dz));
         for (const t of T.tris) F(ids[t[0]], ids[t[1]], ids[t[2]]);
       }
     };
-    const addMesh = (name, M) => { out.push('o ' + name); const o = n + 1; for (const q of M.v) V(...q); for (const t of M.f) F(o + t[0], o + t[1], o + t[2]); };
+    const addMesh = (name, M) => { out.line('o ' + name); const o = n + 1; for (const q of M.v) V(...q); for (const t of M.f) F(o + t[0], o + t[1], o + t[2]); };
     if (m.terrain) addMesh('terrain', m.terrain);
     drapeArea('water', m.water, 0.03);
     drapeArea('green', m.green, 0.04);
     if (m.roads.length) {
-      out.push('o roads');
+      out.line('o roads');
       for (const r of m.roads) {
         const [Lf, Rt] = ribbon(r.dense || r.pts, r.width), e = q => m.elev(q[0], q[1]) + 0.08;
         const li = Lf.map(q => V(q[0], q[1], e(q))), ri = Rt.map(q => V(q[0], q[1], e(q)));
@@ -1054,7 +1067,7 @@ const I18N = (() => {
       }
     }
     if (m.buildings.length) {
-      out.push('o buildings');
+      out.line('o buildings');
       for (const bd of m.buildings) {
         const z0 = bd.base, z1 = bd.base + bd.height;
         for (const ring of [bd.outer, ...bd.holes]) {
@@ -1067,7 +1080,7 @@ const I18N = (() => {
       }
     }
     for (const [name, part] of [['tree_trunks', 0], ['tree_crowns', 1]]) {
-      if (!m.trees.length) break; out.push('o ' + name);
+      if (!m.trees.length) break; out.line('o ' + name);
       for (const t of m.trees) {
         const M = treeMesh(t), fs = part ? M.f.slice(M.split) : M.f.slice(0, M.split), ids = new Map();
         const at = i => ids.get(i) || (ids.set(i, V(...M.v[i])), ids.get(i));
@@ -1075,14 +1088,16 @@ const I18N = (() => {
       }
     }
     if (m.north) addMesh('north_arrow', northMesh(m.north));
-    if (m.sun) { out.push('# ' + sunNote(m.sun).replace('(+Y)', '(-Z)')); addMesh('sun_path', sunMesh(m.sun)); }
-    return out.join('\n') + '\n';
+    if (m.sun) { out.line('# ' + sunNote(m.sun).replace('(+Y)', '(-Z)')); addMesh('sun_path', sunMesh(m.sun)); }
+    return out.done();
   }
 
   // ---------- IFC4 (for Archicad, Revit, BIM tools) ----------
   function toIFC(m, opt, earcut) {
-    const L = []; let id = 0;
-    const E = s => { L.push(`#${++id}=${s};`); return '#' + id; };
+    const L = writer(); let id = 0;
+    const E = s => { L.line(`#${++id}=${s};`); return '#' + id; };
+    for (const t of ['ISO-10303-21;', 'HEADER;', "FILE_DESCRIPTION(('ViewDefinition [ReferenceView_V1.2]'),'2;1');",
+      `FILE_NAME('site.ifc','${new Date().toISOString().slice(0, 19)}',(''),(''),'Solarplot','Solarplot','');`, "FILE_SCHEMA(('IFC4'));", 'ENDSEC;', 'DATA;']) L.line(t);
     const r = v => { let x = Math.round(v * 1000) / 1000; if (Object.is(x, -0)) x = 0; const s = String(x); return /[.eE]/.test(s) ? s : s + '.'; };
     const GA = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_$';
     const gid = () => { let s = GA[Math.floor(Math.random() * 4)]; for (let i = 1; i < 22; i++) s += GA[Math.floor(Math.random() * 64)]; return `'${s}'`; };
@@ -1174,19 +1189,19 @@ const I18N = (() => {
     }
     if (elems.length) E(`IFCRELCONTAINEDINSPATIALSTRUCTURE(${gid()},$,$,$,(${elems.join(',')}),${site})`);
 
-    const now = new Date().toISOString().slice(0, 19);
-    return ['ISO-10303-21;', 'HEADER;', "FILE_DESCRIPTION(('ViewDefinition [ReferenceView_V1.2]'),'2;1');",
-      `FILE_NAME('site.ifc','${now}',(''),(''),'Solarplot','Solarplot','');`, "FILE_SCHEMA(('IFC4'));", 'ENDSEC;', 'DATA;',
-      ...L, 'ENDSEC;', 'END-ISO-10303-21;'].join('\n') + '\n';
+    L.line('ENDSEC;'); L.line('END-ISO-10303-21;');
+    return L.done();
   }
 
   // ---------- Rhino .3dm (needs the rhino3dm library, passed in as `rh`) ----------
   function toRhino(rh, m, opt, earcut) {
-    const doc = new rh.File3dm();
+    const doc = new rh.File3dm(), objs = doc.objects();
     try { const s = doc.settings(); s.modelUnitSystem = rh.UnitSystem.Meters; } catch (e) { }
     const L = {}, col = (r, g, b) => ({ r, g, b, a: 255 });
     const layer = (name, c) => L[name] ?? (L[name] = doc.layers().addLayer(name, c));
     const attr = (ly, name) => { const a = new rh.ObjectAttributes(); a.layerIndex = layer(...ly); if (name) a.name = name; return a; };
+    // the library's own memory is limited and never freed by itself, so each piece is released once it is in the file
+    const put = (kind, geo, ly, name) => { const a = attr(ly, name); objs[kind](geo, a); a.delete(); if (geo.delete) geo.delete(); };
     const LY = {
       terrain: ['Terrain', col(205, 200, 188)], bld: ['Buildings', col(232, 238, 243)], plan: ['Plan - building footprints', col(27, 36, 71)],
       major: ['Streets - major', col(150, 150, 150)], minor: ['Streets - minor', col(175, 175, 175)], path: ['Paths', col(210, 205, 195)],
@@ -1199,13 +1214,13 @@ const I18N = (() => {
       const ms = new rh.Mesh(), V = ms.vertices(), F = ms.faces();
       for (const v of verts) V.add(v[0], v[1], v[2]);
       for (const f of faces) F.addTriFace(f[0], f[1], f[2]);
-      ms.normals().computeNormals(); ms.compact(); return ms;
+      const N = ms.normals(); N.computeNormals(); ms.compact(); for (const x of [V, F, N]) x.delete(); return ms;
     };
-    const addMesh = (verts, faces, ly, name) => { if (faces.length) doc.objects().addMesh(mesh(verts, faces), attr(ly, name)); };
+    const addMesh = (verts, faces, ly, name) => { if (faces.length) put('addMesh', mesh(verts, faces), ly, name); };
     const pline = (pts, ly, closed, z) => {
       const p = pts.map(q => [q[0], q[1], typeof z === 'function' ? z(q) : (z || 0)]);
       if (closed) p.push(p[0]);
-      if (p.length > 1) doc.objects().addPolyline(p, attr(ly));
+      if (p.length > 1) put('addPolyline', p, ly);
     };
     // terrain
     if (m.terrain) addMesh(m.terrain.v, m.terrain.f, LY.terrain, 'Terrain');
@@ -1247,13 +1262,13 @@ const I18N = (() => {
     for (const t of m.trees) {
       const M = treeMesh(t), nm = `${treeName(t)} [${t.source}]`;
       addMesh(M.v, M.f, LY.tree, nm);
-      doc.objects().addPoint([t.x, t.y, 0], attr(LY.treeP, nm));
+      put('addPoint', [t.x, t.y, 0], LY.treeP, nm);
       pline(Array.from({ length: 24 }, (_, i) => [t.x + t.crown / 2 * Math.cos(i * Math.PI / 12), t.y + t.crown / 2 * Math.sin(i * Math.PI / 12)]), LY.treeP, true, 0);
     }
     // contours + boundary
     for (const c of m.contours) pline(c.pts, (Math.round(c.level / (opt.contourInterval || 2)) % 5 === 0) ? LY.contM : LY.cont, false, c.z);
     pline(m.clip, LY.bnd, true, 0);
-    const line3 = (pts, ly) => doc.objects().addPolyline(pts, attr(ly));
+    const line3 = (pts, ly) => put('addPolyline', pts, ly);
     if (m.north) {
       const N = m.north; pline(N.left, LY.north, true, 0); addMesh(N.right.map(q => [...q, 0]), [[0, 1, 2]], LY.north, 'North arrow');
       for (const l of strokes(N.label)) line3(l, LY.north);
@@ -1262,10 +1277,13 @@ const I18N = (() => {
       for (const l of m.sun.lines) line3(l.pts, l.main ? LY.sun : LY.sunH);
       for (const l of m.sun.labels.flatMap(strokes)) line3(l, LY.sun);
     }
-    return doc.toByteArray();
+    const bytes = doc.toByteArray(); doc.delete();
+    // past about 250 MB the library returns a broken file, without the end mark every .3dm has
+    if (new DataView(bytes.buffer, bytes.byteOffset, bytes.length).getUint32(bytes.length - 20, true) !== 0x7fff) throw new RangeError('3dm too big');
+    return [bytes];
   }
 
-  root.SiteCore = { boundary, insideK, selfCrosses, area, bboxAround, bboxRotated, bboxOf, projector, overpassQuery, extract, buildModel, toDXF, toOBJ, toIFC, toRhino, gridAt, clipPoly, clipLine, assemble };
+  root.SiteCore = { boundary, insideK, selfCrosses, area, bboxAround, bboxRotated, bboxOf, projector, overpassQuery, extract, buildModel, toDXF, toOBJ, toIFC, toRhino, gridAt, gridStep, clipPoly, clipLine, assemble };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -1276,7 +1294,7 @@ const C = window.SiteCore, $ = id => document.getElementById(id), tr = I18N.tr;
 const say = m => typeof m === 'function' ? m() : tr(m);
 const fail = m => Object.assign(new Error(say(m)), { say: m });
 const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
-const MAX_SIDE = 3000;
+const MAX_SIDE = 15000;
 let model = null, opts = null, fileBase = '';
 
 // ---- map ----
@@ -1434,14 +1452,14 @@ function currentSite() {
   return { shape: s, b, W, H, angle, lat: c.lat, lon: c.lng };
 }
 
-const PRESETS = { rect: [[500, 500], [800, 800], [1000, 600], [1500, 1000], [2000, 2000]], circle: [[400], [800], [1200], [2000]], draw: [] };
+const PRESETS = { rect: [[500, 500], [800, 800], [1000, 600], [1500, 1000], [2000, 2000], [5000, 5000], [10000, 10000], [15000, 15000]], circle: [[400], [800], [1200], [2000], [5000], [10000], [15000]], draw: [] };
 function drawPresets() {
   const s = shape();
   $('presets').innerHTML = PRESETS[s].map(v => `<button type="button" data-v="${v.join(',')}">${s === 'circle' ? '⌀ ' + v[0] : v.join(' × ')}</button>`).join('');
 }
 $('presets').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  const [a, c] = b.dataset.v.split(',').map(Number); $('w').value = a; if (c) $('h').value = c; drawBox(); remember();
+  const [a, c] = b.dataset.v.split(',').map(Number); $('w').value = a; if (c) $('h').value = c; fitShape(true); drawBox(); remember();
 });
 const dot = (cls, size, text = '') => L.divIcon({ className: 'vtx ' + cls, iconSize: [size, size], html: text });
 const turnHandle = L.marker([0, 0], { icon: dot('turnh', 26, '↻'), draggable: true, keyboard: false, zIndexOffset: 1000 });
@@ -1452,6 +1470,12 @@ turnHandle.on('dragstart', () => { turning = true; }).on('dragend', () => { turn
 });
 function setAngle(a) { $('ang').value = $('angr').value = a; }
 
+// zoom out until the shape fits the map. `both`: also zoom in when it would be tiny
+function fitShape(both) {
+  const b = currentSite().b; if (!b) return;
+  const z = map.getBoundsZoom([[b.s, b.w], [b.n, b.e]]), now = map.getZoom();
+  if (z < now || both && z > now + 1) map.setZoom(Math.min(z, 17), { animate: false });
+}
 function drawBox() {
   const t = currentSite(), s = t.shape, c = s === 'draw' && t.b ? L.latLng(t.lat, t.lon) : map.getCenter();
   outlineL.remove(); circ.remove();
@@ -1522,6 +1546,7 @@ for (const id of ['sh_rect', 'sh_circle', 'sh_draw']) $(id).addEventListener('ch
 $('angr').addEventListener('input', () => { $('ang').value = $('angr').value; drawBox(); });
 $('ang').addEventListener('input', () => { $('angr').value = clampA($('ang').value); drawBox(); });
 map.on('move zoomend', drawBox); $('w').addEventListener('input', drawBox); $('h').addEventListener('input', drawBox);
+for (const id of ['w', 'h']) $(id).addEventListener('change', () => fitShape());
 
 // ---- settings as text: the share link and the remembered settings use the same form ----
 const LAYER_KEYS = { b: 'buildings', r: 'roads', x: 'rail', w: 'water', g: 'green', t: 'trees', m: 'terrain', c: 'contours', n: 'north', s: 'sun' };
@@ -1565,8 +1590,7 @@ function remember() {
 }
 function openLink() {          // on a small screen, zoom out until the shared shape fits
   if (!Settings.apply(location.hash.slice(1))) return false;
-  const b = currentSite().b;
-  if (b) { const z = map.getBoundsZoom([[b.s, b.w], [b.n, b.e]]); if (z < map.getZoom()) map.setZoom(z, { animate: false }); }
+  fitShape();
   return true;
 }
 $('share').addEventListener('click', async () => {
@@ -1583,7 +1607,7 @@ let pin = null;
 let smsgNow = '', statusNow = '';
 function smsg(m, err) { smsgNow = m; $('smsg').textContent = say(m); $('smsg').className = 'smsg' + (err ? ' err' : ''); }
 function goTo(lat, lon, note) {
-  map.setView([lat, lon], Math.max(map.getZoom(), 16));
+  map.setView([lat, lon], Math.max(map.getZoom(), 16)); if (shape() !== 'draw') fitShape();
   if (pin) pin.remove();
   pin = L.circleMarker([lat, lon], { radius: 6, color: '#fff', weight: 2, fillColor: '#2C3B73', fillOpacity: 1, interactive: false }).addTo(map);
   smsg(() => (note ? tr(note) + ' ' : '') + tr('Centred on {0}.', `${lat.toFixed(6)}, ${lon.toFixed(6)} (${Coords.dms(lat, 'lat')} ${Coords.dms(lon, 'lon')})`));
@@ -1607,7 +1631,7 @@ $('sform').addEventListener('submit', async e => {
     const j = await r.json();
     if (!j.length) return smsg('Place not found. Try a different spelling, or use Coordinates.', true);
     if (pin) { pin.remove(); pin = null; }
-    map.setView([+j[0].lat, +j[0].lon], 16); smsg(j[0].display_name || '');
+    map.setView([+j[0].lat, +j[0].lon], 16); if (shape() !== 'draw') fitShape(); smsg(j[0].display_name || '');
   } catch (err) { smsg('Search failed. Check your connection.', true); }
 });
 $('cform').addEventListener('submit', e => {
@@ -1650,15 +1674,15 @@ async function readOverpass(r) {
   }
   const j = JSON.parse(t);
   if (!Array.isArray(j.elements)) throw new Error('no data in reply');
-  if (j.remark && /error|timeout|out of memory/i.test(j.remark) && !j.elements.length) throw new Error(j.remark.slice(0, 80));
+  if (j.remark && /error|timeout|out of memory/i.test(j.remark)) throw new Error(j.remark.slice(0, 80));
   return j;
 }
-async function fetchOSM(query) {
+async function fetchOSM(query, wait) {
   let lastErr;
   for (let round = 0; round < 3; round++) {
     if (round) { status(() => tr('All servers busy, retrying in {0} s…', round * 5)); await new Promise(r => setTimeout(r, round * 5000)); }
     for (const url of OVERPASS) {
-      const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 90000);
+      const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), wait);
       try {
         status(() => tr('Asking OpenStreetMap ({0})…', new URL(url).host));
         const r = await fetch(url, { method: 'POST', body: query, signal: ctl.signal });
@@ -1777,6 +1801,8 @@ function loadScript(url, msg = 'Could not load a drawing library. Check your con
   }));
 }
 
+const tooHeavy = e => (e instanceof RangeError || e instanceof WebAssembly.RuntimeError || /memory|allocat|abort/i.test(e.message || e)) && 'This model is too heavy for this device. Turn off some layers or pick a smaller area.';
+
 // ---- main ----
 $('go').addEventListener('click', async () => {
   if (shape() === 'draw' && !drawn.closed) finishDrawing();
@@ -1794,7 +1820,7 @@ $('go').addEventListener('click', async () => {
   try {
     if (site.shape === 'draw') { await loadScript('https://cdn.jsdelivr.net/npm/clipper-lib@6.4.2/clipper.min.js'); opts.clipper = ClipperLib; }
     let json = { elements: [] };
-    if (Object.values(L_).some(Boolean)) { json = await fetchOSM(C.overpassQuery(b, L_)); }
+    if (Object.values(L_).some(Boolean)) { json = await fetchOSM(C.overpassQuery(b, L_), Math.max(W, H) > 3000 ? 300000 : 90000); }
     if (L_.trees) {
       prog(0.55); status('Checking official tree registers…');
       const o = await officialTrees(b); opts.officialTrees = o.trees; opts.treeCredits = o.credits; opts.treesFailed = o.failed;
@@ -1809,14 +1835,14 @@ $('go').addEventListener('click', async () => {
     status('Building model…'); await new Promise(r => setTimeout(r, 30));
     model = C.buildModel(json, b, opts, sampler, earcut); fileBase = `solarplot_${site.lat.toFixed(5)}_${site.lon.toFixed(5)}_${size}`;
     prog(1); showResult(); status('Ready. Download below.');
-  } catch (e) { status(e.say || e.message, true); prog(0); }
+  } catch (e) { status(e.say || tooHeavy(e) || e.message, true); prog(0); }
   $('go').disabled = false;
 });
 
 function drawStats() {
   const s = model.stats, G = model.grid, cells = [['Buildings', s.buildings], ['Street lines', s.roads], ['Rail lines', s.rails], ['Water', s.water], ['Green areas', s.green], ['Contours', s.contours]];
   if (opts.trees) cells.push(['Trees', s.trees]);
-  const tn = [], terrain = G ? tr('{0} pts, {1} m a.s.l.', `${G.nx}×${G.ny}`, `${G.min.toFixed(1)}–${G.max.toFixed(1)}`) : tr('off');
+  const tn = [], terrain = G ? tr('{0} pts, one every {2} m, {1} m a.s.l.', `${G.nx}×${G.ny}`, `${G.min.toFixed(1)}–${G.max.toFixed(1)}`, Math.round(G.sx)) : tr('off');
   if (opts.trees) {
     tn.push(tr('Trees: {0} from official registers, {1} from OpenStreetMap.', s.treesOfficial, s.trees - s.treesOfficial));
     if (s.treesHidden) tn.push(tr('{0} more are small or have no recorded size. Choose "All mapped trees" to add them.', s.treesHidden));
@@ -1841,9 +1867,11 @@ function drawPreview() {
   for (const r of model.roads) { g.strokeStyle = r.cls === 'path' ? '#dcdcd6' : '#e9e7e1'; g.lineWidth = Math.max(1, r.width * k); path(r.pts); g.stroke(); }
   g.strokeStyle = '#555'; g.lineWidth = Math.max(1, 1.2 * devicePixelRatio); g.setLineDash([4, 3]); for (const r of model.rails) { path(r.pts); g.stroke(); } g.setLineDash([]);
   g.fillStyle = '#1B2447'; for (const b of model.buildings) { g.beginPath(); for (const r of [b.outer, ...b.holes]) r.forEach((p, i) => { const q = T(p); i ? g.lineTo(...q) : g.moveTo(...q); }); g.closePath(); g.fill('evenodd'); }
+  const far = Math.min(1, 3000 / Math.max(model.W, model.H));      // smaller dots on large areas, so trees don't hide the buildings
   g.lineWidth = devicePixelRatio; for (const t of model.trees) {
-    const [x, y] = T([t.x, t.y]); g.beginPath(); g.arc(x, y, Math.max(1.5 * devicePixelRatio, t.crown / 2 * k), 0, 7);
-    g.fillStyle = 'rgba(78,138,70,.55)'; g.fill(); g.strokeStyle = t.official ? '#1f5a22' : 'rgba(31,90,34,.35)'; g.stroke();
+    const [x, y] = T([t.x, t.y]); g.beginPath(); g.arc(x, y, Math.max(1.5 * far * devicePixelRatio, t.crown / 2 * k), 0, 7);
+    g.fillStyle = 'rgba(78,138,70,.55)'; g.fill(); if (far < 1) continue;
+    g.strokeStyle = t.official ? '#1f5a22' : 'rgba(31,90,34,.35)'; g.stroke();
   }
   g.restore(); g.strokeStyle = '#4A6AA8'; g.lineWidth = 2 * devicePixelRatio; path(model.clip, true); g.stroke();
   if (model.north) {
@@ -1854,10 +1882,10 @@ function drawPreview() {
   }
 }
 
-function save(text, ext) {
-  const url = URL.createObjectURL(new Blob([text], { type: 'application/octet-stream' }));
+function save(parts, ext) {
+  const url = URL.createObjectURL(new Blob(parts, { type: 'application/octet-stream' }));
   const a = document.createElement('a'); a.href = url; a.download = `${fileBase}.${ext}`; document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
   try { window.goatcounter && window.goatcounter.count({ path: 'download-' + ext, title: ext.toUpperCase() + ' download', event: true }); } catch (e) { }
 }
 const pause = () => new Promise(r => setTimeout(r, 20));
@@ -1868,7 +1896,7 @@ const FORMATS = {
 const DL = ['zip', 'dxf', 'obj', 'ifc', 'r3dm'];
 async function download(work) {     // one at a time
   for (const id of DL) $(id).disabled = true;
-  try { await work(); } catch (e) { status(e.say || e.message, true); }
+  try { await work(); } catch (e) { console.warn(e); status(e.say || tooHeavy(e) || e.message, true); }
   for (const id of DL) $(id).disabled = false;
 }
 for (const ext in FORMATS) $(ext === '3dm' ? 'r3dm' : ext).addEventListener('click', () => download(async () => {
@@ -1878,15 +1906,17 @@ for (const ext in FORMATS) $(ext === '3dm' ? 'r3dm' : ext).addEventListener('cli
 }));
 $('zip').addEventListener('click', () => download(async () => {
   await loadScript('https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js');
-  const files = {}; let no3dm = false;
-  for (const ext in FORMATS) {
+  const out = [], zip = new fflate.Zip(); let no3dm = '';
+  const packed = new Promise((res, rej) => { zip.ondata = (e, d, last) => { if (e) return rej(e); out.push(d); if (last) res(); }; });
+  packed.catch(() => { });
+  for (const ext in FORMATS) {       // each file is packed in the background while the next one is written
     status(() => tr('Writing {0}…', ext.toUpperCase())); await pause();
-    let d; try { d = await FORMATS[ext](); } catch (e) { if (ext !== '3dm') throw e; console.warn(e); no3dm = true; continue; }
-    files[`${fileBase}.${ext}`] = typeof d === 'string' ? new TextEncoder().encode(d) : d;
+    let d; try { d = await FORMATS[ext](); } catch (e) { if (ext !== '3dm') throw e; console.warn(e); no3dm = tooHeavy(e) ? 'ZIP saved without 3DM, because this area is too big for that format.' : 'ZIP saved without 3DM, because the Rhino library could not load.'; continue; }
+    const f = new fflate.AsyncZipDeflate(`${fileBase}.${ext}`, { level: 6 }); zip.add(f);
+    d.forEach((c, i) => f.push(c, i === d.length - 1));
   }
-  status('Packing the ZIP…'); await pause();
-  const out = await new Promise((res, rej) => fflate.zip(files, { level: 6 }, (e, d) => e ? rej(e) : res(d)));
-  save(out, 'zip'); status(no3dm ? 'ZIP saved without 3DM, because the Rhino library could not load.' : () => tr('{0} saved.', 'ZIP'), no3dm);
+  zip.end(); status('Packing the ZIP…'); await packed;
+  save(out, 'zip'); status(no3dm || (() => tr('{0} saved.', 'ZIP')), !!no3dm);
 }));
 function relabel() {
   drawBox(); $('smsg').textContent = say(smsgNow); $('status').textContent = say(statusNow); $('shareMsg').textContent = say(shareNow);

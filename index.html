@@ -132,14 +132,30 @@ details p{font-size:13px;color:var(--mute);margin:6px 0}
 #pWait button{margin-top:10px;min-height:38px;padding:6px 16px;font-size:14px;pointer-events:auto}
 #sheet.busy{opacity:.6;pointer-events:none}
 #printOpen{position:absolute;z-index:500;left:14px;bottom:24px;background:var(--deep);color:#fff;font-size:14px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+#sectOpen{position:absolute;z-index:500;left:14px;bottom:24px;background:#fff;border:1px solid var(--acc);font-size:14px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+#sect{position:absolute;z-index:900;left:0;right:0;bottom:0;height:min(48%,440px);background:#fff;border-top:1px solid var(--line);box-shadow:0 -2px 14px rgba(27,36,71,.15);display:flex;flex-direction:column;gap:6px;padding:10px 14px}
+#sect h2{font-size:17px;font-weight:400;color:var(--ink);margin:0;flex:1 1 auto}
+#sect .bar2{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:13px}
+#sect .bar2>label:not(.ck){display:flex;align-items:center;gap:6px;color:var(--mute)}
+#sect select{width:auto;padding:4px 6px;font-size:14px}
+#sect label.ck{padding:0;gap:6px}
+#sect button{min-height:34px;padding:5px 12px;font-size:14px}
+#sect button.main{width:auto}
+#sect .smsg{margin:0}
+#sCv{flex:1 1 0;min-height:0;width:100%;touch-action:none;cursor:crosshair}
+body.sectioning #map{bottom:min(48%,440px)}
+body.sectioning :is(#sectOpen,#printOpen,.size,.hint){display:none}
+.vtx.end{background:var(--deep);border-color:#fff;color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.4);cursor:grab;font:500 14px/23px system-ui,sans-serif;text-align:center}
+.vtx.end i{position:absolute;left:50%;top:50%;width:0;height:0}
+.vtx.end i::before{content:"";position:absolute;left:-7px;top:-26px;border:7px solid transparent;border-top:0;border-bottom:10px solid var(--deep);filter:drop-shadow(0 0 1px #fff)}
 body.printing{grid-template-columns:1fr 330px}
 body.printing aside:not(.print),body.printing .phead h2{display:none}
 @media(max-height:780px),(max-width:760px){.print{padding:10px 18px;gap:8px}.pbody,#pTurn{gap:6px}.print button{min-height:32px;padding:4px 12px}.print .presets button{min-height:26px}.print .seg{padding:2px}.print .seg span{padding:4px 6px}.print input[type=number]{padding:3px 8px}.ticks label.ck{padding:2px 0}}
 @media(max-height:690px),(max-width:760px){#pHint{display:none}}
 @media(min-width:1201px){body:not(.printing){grid-template-columns:360px 1fr 300px}#printOpen{display:none}}
-@media(max-width:1200px){body:not(.printing) .print{display:none}}
+@media(max-width:1200px){body:not(.printing) .print{display:none}#sectOpen{bottom:76px}}
 @media(max-width:1600px){.hint{top:64px}}
-@media(max-width:760px){body,body.printing{grid-template-columns:1fr;grid-template-rows:55vh auto}.mapwrap{order:-1}aside{border:0}.hint{white-space:normal;width:max-content;max-width:calc(100% - 112px);top:64px;text-align:center;border-radius:16px}#printOpen{bottom:84px}body.printing{grid-template-rows:38vh auto}}
+@media(max-width:760px){body,body.printing{grid-template-columns:1fr;grid-template-rows:55vh auto}.mapwrap{order:-1}aside{border:0}.hint{white-space:normal;width:max-content;max-width:calc(100% - 112px);top:64px;text-align:center;border-radius:16px}#printOpen{bottom:84px}#sectOpen{bottom:136px}body.printing{grid-template-rows:38vh auto}body.sectioning:not(.printing){grid-template-rows:94vh auto}#sect{height:54%}body.sectioning #map{bottom:54%}#sect{padding:8px 10px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -288,6 +304,25 @@ body.printing aside:not(.print),body.printing .phead h2{display:none}
   </div>
   <div class="size" id="sizeLbl" role="button" tabindex="0" title="Click to copy the centre coordinates" data-ia="title"></div>
   <button type="button" id="printOpen" data-i="pTitle">Print to scale (PDF)</button>
+  <button type="button" id="sectOpen" data-i="sTitle">Terrain section</button>
+  <div id="sect" role="region" aria-labelledby="sectT" hidden>
+    <div class="bar2">
+      <h2 id="sectT" data-i="sTitle">Terrain section</h2>
+      <button type="button" id="sFlip" data-i="sFlip">Look the other way</button>
+      <button type="button" class="main" id="sGo" data-i="pGo">Save PDF</button>
+      <button type="button" id="sClose" data-i="close">Close</button>
+    </div>
+    <div class="bar2">
+      <label><span data-i="sPaper">Paper</span><select id="sPaper"><option>A0</option><option>A1</option><option>A2</option><option selected>A3</option><option>A4</option></select></label>
+      <label><span data-i="pScaleL">Scale</span><select id="sScale"></select></label>
+      <label><span data-i="sTall">Heights</span><select id="sTall"><option value="1" selected>× 1</option><option value="2">× 2</option><option value="5">× 5</option><option value="10">× 10</option></select></label>
+      <label class="ck"><input type="checkbox" id="sBld" checked> <span data-i="sBld">Buildings</span></label>
+      <label class="ck"><input type="checkbox" id="sBack" checked> <span data-i="sBack">View behind (100 m)</span></label>
+    </div>
+    <canvas id="sCv" role="img" aria-label="Terrain section from A to B" data-ia="aria-label"></canvas>
+    <div id="sInfo" class="smsg"></div>
+    <div id="sMsg" class="smsg" role="status" aria-live="polite"></div>
+  </div>
   <div id="stage" hidden><canvas id="sheet" tabindex="0" aria-label="Sheet of paper. Drag the map to move it, or use the arrow keys." data-ia="aria-label"></canvas>
     <div id="pWait" hidden><b id="pWaitT"></b><small id="pWaitS"></small><button type="button" id="pRetry" data-i="pRetry" hidden>Try again</button></div>
   </div>
@@ -375,6 +410,7 @@ const I18N = (() => {
     pRetry: 'ხელახლა ცდა', pTitle: 'მასშტაბში ბეჭდვა (PDF)', pPort: 'შვეული', pLand: 'თარაზული', pScaleL: 'მასშტაბი', pBoth: 'ორივე (2 გვ.)', pNames: 'ქუჩები', pBar: 'სახაზავი', pNorth: 'ჩრდილოეთი', pText: 'ინფორმაცია',
     pShape: 'ფიგურა', pPlace: 'ფურცელზე განთავსება', pMove: 'გადასატანად გადაათრიეთ რუკა, მოსაბრუნებლად ↻, მოსაჭრელად კი გვერდები ან კუთხეები.', pW: 'ზომა, მმ', pFull: 'სრულად', pAngle: 'მობრუნ. °',
     pReset: 'ცენტრში', pGo: 'PDF-ის შენახვა', pBack: '← რუკაზე დაბრუნება',
+    sTitle: 'რელიეფის ჭრილი', sFlip: 'მეორე მხარეს ხედვა', sPaper: 'ქაღალდი', sTall: 'სიმაღლე', sBld: 'შენობები', sBack: 'ხედი ჭრილს მიღმა (100 მ)',
     cfTitle: 'დამპატიჟეთ ყავაზე', cfText: 'თუ Solarplot-მა ფული დაგიზოგათ, შეგიძლიათ Revolut-ით მცირე თანხა გამომიგზავნოთ. დაასკანერეთ ტელეფონით ან გახსენით ბმული.', cfIban: 'ან გადმორიცხეთ ქართულ საბანკო ანგარიშზე. დასაკოპირებლად დააჭირეთ IBAN-ს:', bankTbc: 'თიბისი ბანკი', bankBog: 'საქართველოს ბანკი', close: 'დახურვა'
   };
   const KA = {
@@ -403,6 +439,15 @@ const I18N = (() => {
     'Loading the map… {0} s': 'რუკა იტვირთება… {0} წმ', 'The map did not load': 'რუკა ვერ ჩაიტვირთა', 'It comes from free servers that can be slow when busy.': 'რუკა უფასო სერვერებიდან მოდის და დატვირთვისას შეიძლება ნელი იყოს.',
     'Drawing the map…': 'რუკა იხაზება…', 'Loading satellite photos… {0}%': 'სატელიტური ფოტოები იტვირთება… {0}%', 'Some satellite photos could not load. Check your connection and try again.': 'ზოგი სატელიტური ფოტო ვერ ჩაიტვირთა. შეამოწმეთ ინტერნეტკავშირი და სცადეთ ხელახლა.',
     'The map has not loaded yet. Try again in a moment.': 'რუკა ჯერ არ ჩაიტვირთა. სცადეთ ცოტა ხანში.', 'Saved. Print at 100%, not "fit to page".': 'შენახულია. დაბეჭდეთ 100%-ით, მორგების გარეშე.',
+    // section
+    'Terrain section from A to B': 'რელიეფის ჭრილი A-დან B-მდე', 'Terrain section A–B': 'რელიეფის ჭრილი A–B', 'Drag A, B or the middle point to move the section': 'ჭრილის გადასატანად გადაათრიეთ A, B ან შუა წერტილი',
+    '{0} m long, {1} to {2} m above sea level, A to B {3} m': 'სიგრძე {0} მ, ზღვის დონიდან {1}–{2} მ, A-დან B-მდე {3} მ', '{0} m from A · {1} m above sea level': 'A-დან {0} მ · ზღვის დონიდან {1} მ',
+    'Heights drawn {0} times taller': 'სიმაღლე გაზრდილია {0}-ჯერ', 'Loading buildings…': 'შენობები იტვირთება…',
+    'Terrain could not load. Check your connection, then move the line a little.': 'რელიეფი ვერ ჩაიტვირთა. შეამოწმეთ ინტერნეტკავშირი და ოდნავ გადასწიეთ ხაზი.',
+    'Buildings could not load, so only the terrain is shown. Untick and tick Buildings to try again.': 'შენობები ვერ ჩაიტვირთა, ამიტომ ჩანს მხოლოდ რელიეფი. ხელახლა საცდელად მოხსენით და ისევ მონიშნეთ „შენობები“.',
+    'The line must be between {0} and {1} m long.': 'ხაზის სიგრძე {0}-დან {1} მ-მდე უნდა იყოს.',
+    'Looking north': 'ხედი ჩრდილოეთისკენ', 'Looking north-east': 'ხედი ჩრდილო-აღმოსავლეთისკენ', 'Looking east': 'ხედი აღმოსავლეთისკენ', 'Looking south-east': 'ხედი სამხრეთ-აღმოსავლეთისკენ',
+    'Looking south': 'ხედი სამხრეთისკენ', 'Looking south-west': 'ხედი სამხრეთ-დასავლეთისკენ', 'Looking west': 'ხედი დასავლეთისკენ', 'Looking north-west': 'ხედი ჩრდილო-დასავლეთისკენ',
     // coordinates
     'Use degrees, or degrees minutes seconds.': 'გამოიყენეთ გრადუსები, ან გრადუსები, წუთები და წამები.',
     'Minutes and seconds must be below 60.': 'წუთები და წამები 60-ზე ნაკლები უნდა იყოს.',
@@ -1945,7 +1990,7 @@ $('go').addEventListener('click', async () => {
   opts = {
     shape: site.shape, angle: site.angle, width: site.W, height: site.H, ring: site.ring, north: $('l_north').checked, sun: $('l_sun').checked, contours: $('l_contours').checked, contourInterval: +$('ci').value, defaultHeight: +$('dh').value || 9, levelHeight: 3.2,
     terrainStep: +$('ts').value, seaLevel: $('zm').value === 'sea', terrainMesh: $('l_terrain').checked, roads3d: true,
-    trees: L_.trees, treeMode: $('tm').value, officialTrees: [], treeCredits: [], treesFailed: []
+    withBuildings: L_.buildings, trees: L_.trees, treeMode: $('tm').value, officialTrees: [], treeCredits: [], treesFailed: []
   };
   const size = site.shape === 'draw' ? `plot${Math.round(site.area)}m2` : site.shape === 'circle' ? `d${Math.round(site.W)}m` : `${Math.round(site.W)}x${Math.round(site.H)}m${site.angle ? '_turned' + site.angle : ''}`;
   $('go').disabled = true; $('result').hidden = true; prog(0.05);
@@ -2187,15 +2232,16 @@ const Print = (() => {
   }
 
   // ---- the strip under the map: scale, scale bar, credits, north arrow. `to` is the screen or the PDF ----
+  function scaleBar(to, k, bx, y) {
+    let len = 1; for (let p = 1; p < 1e6; p *= 10) for (const n of [1, 2, 5]) if (n * p * k <= 50) len = n * p;
+    const w = len * k, unit = len >= 1000 ? 'km' : 'm', num = l => unit === 'km' ? l / 1000 : l;
+    for (let i = 0; i < 4; i++) to.poly([[bx + w * i / 4, y + 0.4], [bx + w * (i + 1) / 4, y + 0.4], [bx + w * (i + 1) / 4, y + 1.9], [bx + w * i / 4, y + 1.9]], i % 2 ? '#FFFFFF' : INK, INK, 0.15);
+    for (const [q, t] of [[0, '0'], [w / 2, String(num(len / 2))], [w, num(len) + ' ' + unit]]) to.text({ t, x: bx + q, y: y + 4, size: 2.2, align: 'center' });
+  }
   function strip(to, S, v, kind) {
-    const y = S.h - MARGIN - STRIP + 2, x = MARGIN, big = `1:${S.s}`; let len = 1;
-    for (let p = 1; p < 1e6; p *= 10) for (const n of [1, 2, 5]) if (n * p * S.k <= 50) len = n * p;
+    const y = S.h - MARGIN - STRIP + 2, x = MARGIN, big = `1:${S.s}`;
     to.text({ t: big, x, y: y + 3, size: 5, weight: 500 }); if ($('pText').checked) to.text({ t: picked('paper'), x: x + textWidth(big, 5, 500) + 2.5, y: y + 3.3, size: 3.4 });
-    const bx = x + 46, w = len * S.k, unit = len >= 1000 ? 'km' : 'm', num = l => unit === 'km' ? l / 1000 : l;
-    if ($('pBar').checked) {
-      for (let i = 0; i < 4; i++) to.poly([[bx + w * i / 4, y + 0.4], [bx + w * (i + 1) / 4, y + 0.4], [bx + w * (i + 1) / 4, y + 1.9], [bx + w * i / 4, y + 1.9]], i % 2 ? '#FFFFFF' : INK, INK, 0.15);
-      for (const [q, t] of [[0, '0'], [w / 2, String(num(len / 2))], [w, num(len) + ' ' + unit]]) to.text({ t, x: bx + q, y: y + 4, size: 2.2, align: 'center' });
-    }
+    if ($('pBar').checked) scaleBar(to, S.k, x + 46, y);
     // the data credit always stays: the OpenStreetMap and Esri terms require it on the map itself or next to it
     to.text({ t: kind === 'sat' ? SAT_CREDIT : OSM_CREDIT, x, y: y + 7.6, size: 1.9 });
     if ($('pText').checked) to.text({ t: `${v.lat.toFixed(5)}, ${v.lon.toFixed(5)} · solaradwg.github.io/solarplot`, x, y: y + 10.2, size: 1.9 });
@@ -2208,6 +2254,7 @@ const Print = (() => {
   function screenTo(g, q) {      // mm to pixels
     return {
       poly(p, fill, line, w) { g.beginPath(); p.forEach((c, i) => i ? g.lineTo(c[0] * q, c[1] * q) : g.moveTo(c[0] * q, c[1] * q)); g.closePath(); if (fill) { g.fillStyle = fill; g.fill(); } if (line) { g.strokeStyle = line; g.lineWidth = w * q; g.stroke(); } },
+      line(p, col, w) { g.beginPath(); p.forEach((c, i) => i ? g.lineTo(c[0] * q, c[1] * q) : g.moveTo(c[0] * q, c[1] * q)); g.strokeStyle = col; g.lineWidth = w * q; g.lineJoin = 'round'; g.stroke(); },
       text(o) {
         g.save(); g.translate(o.x * q, o.y * q); g.rotate(o.angle || 0); g.font = `${o.weight || 400} ${o.size * q}px ${FONT}`; g.textAlign = o.align || 'left'; g.textBaseline = 'middle';
         if (o.halo) { g.strokeStyle = '#FFFFFF'; g.lineWidth = o.size * q * 0.28; g.lineJoin = 'round'; g.strokeText(o.t, 0, 0); }
@@ -2335,11 +2382,12 @@ const Print = (() => {
     };
     return F;
   }
-  const outline = p => p.map((c, i) => N(c[0]) + ' ' + N(c[1]) + (i ? ' l' : ' m')).join('\n') + ' h\n';
+  const trail = p => p.map((c, i) => N(c[0]) + ' ' + N(c[1]) + (i ? ' l' : ' m')).join('\n'), outline = p => trail(p) + ' h\n';
   function pdfTo(F, page) {      // text is placed as small sharp pictures, so every alphabet works without embedding fonts
     const made = new Map(), D = 16;       // pixels per mm, about 400 dpi
     return {
       poly(p, fill, line, w) { page.ops.push(`${fill ? RGB(fill) + ' rg ' : ''}${line ? RGB(line) + ' RG ' + N(w) + ' w ' : ''}\n${outline(p)}${fill && line ? 'B' : fill ? 'f' : 'S'}\n`); },
+      line(p, col, w) { page.ops.push(`${RGB(col)} RG ${N(w)} w 1 j\n${trail(p)} S\n`); },
       async text(o) {
         const k = [o.t, o.size, o.weight, o.halo].join('|');
         if (!made.has(k)) {
@@ -2356,9 +2404,15 @@ const Print = (() => {
       }
     };
   }
+  const PT = 72 / 25.4;
+  const newPage = h => ({ ops: [`${N(PT)} 0 0 ${N(-PT)} 0 ${N(h * PT)} cm\n`], images: new Set() });      // from here on in mm from the top left corner
+  async function endPage(F, page, w, h) {
+    const id = await F.stream('', bytes(page.ops.join('')));
+    F.pages.push(F.add(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${N(w * PT)} ${N(h * PT)}]/Contents ${id} 0 R/Resources<</XObject<<${[...page.images].map(i => `/I${i} ${i} 0 R`).join('')}>>>>>>`));
+  }
   async function pdfPage(F, S, v, kind) {
-    const page = { ops: [], images: new Set() }, f = S.f, P = placer(S, v), pt = 72 / 25.4, only = shapeOnly();
-    page.ops.push(`${N(pt)} 0 0 ${N(-pt)} 0 ${N(S.h * pt)} cm\nq ${N(f.x)} ${N(f.y)} ${N(f.w)} ${N(f.h)} re W n\n${only ? outline(shapeOn(P)) + 'W n\n' : ''}`);
+    const page = newPage(S.h), f = S.f, P = placer(S, v), only = shapeOnly();
+    page.ops.push(`q ${N(f.x)} ${N(f.y)} ${N(f.w)} ${N(f.h)} re W n\n${only ? outline(shapeOn(P)) + 'W n\n' : ''}`);
     if (kind === 'sat') {
       const big = Math.max(S.w, S.h) > 600, z = photoZoom(S, v, big ? 150 : 200), Q = Math.min(big ? 150 : 250, Math.max(100, photoDpi(S, v, z) * 1.3)) / 25.4, side = 1500 / Q;
       const part = only ? box(shapeOn(P)) : null, cols = Math.ceil(f.w / side), rows = Math.ceil(f.h / side); let n = 0;
@@ -2392,8 +2446,7 @@ const Print = (() => {
     if (only) { page.ops.push(`q ${N(f.x)} ${N(f.y)} ${N(f.w)} ${N(f.h)} re W n\n`); to.poly(shapeOn(P), null, INK, 0.35); page.ops.push('Q\n'); }
     to.poly(corners(f), null, INK, 0.25); strip(to, S, v, kind);
     for (const o of jobs) await sink.text(o);
-    const id = await F.stream('', bytes(page.ops.join('')));
-    F.pages.push(F.add(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${N(S.w * pt)} ${N(S.h * pt)}]/Contents ${id} 0 R/Resources<</XObject<<${[...page.images].map(i => `/I${i} ${i} 0 R`).join('')}>>>>>>`));
+    await endPage(F, page, S.w, S.h);
   }
   async function savePDF() {
     if (saving) return;
@@ -2484,6 +2537,227 @@ const Print = (() => {
   const relabel = () => { $('pStatus').textContent = say(note); document.querySelector('#pScales [data-s=fit]').textContent = tr('Fit shape'); info(); later(); waiting(); };
   I18N.onChange(relabel); relabel();
   window.addEventListener('hashchange', () => { if (open) show(false); });
+  return { PAPER, MARGIN, INK, OSM_CREDIT, perDegree, textWidth, scaleBar, screenTo, pdfFile, pdfTo, newPage, endPage };
+})();
+
+// ---- terrain section: the ground and buildings cut along a line A-B on the map, with its own PDF ----
+// d: metres along the line from A. o: metres behind it, to the left when walking from A to B, which is where the section looks.
+const Section = (() => {
+  const { PAPER, MARGIN, INK, perDegree, screenTo, textWidth } = Print;
+  const DEPTH = 100, LEAST = 20, SCALES = [50, 100, 200, 250, 500, 1000, 2000, 2500, 5000, 10000, 20000, 25000, 50000, 100000, 200000];
+  const cv = $('sCv');
+  let open = false, A = null, B = null, land = null, houses = null, coming = null, cut = null, wanted = 0, saving = false, landRun = 0, houseRun = 0, landOff = false, housesOff = false, asking = false, settle = 0, frame = 0, picture = null, note = '', noteErr = false, dragging = false;
+
+  // ---- the line on the map ----
+  const group = L.layerGroup(), casing = L.polyline([], { color: '#fff', weight: 6, opacity: 0.85, interactive: false }), axis = L.polyline([], { color: INK, weight: 2.5, dashArray: '16 5 3 5', interactive: false });
+  const spot = L.circleMarker([0, 0], { radius: 6, color: '#fff', weight: 2, fillColor: '#4A6AA8', fillOpacity: 1, interactive: false });
+  const handle = (cls, size, html) => L.marker([0, 0], { icon: dot(cls, size, html), draggable: true, keyboard: false, zIndexOffset: 2000 });
+  const hA = handle('end', 28, '<i></i>A'), hB = handle('end', 28, '<i></i>B'), hM = handle('turnh', 24, '✥');
+  for (const l of [casing, axis, hA, hB, hM]) group.addLayer(l);
+  const at = m => { const l = m.getLatLng(); return [l.lat, l.lng]; };
+  hA.on('drag', () => { A = at(hA); changed(); }); hB.on('drag', () => { B = at(hB); changed(); });
+  hM.on('drag', () => { const m = at(hM), y = (B[0] - A[0]) / 2, x = (B[1] - A[1]) / 2; A = [m[0] - y, m[1] - x]; B = [m[0] + y, m[1] + x]; changed(); });
+  for (const h of [hA, hB, hM]) h.on('dragstart', () => { dragging = true; }).on('dragend', () => { dragging = false; changed(); });
+  function line() {
+    const lat = (A[0] + B[0]) / 2, [kx, ky] = perDegree(lat), x = (B[1] - A[1]) * kx, y = (B[0] - A[0]) * ky, len = Math.hypot(x, y) || 1e-6, ux = x / len, uy = y / len;
+    return {
+      len, look: (Math.atan2(-uy, ux) * 180 / Math.PI + 360) % 360,       // compass bearing of the view
+      from: (d, o) => [A[1] + (d * ux - o * uy) / kx, A[0] + (d * uy + o * ux) / ky],
+      to: p => { const e = (p[0] - A[1]) * kx, n = (p[1] - A[0]) * ky; return [e * ux + n * uy, n * ux - e * uy]; }
+    };
+  }
+  const fine = K => K.len >= LEAST && K.len <= MAX_SIDE;
+  function place() {             // across the middle of the chosen shape
+    const t = currentSite(), c = map.getCenter(), lat = t.error ? c.lat : t.lat, lon = t.error ? c.lng : t.lon, [kx, ky] = perDegree(lat), half = Math.min(MAX_SIDE, t.error ? 400 : t.W) / 2 * 0.999, a = (t.angle || 0) * Math.PI / 180;
+    const y = -half * Math.sin(a) / ky, x = half * Math.cos(a) / kx; A = [lat - y, lon - x]; B = [lat + y, lon + x];
+  }
+  function drawLine(K) {
+    casing.setLatLngs([A, B]); axis.setLatLngs([A, B]); hA.setLatLng(A); hB.setLatLng(B); hM.setLatLng([(A[0] + B[0]) / 2, (A[1] + B[1]) / 2]);
+    for (const h of [hA, hB]) h.getElement().querySelector('i').style.transform = `rotate(${K.look}deg)`;
+  }
+
+  // ---- data: terrain tiles, then buildings near the line ----
+  const inBox = (b, p) => p[0] >= b.w && p[0] <= b.e && p[1] >= b.s && p[1] <= b.n;
+  const hasLand = K => land && [[0, 0], [K.len, 0], [0, DEPTH], [K.len, DEPTH]].every(q => inBox(land.b, K.from(...q)));
+  function boxNear(K, pad) {
+    const b = C.bboxOf([[A[1], A[0]], [B[1], B[0]]]), [kx, ky] = perDegree((b.s + b.n) / 2); return { s: b.s - pad / ky, n: b.n + pad / ky, w: b.w - pad / kx, e: b.e + pad / kx };
+  }
+  async function getLand(K) {
+    if (hasLand(K)) return;
+    const run = ++landRun, pad = DEPTH + 60 + Math.min(500, K.len * 0.25), box = boxNear(K, pad), wide = boxNear(K, pad + 40), P = C.projector(wide); landOff = false;
+    try { const z = await terrainSampler(wide, P.W, P.H, () => { }); if (run === landRun) { land = { b: box, z }; later(); } }
+    catch (e) { console.warn(e); if (run === landRun) { landOff = true; tell(); } }
+  }
+  const nearLine = (p, h) => { const q = h.line.to(p), d = Math.min(h.line.len, Math.max(0, q[0])); return Math.hypot(q[0] - d, q[1]) <= h.reach; };
+  const covers = h => !!h && nearLine([A[1], A[0]], h) && nearLine([B[1], B[0]], h), hasHouses = () => covers(houses);
+  function fromModel(K) {        // the site data already on the page, when the line stays inside its shape
+    if (!model || !opts.withBuildings) return null;
+    const P = C.projector(model.bbox); if (![0.005, 0.995].every(u => C.insideK(P.fwd(...K.from(K.len * u, 0)), model.clip))) return null;
+    if (!model.asHouses) model.asHouses = model.buildings.map(b => ({ rings: [b.outer, ...b.holes].map(r => r.map(p => P.inv(p[0], p[1]))), height: b.height }));
+    return model.asHouses;
+  }
+  async function getHouses(K) {
+    if (!$('sBld').checked || housesOff || fromModel(K) || hasHouses() || asking && covers(coming)) return;
+    const run = ++houseRun, spare = Math.min(400, Math.max(50, K.len * 0.2)), near = `(around:${Math.round(DEPTH + spare)},${[...A, ...B].map(v => v.toFixed(6)).join(',')})`; asking = true; coming = { line: K, reach: spare }; say_('Loading buildings…'); tell();
+    try {
+      const json = await fetchOSM(`[out:json][timeout:120];(way["building"]${near};relation["building"]["type"="multipolygon"]${near};);out geom;`, K.len > 3000 ? 180000 : 90000, m => { if (run === houseRun) say_(m); });
+      const b = boxNear(K, DEPTH + spare + 1000), P = C.projector(b), m = C.extract(json, b, { shape: 'rect', width: P.W, height: P.H, angle: 0, defaultHeight: +$('dh').value || 9, levelHeight: 3.2 });
+      if (run !== houseRun) return;
+      houses = { ...coming, list: m.buildings.map(q => ({ rings: [q.outer, ...q.holes].map(r => r.map(p => P.inv(p[0], p[1]))), height: q.height })) };
+    } catch (e) { console.warn(e); if (run === houseRun) housesOff = true; }
+    if (run === houseRun) { asking = false; tell(); later(); }
+  }
+  function load() { if (!open) return; const K = line(); if (!fine(K)) return; getLand(K); getHouses(K); }
+
+  // ---- cutting ----
+  function slice() {             // everything the drawing needs, in metres
+    const K = line(); if (!fine(K) || !hasLand(K)) return null;
+    const n = Math.min(800, Math.max(60, Math.round(K.len / 3))), z = (d, o) => land.z(...K.from(d, o)), row = o => Array.from({ length: n + 1 }, (_, i) => { const d = K.len * i / n; return [d, z(d, o)]; });
+    const ground = row(0); if (ground.some(p => !isFinite(p[1]))) return null;
+    const back = $('sBack').checked, behind = [], cuts = [], view = [[0, 0], [K.len, 0], [K.len, DEPTH], [0, DEPTH]];
+    if (back) for (let o = DEPTH; o > 0; o -= 10) behind.push({ o, pts: row(o) });
+    const list = $('sBld').checked ? fromModel(K) || (hasHouses() ? houses.list : []) : [];
+    for (const h of list) {
+      const rings = h.rings.map(r => r.map(K.to)), R = rings[0]; let d0 = Infinity, d1 = -Infinity, o0 = Infinity, o1 = -Infinity;
+      for (const p of R) { d0 = Math.min(d0, p[0]); d1 = Math.max(d1, p[0]); o0 = Math.min(o0, p[1]); o1 = Math.max(o1, p[1]); }
+      if (d1 < 0 || d0 > K.len || o1 < 0 || o0 > (back ? DEPTH : 0)) continue;
+      const base = Math.min(...R.map(p => z(p[0], p[1])).filter(isFinite)), top = base + h.height; if (!isFinite(top)) continue;
+      const hits = []; for (const r of rings) r.forEach((p, i) => { const q = r[(i + 1) % r.length]; if (p[1] > 0 !== q[1] > 0) hits.push(p[0] + (q[0] - p[0]) * p[1] / (p[1] - q[1])); });
+      hits.sort((a, b) => a - b);
+      for (let i = 0; i + 1 < hits.length; i += 2) { const a = Math.max(0, hits[i]), b = Math.min(K.len, hits[i + 1]); if (b - a > 0.05) cuts.push({ a, b, top }); }
+      const part = back && C.clipPoly(R, view); if (!part) continue;
+      const ds = part.map(p => p[0]), a = Math.min(...ds), b = Math.max(...ds); if (b - a > 0.05) behind.push({ o: Math.min(...part.map(p => p[1])), a, b, base, top });
+    }
+    behind.sort((p, q) => q.o - p.o);
+    let lo = Infinity, hi = -Infinity, low = Infinity, high = -Infinity;
+    for (const p of ground) { low = Math.min(low, p[1]); high = Math.max(high, p[1]); }
+    lo = low; hi = high;
+    for (const b of behind) if (b.pts) for (const p of b.pts) { if (p[1] < lo) lo = p[1]; if (p[1] > hi) hi = p[1]; } else hi = Math.max(hi, b.top);
+    for (const c of cuts) hi = Math.max(hi, c.top);
+    const datum = lo - Math.max(1.5, (hi - lo) * 0.12);
+    return { K, len: K.len, ground, behind, cuts, low, high, datum, range: hi - datum };
+  }
+  const heightAt = (s, d) => { const n = s.ground.length - 1, x = Math.min(n - 1e-9, Math.max(0, d / s.len * n)), i = Math.floor(x); return s.ground[i][1] + (s.ground[i + 1][1] - s.ground[i][1]) * (x - i); };
+
+  // ---- drawing, in mm. `to` is the screen or the PDF ----
+  const nice = least => { for (let p = 0.1; ; p *= 10) for (const n of [1, 2, 5]) if (n * p >= least) return n * p; };
+  const plain = v => String(Math.round(v * 10) / 10);
+  function render(to, s, F) {    // F: x and y of the datum at A, kx and kz in mm per metre
+    const X = d => F.x + d * F.kx, Y = z => F.y - (z - s.datum) * F.kz, R = X(s.len), top = s.datum + s.range;
+    const under = pts => [[X(pts[0][0]), F.y], ...pts.map(p => [X(p[0]), Y(p[1])]), [X(pts[pts.length - 1][0]), F.y]];
+    const dz = nice(3.6 / F.kz), dd = nice(16 / F.kx), zs = [], ds = [];
+    for (let z = Math.ceil(s.datum / dz) * dz; z <= top + dz * 0.3; z += dz) zs.push(z);
+    for (let d = 0; d < s.len - dd * 0.45; d += dd) ds.push(d); ds.push(s.len);
+    for (const z of zs) to.line([[X(0), Y(z)], [R, Y(z)]], '#DDE4EC', 0.12);
+    for (const b of s.behind) {
+      if (b.pts) to.poly(under(b.pts), '#EDF1E6');
+      else to.poly([[X(b.a), Y(b.base)], [X(b.a), Y(b.top)], [X(b.b), Y(b.top)], [X(b.b), Y(b.base)]], '#F5F7FA', '#A3AEC2', 0.13);
+    }
+    for (const c of s.cuts) to.poly([[X(c.a), F.y], [X(c.a), Y(c.top)], [X(c.b), Y(c.top)], [X(c.b), F.y]], '#4A6AA8', INK, 0.25);      // the ground below hides the part under it
+    to.poly(under(s.ground), '#D8CDBB');
+    to.line(s.ground.map(p => [X(p[0]), Y(p[1])]), INK, 0.5);
+    to.line([[X(0), Y(top)], [X(0), F.y], [R, F.y], [R, Y(top)]], INK, 0.15);
+    for (const z of zs) { to.line([[X(0) - 1, Y(z)], [X(0), Y(z)]], INK, 0.15); to.text({ t: plain(z), x: X(0) - 1.8 - textWidth(plain(z), 2.4), y: Y(z), size: 2.4 }); }
+    for (const d of ds) { to.line([[X(d), F.y], [X(d), F.y + 1]], INK, 0.15); to.text({ t: plain(d) + (d === s.len ? ' ' + tr('m') : ''), x: X(d), y: F.y + 3, size: 2.4, align: 'center' }); }
+    for (const [t, x] of [['A', X(0)], ['B', R]]) to.text({ t, x, y: Y(top) - 3, size: 4, weight: 500, align: 'center' });
+  }
+  const tall = () => +$('sTall').value;
+  const looking = s => tr('Looking ' + ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'][Math.round(s.K.look / 45) % 8]);
+  const facts = s => { const d = s.ground[s.ground.length - 1][1] - s.ground[0][1]; return tr('{0} m long, {1} to {2} m above sea level, A to B {3} m', Math.round(s.len).toLocaleString('en'), s.low.toFixed(1), s.high.toFixed(1), (d >= 0 ? '+' : '−') + Math.abs(d).toFixed(1)); };
+
+  // ---- screen ----
+  const Q = 4.6;                 // css pixels per mm in the panel
+  let over = null;
+  function draw() {
+    frame = 0; if (!open) return;
+    cut = slice(); drawLine(line()); scales(); tell();
+    const r = devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
+    cv.width = Math.round(w * r); cv.height = Math.round(h * r); picture = null;
+    if (!cut) return;
+    const W = w / Q - 20, H = h / Q - 13, k = Math.min(W / cut.len, H / (cut.range * tall())), used = cut.range * k * tall();
+    cut.F = { x: 13 + (W - cut.len * k) / 2, y: 7 + (H + used) / 2, kx: k, kz: k * tall() };
+    render(screenTo(cv.getContext('2d'), Q * r), cut, cut.F);
+    picture = document.createElement('canvas'); picture.width = cv.width; picture.height = cv.height; picture.getContext('2d').drawImage(cv, 0, 0); pointer();
+  }
+  function pointer() {           // reading under the mouse, also shown on the map
+    if (!picture) return spot.remove();
+    const g = cv.getContext('2d'), F = cut.F, r = devicePixelRatio || 1; g.clearRect(0, 0, cv.width, cv.height); g.drawImage(picture, 0, 0);
+    const d = over === null ? -1 : (over / Q - F.x) / F.kx; if (d < 0 || d > cut.len) { spot.remove(); $('sInfo').textContent = facts(cut) + '. ' + looking(cut) + '.'; return; }
+    const z = heightAt(cut, d), to = screenTo(g, Q * r), x = F.x + d * F.kx, y = F.y - (z - cut.datum) * F.kz;
+    to.line([[x, F.y], [x, F.y - cut.range * F.kz]], '#4A6AA8', 0.2); to.poly([[x - 0.8, y], [x, y - 0.8], [x + 0.8, y], [x, y + 0.8]], '#FFFFFF', INK, 0.3);
+    $('sInfo').textContent = tr('{0} m from A · {1} m above sea level', Math.round(d).toLocaleString('en'), z.toFixed(1));
+    const p = cut.K.from(d, 0); spot.setLatLng([p[1], p[0]]).addTo(map);
+  }
+  for (const t of ['pointermove', 'pointerdown']) cv.addEventListener(t, e => { over = e.clientX - cv.getBoundingClientRect().left; pointer(); });
+  cv.addEventListener('pointerleave', () => { over = null; pointer(); });
+  function later() { if (!frame) frame = requestAnimationFrame(draw); }
+  function changed() { housesOff = false; done = ''; later(); clearTimeout(settle); settle = setTimeout(() => { if (!dragging) load(); }, 500); if (!hasLand(line())) getLandSoon(); }
+  let soon = 0; const getLandSoon = () => { if (!soon) soon = setTimeout(() => { soon = 0; const K = line(); if (open && fine(K)) getLand(K); }, 250); };      // terrain is quick, so it keeps up with the hand
+  function say_(m, err) { note = m; noteErr = !!err; $('sMsg').textContent = say(m); $('sMsg').className = 'smsg' + (err ? ' err' : ''); }
+  let done = '';
+  function tell() {              // one message at a time, the most important first
+    const K = line(), ok = fine(K);
+    $('sGo').disabled = saving || !cut || asking && $('sBld').checked; if (!cut) $('sInfo').textContent = '';
+    if (saving) return;
+    if (!ok) say_(() => tr('The line must be between {0} and {1} m long.', LEAST, MAX_SIDE), true);
+    else if (!cut) landOff ? say_('Terrain could not load. Check your connection, then move the line a little.', true) : say_('Loading terrain…');
+    else if ($('sBld').checked && asking) { if (note === 'Loading terrain…' || noteErr) say_('Loading buildings…'); }
+    else if ($('sBld').checked && housesOff) say_('Buildings could not load, so only the terrain is shown. Untick and tick Buildings to try again.', true);
+    else say_(done || 'Drag A, B or the middle point to move the section');
+  }
+
+  // ---- paper ----
+  const HEAD = 16, FOOT = 13, SIDE = 13;      // mm for the title, the strip at the bottom and the height labels
+  function room() { const [h, w] = PAPER[$('sPaper').value]; return { w, h, W: w - 2 * MARGIN - SIDE - 6, H: h - 2 * MARGIN - HEAD - FOOT - 12 }; }
+  function scales() {            // only the scales at which the whole section is on the sheet
+    if (!cut) return; const R = room(), fit = SCALES.filter(s => cut.len * 1000 / s <= R.W && cut.range * tall() * 1000 / s <= R.H), all = fit.length ? fit : [SCALES[SCALES.length - 1]], now = all.includes(wanted) ? wanted : all[0];
+    const html = all.map(s => `<option value="${s}">1:${s}</option>`).join(''), el = $('sScale'); if (el.dataset.of !== html) { el.innerHTML = html; el.dataset.of = html; } el.value = now;
+  }
+  function sheet(to, s, scale) {
+    const R = room(), k = 1000 / scale, v = tall(), x = MARGIN, used = s.range * k * v, y = R.h - MARGIN - FOOT + 2, big = `1:${scale}`;
+    to.text({ t: tr('Terrain section A–B'), x, y: MARGIN + 3, size: 5.5, weight: 500 });
+    to.text({ t: facts(s) + ' · ' + looking(s), x, y: MARGIN + 9.5, size: 2.8 });
+    if (v > 1) to.text({ t: tr('Heights drawn {0} times taller', v), x, y: MARGIN + 14, size: 2.8 });
+    render(to, s, { x: MARGIN + SIDE + (R.W - s.len * k) / 2, y: MARGIN + HEAD + 7 + (R.H + used) / 2, kx: k, kz: k * v });
+    to.text({ t: big, x, y: y + 3, size: 5, weight: 500 }); to.text({ t: $('sPaper').value, x: x + textWidth(big, 5, 500) + 2.5, y: y + 3.3, size: 3.4 });
+    Print.scaleBar(to, k, x + 46, y);
+    to.text({ t: ($('sBld').checked ? Print.OSM_CREDIT + ' · ' : '') + 'Terrain: AWS Terrain Tiles (SRTM and other sources), for context, not for survey', x, y: y + 7.6, size: 1.9 });
+    to.text({ t: `A ${A.map(q => q.toFixed(5)).join(', ')} · B ${B.map(q => q.toFixed(5)).join(', ')} · solaradwg.github.io/solarplot`, x, y: y + 10.2, size: 1.9 });
+  }
+  async function savePDF() {
+    if (saving || !cut) return;
+    const s = cut, scale = +$('sScale').value, R = room(), els = $('sect').querySelectorAll('input,select,button'); saving = true;
+    for (const el of els) el.disabled = true; for (const h of [hA, hB, hM]) h.dragging.disable();
+    try {
+      say_(() => tr('Writing {0}…', 'PDF'));
+      await Promise.all(['400', '500'].map(w => document.fonts.load(`${w} 20px "Space Grotesk"`))).catch(() => { }); await pause();
+      const F = Print.pdfFile(), page = Print.newPage(R.h), out = Print.pdfTo(F, page), texts = [];
+      sheet({ poly: out.poly, line: out.line, text: o => texts.push(o) }, s, scale);
+      for (const o of texts) await out.text(o);
+      await Print.endPage(F, page, R.w, R.h);
+      save(F.finish(), 'pdf', `solarplot_section_${$('sPaper').value}_1-${scale}_${A[0].toFixed(5)}_${A[1].toFixed(5)}`);
+      done = 'Saved. Print at 100%, not "fit to page".';
+    } catch (e) { console.warn(e); const m = e.say || tooHeavy(e) || e.message; done = m; }
+    saving = false; for (const el of els) el.disabled = false; for (const h of [hA, hB, hM]) h.dragging.enable(); tell();
+  }
+
+  // ---- panel ----
+  const inView = () => A && map.getBounds().intersects(L.latLngBounds([A, B]));
+  function show(on) {
+    if (on === open) return;
+    open = on; const c = map.getCenter(), z = map.getZoom(); $('sect').hidden = !on; document.body.classList.toggle('sectioning', on);
+    map.invalidateSize({ animate: false }); map.setView(c, z, { reset: true });      // the chosen shape hangs on the map centre, so that must not move
+    if (on) { if (!inView()) place(); group.addTo(map); fitShape(); changed(); } else { group.remove(); spot.remove(); clearTimeout(settle); drawBox(); }
+  }
+  $('sectOpen').addEventListener('click', () => { show(true); if (innerWidth <= 760) scrollTo(0, 0); }); $('sClose').addEventListener('click', () => show(false));
+  for (const id of ['pPlace', 'printOpen']) $(id).addEventListener('click', () => show(false));
+  $('sFlip').addEventListener('click', () => { [A, B] = [B, A]; changed(); });
+  for (const id of ['sPaper', 'sTall', 'sBld', 'sBack']) $(id).addEventListener('change', () => { changed(); });
+  $('sScale').addEventListener('change', () => { wanted = +$('sScale').value; done = ''; tell(); });
+  $('sGo').addEventListener('click', savePDF);
+  map.on('moveend', () => { if (open && !dragging && !saving && !inView()) { place(); done = ''; changed(); } });      // after a search or a long pan, bring the line along
+  new ResizeObserver(() => { if (open) later(); }).observe(cv);
+  I18N.onChange(() => { if (open) { later(); $('sMsg').textContent = say(note); } });
 })();
 
 map.on('moveend', remember); document.querySelector('aside').addEventListener('change', e => { if (!/^(lang|smode)$/.test(e.target.name)) remember(); });

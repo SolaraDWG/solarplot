@@ -233,7 +233,8 @@ body.printing aside:not(.print),body.printing .phead h2{display:none}
     <label class="ck"><input type="checkbox" id="l_rail" checked> <span data-i="rail">Railways &amp; tram</span></label>
     <label class="ck"><input type="checkbox" id="l_water" checked> <span data-i="water">Water</span></label>
     <label class="ck"><input type="checkbox" id="l_green" checked> <span data-i="green">Parks &amp; green areas</span></label>
-    <label class="ck"><input type="checkbox" id="l_trees" checked> <span data-i="trees">Large trees (documented positions)</span></label>
+    <label class="ck"><input type="checkbox" id="l_trees" checked> <span data-i="trees">Trees (documented positions)</span></label>
+    <div id="tmRow" style="margin:0 0 6px 27px"><label for="tm" data-i="tm">Trees to include</label><select id="tm"><option value="large" selected data-i="tmLarge">Large &amp; protected only</option><option value="all" data-i="tmAll">All mapped trees</option></select></div>
     <label class="ck"><input type="checkbox" id="l_terrain" checked> <span data-i="terrain">Terrain mesh</span></label>
     <label class="ck"><input type="checkbox" id="l_contours" checked> <span data-i="contours">Contour lines</span></label>
     <label class="ck"><input type="checkbox" id="l_north" checked> <span data-i="north">North arrow</span></label>
@@ -243,7 +244,6 @@ body.printing aside:not(.print),body.printing .phead h2{display:none}
       <div><label for="dh" data-i="dh">Default building height (m)</label><input id="dh" type="number" min="3" max="60" step="1" value="9"></div>
       <div><label for="ts" data-i="ts">Terrain spacing (m)</label><select id="ts"><option>5</option><option selected>10</option><option>20</option><option>30</option></select></div>
       <div><label for="zm" data-i="zm">Heights</label><select id="zm"><option value="rel" selected data-i="zmRel">Relative (lowest = 0)</option><option value="sea" data-i="zmSea">Above sea level</option></select></div>
-      <div style="grid-column:1/-1"><label for="tm" data-i="tm">Trees to include</label><select id="tm"><option value="large" selected data-i="tmLarge">Large &amp; protected only</option><option value="all" data-i="tmAll">All mapped trees</option></select></div>
     </div>
   </section>
 
@@ -262,7 +262,8 @@ body.printing aside:not(.print),body.printing .phead h2{display:none}
       <button class="dl" id="r3dm">3DM · Rhino</button>
     </div>
     <div id="stats" style="margin-top:10px"></div>
-    <canvas id="preview" style="margin-top:10px"></canvas>
+    <label class="ck" id="rTreesRow" style="margin-top:6px"><input type="checkbox" id="r_trees" checked> <span data-i="rTrees">Show trees in the plan and files</span></label>
+    <canvas id="preview" style="margin-top:4px"></canvas>
     <p class="sub" style="font-size:13px" data-i="formats">DXF opens in AutoCAD, Rhino, ArchiCAD, Revit and QGIS. To get DWG, save as DWG in AutoCAD. OBJ is for Blender, Rhino, 3ds Max and SketchUp. IFC is for Archicad, Revit and other BIM tools: buildings come in as real extruded elements with their height. For Revit, open or link the IFC (Revit has no open file format). 3DM opens in Rhino and Grasshopper with named layers. 1 unit = 1 metre.</p>
   </section>
 
@@ -394,7 +395,7 @@ const I18N = (() => {
     dUndo: 'წერტილის გაუქმება', dDone: 'დასრულება', dClear: 'თავიდან დაწყება',
     s3: '3 · რა შევიდეს მოდელში',
     buildings: 'შენობები (3D, სიმაღლე OSM-დან)', roads: 'ქუჩები და ბილიკები', rail: 'რკინიგზა და ტრამვაი', water: 'წყალი', green: 'პარკები და მწვანე ზონები',
-    trees: 'დიდი ხეები (დოკუმენტირებული მდებარეობით)', terrain: 'რელიეფის ზედაპირი (mesh)', contours: 'ჰორიზონტალები', north: 'ჩრდილოეთის ისარი', sun: 'მზის ტრაექტორია (მზის დროით)',
+    trees: 'ხეები (დოკუმენტირებული მდებარეობით)', rTrees: 'ხეების ჩვენება გეგმასა და ფაილებში', terrain: 'რელიეფის ზედაპირი (mesh)', contours: 'ჰორიზონტალები', north: 'ჩრდილოეთის ისარი', sun: 'მზის ტრაექტორია (მზის დროით)',
     share: 'ბმულის კოპირება', zip: 'ყველას ჩამოტვირთვა (ZIP)', bmMap: 'რუკა', bmSat: 'სატელიტი',
     ci: 'ჰორიზონტალების ბიჯი (მ)', dh: 'შენობის ნაგულისხმევი სიმაღლე (მ)', ts: 'რელიეფის ბადის ბიჯი (მ)', zm: 'სიმაღლეები', zmRel: 'ფარდობითი', zmSea: 'ზღვის დონიდან',
     tm: 'რომელი ხეები', tmLarge: 'მხოლოდ დიდი და დაცული', tmAll: 'რუკაზე დატანილი ყველა ხე',
@@ -1137,6 +1138,7 @@ const I18N = (() => {
     };
     const text = (ly, x, y, h, s, z = 0) => { p(0, 'TEXT'); p(8, ly); p(10, f(x)); p(20, f(y)); p(30, f(z)); p(40, f(h)); p(1, s); };
 
+    const layers = LAYERS.filter(l => m.trees.length || !l[0].startsWith('TREES_'));
     const S = m.sun, N = m.north, b = m.bbox, th = Math.max(2, m.W / 160), r = S ? S.R * 1.45 : 0;
     const x0 = S ? S.cx - r : 0, y0 = Math.min(-Math.max(m.H * 0.06, th * 7.5), S ? S.cy - r : 0), x1 = Math.max(m.W, S ? S.cx + r : 0, N ? N.right[2][0] : 0), y1 = Math.max(m.H, S ? S.cy + r : 0);
     const zmax = Math.max(0, m.buildings.reduce((z, b) => Math.max(z, b.base + b.height), 0), m.trees.reduce((z, t) => Math.max(z, t.base + t.height), 0), m.grid ? m.grid.max - m.zOff : 0, S ? S.cz + S.R : 0);
@@ -1144,8 +1146,8 @@ const I18N = (() => {
     p(9, '$EXTMIN'); p(10, f(x0)); p(20, f(y0)); p(30, 0); p(9, '$EXTMAX'); p(10, f(x1)); p(20, f(y1)); p(30, f(zmax)); p(0, 'ENDSEC');
     p(0, 'SECTION'); p(2, 'TABLES');
     p(0, 'TABLE'); p(2, 'LTYPE'); p(70, 1); p(0, 'LTYPE'); p(2, 'CONTINUOUS'); p(70, 0); p(3, 'Solid line'); p(72, 65); p(73, 0); p(40, 0); p(0, 'ENDTAB');
-    p(0, 'TABLE'); p(2, 'LAYER'); p(70, LAYERS.length);
-    for (const [n, c] of LAYERS) { p(0, 'LAYER'); p(2, n); p(70, 0); p(62, c); p(6, 'CONTINUOUS'); }
+    p(0, 'TABLE'); p(2, 'LAYER'); p(70, layers.length);
+    for (const [n, c] of layers) { p(0, 'LAYER'); p(2, n); p(70, 0); p(62, c); p(6, 'CONTINUOUS'); }
     p(0, 'ENDTAB'); p(0, 'ENDSEC');
     p(0, 'SECTION'); p(2, 'ENTITIES');
 
@@ -1333,7 +1335,7 @@ const I18N = (() => {
     });
     // trees
     const str = s => `'${[...ascii(s)].map(c => c === "'" ? "''" : c === '\\' ? '/' : c).join('')}'`;
-    const tSty = style('Tree', [0.36, 0.56, 0.32]);
+    const tSty = m.trees.length ? style('Tree', [0.36, 0.56, 0.32]) : null;
     m.trees.forEach((t, i) => {
       const M = treeMesh(t), pv = (n, v) => E(`IFCPROPERTYSINGLEVALUE('${n}',$,${v},$)`);
       const kind = known => str(known ? 'recorded' : 'estimated');
@@ -1714,6 +1716,8 @@ $('ang').addEventListener('input', () => { $('angr').value = clampA($('ang').val
 map.on('move zoomend', drawBox); $('w').addEventListener('input', drawBox); $('h').addEventListener('input', drawBox);
 for (const id of ['w', 'h']) $(id).addEventListener('change', () => fitShape());
 
+const treeRow = () => { $('tmRow').hidden = !$('l_trees').checked; };
+
 // ---- settings as text: the share link and the remembered settings use the same form ----
 const LAYER_KEYS = { b: 'buildings', r: 'roads', x: 'rail', w: 'water', g: 'green', t: 'trees', m: 'terrain', c: 'contours', n: 'north', s: 'sun' };
 const Settings = {
@@ -1741,7 +1745,7 @@ const Settings = {
     const ok = pts.length >= 3 && pts.every(p => Math.abs(p[0]) <= 85 && Math.abs(p[1]) <= 180);
     drawn = { pts: ok ? pts : [], closed: ok };
     $(q.get('v') === 'sat' ? 'bm_sat' : 'bm_map').checked = true;
-    setBase(); map.setView([lat, lon], num('z', 0, 20) ?? 16, { animate: false }); drawPresets(); drawBox(); drawHandles();
+    treeRow(); setBase(); map.setView([lat, lon], num('z', 0, 20) ?? 16, { animate: false }); drawPresets(); drawBox(); drawHandles();
     return true;
   }
 };
@@ -2020,16 +2024,22 @@ $('go').addEventListener('click', async () => {
 
 function drawStats() {
   const s = model.stats, G = model.grid, cells = [['Buildings', s.buildings], ['Street lines', s.roads], ['Rail lines', s.rails], ['Water', s.water], ['Green areas', s.green], ['Contours', s.contours]];
-  if (opts.trees) cells.push(['Trees', s.trees]);
+  const trees = opts.trees && $('r_trees').checked; if (trees) cells.push(['Trees', s.trees]);
   const tn = [], terrain = G ? tr('{0} pts, one every {2} m, {1} m a.s.l.', `${G.nx}×${G.ny}`, `${G.min.toFixed(1)}–${G.max.toFixed(1)}`, Math.round(G.sx)) : tr('off');
-  if (opts.trees) {
+  if (trees) {
     tn.push(tr('Trees: {0} from official registers, {1} from OpenStreetMap.', s.treesOfficial, s.trees - s.treesOfficial));
     if (s.treesHidden) tn.push(tr('{0} more are small or have no recorded size. Choose "All mapped trees" to add them.', s.treesHidden));
     if (opts.treesFailed.length) tn.push(tr('Could not reach: {0}. Try again for the official trees.', opts.treesFailed.map(n => tr(n)).join(', ')));
   }
   $('stats').innerHTML = cells.map(([k, v]) => `<div><b>${v}</b>${tr(k)}</div>`).join('') + `<div style="grid-column:1/-1">${tr('Terrain: {0}', terrain)}</div>` + (tn.length ? `<div style="grid-column:1/-1">${tn.join(' ')}</div>` : '');
 }
-function showResult() { drawStats(); $('result').hidden = false; drawPreview(); $('result').scrollIntoView({ block: 'start' }); }
+// the trees can be switched off and on again after loading, without asking for the data again
+const withTrees = () => $('r_trees').checked ? [model, opts] : [{ ...model, trees: [] }, { ...opts, treeCredits: [] }];
+for (const [id, other] of [['l_trees', 'r_trees'], ['r_trees', 'l_trees']]) $(id).addEventListener('change', () => {
+  $(other).checked = $(id).checked; treeRow();
+  if (!$('result').hidden && opts.trees) { drawStats(); drawPreview(); }
+});
+function showResult() { $('r_trees').checked = $('l_trees').checked; $('rTreesRow').hidden = !opts.trees; drawStats(); $('result').hidden = false; drawPreview(); $('result').scrollIntoView({ block: 'start' }); }
 
 function drawPreview() {
   const cv = $('preview'); cv.style.display = 'block';
@@ -2047,7 +2057,7 @@ function drawPreview() {
   g.strokeStyle = '#555'; g.lineWidth = Math.max(1, 1.2 * devicePixelRatio); g.setLineDash([4, 3]); for (const r of model.rails) { path(r.pts); g.stroke(); } g.setLineDash([]);
   g.fillStyle = '#1B2447'; for (const b of model.buildings) { g.beginPath(); for (const r of [b.outer, ...b.holes]) r.forEach((p, i) => { const q = T(p); i ? g.lineTo(...q) : g.moveTo(...q); }); g.closePath(); g.fill('evenodd'); }
   const far = Math.min(1, 3000 / Math.max(model.W, model.H));      // smaller dots on large areas, so trees don't hide the buildings
-  g.lineWidth = devicePixelRatio; for (const t of model.trees) {
+  g.lineWidth = devicePixelRatio; for (const t of withTrees()[0].trees) {
     const [x, y] = T([t.x, t.y]); g.beginPath(); g.arc(x, y, Math.max(1.5 * far * devicePixelRatio, t.crown / 2 * k), 0, 7);
     g.fillStyle = 'rgba(78,138,70,.55)'; g.fill(); if (far < 1) continue;
     g.strokeStyle = t.official ? '#1f5a22' : 'rgba(31,90,34,.35)'; g.stroke();
@@ -2069,8 +2079,8 @@ function save(parts, ext, name = fileBase) {
 }
 const pause = () => new Promise(r => setTimeout(r, 20));
 const FORMATS = {
-  dxf: () => C.toDXF(model, opts, earcut), obj: () => C.toOBJ(model, opts, earcut), ifc: () => C.toIFC(model, opts, earcut),
-  '3dm': async () => { const rh = await loadRhino(); status(() => tr('Writing {0}…', '3DM')); await pause(); return C.toRhino(rh, model, opts, earcut); }
+  dxf: (m, o) => C.toDXF(m, o, earcut), obj: (m, o) => C.toOBJ(m, o, earcut), ifc: (m, o) => C.toIFC(m, o, earcut),
+  '3dm': async (m, o) => { const rh = await loadRhino(); status(() => tr('Writing {0}…', '3DM')); await pause(); return C.toRhino(rh, m, o, earcut); }
 };
 const DL = ['zip', 'dxf', 'obj', 'ifc', 'r3dm'];
 async function download(work) {     // one at a time
@@ -2081,16 +2091,16 @@ async function download(work) {     // one at a time
 for (const ext in FORMATS) $(ext === '3dm' ? 'r3dm' : ext).addEventListener('click', () => download(async () => {
   const N = ext.toUpperCase();
   if (ext === '3dm') status('Loading the Rhino library (first time only)…'); else status(() => tr('Writing {0}…', N));
-  await pause(); save(await FORMATS[ext](), ext); status(() => tr('{0} saved.', N));
+  const now = withTrees(); await pause(); save(await FORMATS[ext](...now), ext); status(() => tr('{0} saved.', N));
 }));
 $('zip').addEventListener('click', () => download(async () => {
   await loadScript('https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js');
-  const out = [], zip = new fflate.Zip(); let no3dm = '';
+  const out = [], now = withTrees(), zip = new fflate.Zip(); let no3dm = '';
   const packed = new Promise((res, rej) => { zip.ondata = (e, d, last) => { if (e) return rej(e); out.push(d); if (last) res(); }; });
   packed.catch(() => { });
   for (const ext in FORMATS) {       // each file is packed in the background while the next one is written
     status(() => tr('Writing {0}…', ext.toUpperCase())); await pause();
-    let d; try { d = await FORMATS[ext](); } catch (e) { if (ext !== '3dm') throw e; console.warn(e); no3dm = tooHeavy(e) ? 'ZIP saved without 3DM, because this area is too big for that format.' : 'ZIP saved without 3DM, because the Rhino library could not load.'; continue; }
+    let d; try { d = await FORMATS[ext](...now); } catch (e) { if (ext !== '3dm') throw e; console.warn(e); no3dm = tooHeavy(e) ? 'ZIP saved without 3DM, because this area is too big for that format.' : 'ZIP saved without 3DM, because the Rhino library could not load.'; continue; }
     const f = new fflate.AsyncZipDeflate(`${fileBase}.${ext}`, { level: 6 }); zip.add(f);
     d.forEach((c, i) => f.push(c, i === d.length - 1));
   }

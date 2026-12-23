@@ -176,6 +176,38 @@ body.sectioning :is(#sectOpen,#printOpen,.size,.hint){display:none}
 .vtx.end{background:var(--deep);border-color:#fff;color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.4);cursor:grab;font:500 14px/23px system-ui,sans-serif;text-align:center}
 .vtx.end i{position:absolute;left:50%;top:50%;width:0;height:0}
 .vtx.end i::before{content:"";position:absolute;left:-7px;top:-26px;border:7px solid transparent;border-top:0;border-bottom:10px solid var(--deep);filter:drop-shadow(0 0 1px #fff)}
+/* map tools: measure, area, pen */
+#tools{position:absolute;z-index:500;left:10px;top:86px;display:flex;flex-direction:column;background:var(--bg);border-radius:10px;padding:3px;gap:2px;box-shadow:0 1px 5px rgba(0,0,0,.35)}
+#tools button{display:grid;place-items:center;width:42px;min-height:42px;padding:0;background:none}
+#tools button:hover{background:var(--soft)}
+#tools button[aria-pressed=true]{background:var(--deep);color:#fff}
+#tp{position:absolute;z-index:900;left:68px;top:86px;width:276px;background:var(--bg);border-radius:12px;padding:10px 12px 12px;box-shadow:0 3px 16px rgba(27,36,71,.35);display:flex;flex-direction:column;gap:8px;font-size:13px}
+#tp .thead{display:flex;align-items:center;justify-content:space-between}
+#tp h2{font-size:16px;font-weight:400;color:var(--ink);margin:0}
+#tp button{min-height:36px;padding:5px 10px;font-size:14px}
+#tClose{width:36px;margin:-4px -5px -4px 0;background:none}
+#tp .row{flex-wrap:nowrap;gap:6px}#tp .row button{flex:1 0 auto;padding:5px 7px}
+#tVal{font-size:22px;line-height:1.25}#tVal small{display:block;font-size:13px;color:var(--mute)}
+#tp .fmt{margin:0}#tp .fmt.err{color:var(--err)}
+#tPen{display:flex;flex-direction:column;gap:8px}
+#tPen label.sl{display:grid;grid-template-columns:1fr auto;color:var(--mute)}
+#tPen label.sl input{grid-column:1/-1;margin:4px 0 0}
+#tPen output{color:var(--ink)}
+.inks{display:flex;justify-content:space-between;align-items:center}
+#tp .inks button,.inks input{width:27px;height:27px;min-height:0;padding:0;border:1px solid var(--edge);border-radius:50%;cursor:pointer}
+#tp .inks button{background:var(--c)}
+.inks input{appearance:none;-webkit-appearance:none;overflow:hidden;background:conic-gradient(red,#ff0,#0f0,#0ff,#00f,#f0f,red)}
+.inks input::-webkit-color-swatch-wrapper{padding:6px}.inks input::-webkit-color-swatch{border:1.5px solid #fff;border-radius:50%}.inks input::-moz-color-swatch{border:1.5px solid #fff;border-radius:50%;margin:5px}
+.inks .on{outline:2px solid var(--acc);outline-offset:2px}
+#tBrush{width:100%;height:44px;border-radius:8px;background:#DDE4EC}
+.tooling .hint{display:none}
+.tooling .leaflet-container{cursor:crosshair}
+.tooling .leaflet-marker-pane *{pointer-events:none!important}
+.penning .leaflet-container{touch-action:none!important}
+.mlabel span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;background:#fff;color:#1B2447;border-radius:5px;padding:1px 6px;font:400 12px/1.4 "Space Grotesk","Noto Sans Georgian",system-ui,sans-serif;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.mlabel.sum span{background:#C2410C;color:#fff;font-size:14px;font-weight:500}
+.mlabel.up span{transform:translate(-50%,-165%)}
+body.sectioning :is(#tools,#tp){display:none}
 body.printing{grid-template-columns:1fr 330px}
 body.printing aside:not(.print),body.printing .phead h2{display:none}
 /* dark: the street map is recoloured, the photos are not. Paper stays paper, only dimmed on screen */
@@ -194,7 +226,8 @@ body.printing aside:not(.print),body.printing .phead h2{display:none}
 @media(min-width:1201px){body:not(.printing){grid-template-columns:360px 1fr 300px}#printOpen{display:none}}
 @media(max-width:1200px){body:not(.printing) .print{display:none}#sectOpen{bottom:76px}}
 @media(max-width:1600px){.hint{top:64px}}
-@media(max-width:760px){body,body.printing{grid-template-columns:1fr;grid-template-rows:55vh auto}.mapwrap{order:-1}aside{border:0}.hint{white-space:normal;width:max-content;max-width:calc(100% - 112px);top:64px;text-align:center;border-radius:16px}#printOpen{bottom:84px}#sectOpen{bottom:136px}body.printing{grid-template-rows:38vh auto}body.sectioning:not(.printing){grid-template-rows:94vh auto}#sect{height:54%}body.sectioning #map{bottom:54%}#sect{padding:8px 10px}}
+@media(max-width:760px){body,body.printing{grid-template-columns:1fr;grid-template-rows:55vh auto}.mapwrap{order:-1}aside{border:0}.hint{white-space:normal;width:max-content;max-width:calc(100% - 136px);top:64px;text-align:center;border-radius:16px}#printOpen{bottom:84px}#sectOpen{bottom:136px}body.printing{grid-template-rows:38vh auto}body.sectioning:not(.printing){grid-template-rows:94vh auto}#sect{height:54%}body.sectioning #map{bottom:54%}#sect{padding:8px 10px}#tp{left:8px;right:8px;top:auto;bottom:8px;width:auto;gap:6px;padding:8px 12px 10px}.tooling :is(#sectOpen,#printOpen,.size){display:none}#tPen{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}#tPen .inks{grid-column:1/-1}#tBrush{display:none}}
+@media(max-width:760px) and (max-height:800px){#tools{top:12px;left:48px;flex-direction:row;gap:0}#tools button{width:32px;min-height:38px}.penning #tMsg{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -345,6 +378,26 @@ body.printing aside:not(.print),body.printing .phead h2{display:none}
     <label><input type="radio" name="base" id="bm_map" value="map" checked><span data-i="bmMap">Map</span></label>
     <label><input type="radio" name="base" id="bm_sat" value="sat"><span data-i="bmSat">Satellite</span></label>
   </div>
+  <div id="tools" role="group" aria-label="Map tools" data-ia="aria-label">
+    <button type="button" data-tool="line" aria-pressed="false" title="Measure distance" aria-label="Measure distance" data-ia="title aria-label"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2.5 16 16 2.5 21.5 8 8 21.5z"/><path d="m5.7 12.8 2.2 2.2M8.4 10.1l3.2 3.2M11.1 7.4l2.2 2.2M13.8 4.7 17 7.9"/></svg></button>
+    <button type="button" data-tool="area" aria-pressed="false" title="Measure area" aria-label="Measure area" data-ia="title aria-label"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4.5 7 17 4l3 12.5L6.5 20z" fill="currentColor" fill-opacity=".18"/><path d="m5.3 13 7-7.8M6.2 18.5 18 6.5M11.5 18.7 19 11.5" stroke-width="1.1"/><g fill="currentColor" stroke="none"><circle cx="4.5" cy="7" r="2.2"/><circle cx="17" cy="4" r="2.2"/><circle cx="20" cy="16.5" r="2.2"/><circle cx="6.5" cy="20" r="2.2"/></g></svg></button>
+    <button type="button" data-tool="pen" aria-pressed="false" title="Draw notes" aria-label="Draw notes" data-ia="title aria-label"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M7 13.5 17.2 3.3l3.5 3.5L10.5 17 6 18z"/><path d="m14.7 5.8 3.5 3.5"/><path d="M3 21.5c3-1.8 5 .9 8 0s4-1.5 7-.5"/></svg></button>
+  </div>
+  <div id="tp" role="region" aria-labelledby="tT" hidden>
+    <div class="thead"><h2 id="tT"></h2><button type="button" id="tClose" title="Close" aria-label="Close" data-ia="title aria-label">✕</button></div>
+    <div id="tVal" aria-live="polite"></div>
+    <div id="tPen" hidden>
+      <div class="inks" id="tInks" role="group" aria-label="Pen colour" data-ia="aria-label">
+        <button type="button" style="--c:#E03131" data-c="#E03131" aria-label="Red" data-ia="aria-label"></button><button type="button" style="--c:#FFD43B" data-c="#FFD43B" aria-label="Yellow" data-ia="aria-label"></button><button type="button" style="--c:#2F9E44" data-c="#2F9E44" aria-label="Green" data-ia="aria-label"></button><button type="button" style="--c:#1971C2" data-c="#1971C2" aria-label="Blue" data-ia="aria-label"></button><button type="button" style="--c:#111111" data-c="#111111" aria-label="Black" data-ia="aria-label"></button><button type="button" style="--c:#FFFFFF" data-c="#FFFFFF" aria-label="White" data-ia="aria-label"></button>
+        <input type="color" id="tAny" value="#7048E8" title="Any colour" aria-label="Any colour" data-ia="title aria-label">
+      </div>
+      <label class="sl"><span data-i="tSize">Thickness</span><output id="tSizeV"></output><input type="range" id="tSize" min="1" max="60" step="1" value="5"></label>
+      <label class="sl"><span data-i="tHard">Hardness</span><output id="tHardV"></output><input type="range" id="tHard" min="0" max="100" step="5" value="100"></label>
+      <canvas id="tBrush" aria-hidden="true"></canvas>
+    </div>
+    <p class="fmt" id="tMsg" role="status"></p>
+    <div class="row"><button type="button" id="tUndo" data-i="tUndo">Undo</button><button type="button" id="tClear" data-i="tClear">Clear</button><button type="button" id="tDone" data-i="tDone">Finish</button></div>
+  </div>
   <div class="size" id="sizeLbl" role="button" tabindex="0" title="Click to copy the centre coordinates" data-ia="title"></div>
   <button type="button" id="printOpen" data-i="pTitle">Print to scale (PDF)</button>
   <button type="button" id="sectOpen"><svg viewBox="0 0 44 30" width="44" height="30" fill="none" stroke="currentColor" aria-hidden="true"><path d="M4 29V21C9 20 11 14 16 14s6 6 11 6 7-5 13-5V29z" fill="currentColor" fill-opacity=".3" stroke="none"/><path d="M4 21C9 20 11 14 16 14s6 6 11 6 7-5 13-5" stroke-width="2"/><path d="M4 9h9M16.5 9h2M22 9h9M34.5 9H40" stroke-width="2"/><path d="M4 10V5M40 10V5" stroke-width="2"/><path d="M0 6 4 0l4 6zM36 6l4-6 4 6z" fill="currentColor" stroke="none"/></svg><span data-i="sTitle">Terrain section</span></button>
@@ -454,6 +507,7 @@ const I18N = (() => {
     pShape: 'ფიგურა', pPlace: 'ფურცელზე განთავსება', pMove: 'გადასატანად გადაათრიეთ რუკა, მოსაბრუნებლად ↻, მოსაჭრელად კი გვერდები ან კუთხეები.', pW: 'ზომა, მმ', pFull: 'სრულად', pAngle: 'მობრუნ. °',
     pReset: 'ცენტრში', pGo: 'PDF-ის შენახვა', pBack: '← რუკაზე დაბრუნება',
     sTitle: 'რელიეფის ჭრილი', sFlip: 'მეორე მხარეს ხედვა', sPaper: 'ქაღალდი', sTall: 'სიმაღლე', sBld: 'შენობები', sBack: 'ხედი ჭრილს მიღმა (100 მ)',
+    tSize: 'სისქე', tHard: 'სიმკვეთრე', tUndo: 'გაუქმება', tClear: 'წაშლა', tDone: 'დასრულება',
     cfTitle: 'დამპატიჟეთ ყავაზე', cfText: 'თუ Solarplot-მა ფული დაგიზოგათ, შეგიძლიათ Revolut-ით მცირე თანხა გამომიგზავნოთ. დაასკანერეთ ტელეფონით ან გახსენით ბმული.', cfIban: 'ან გადმორიცხეთ ქართულ საბანკო ანგარიშზე. დასაკოპირებლად დააჭირეთ IBAN-ს:', bankTbc: 'თიბისი ბანკი', bankBog: 'საქართველოს ბანკი', close: 'დახურვა'
   };
   const KA = {
@@ -492,6 +546,14 @@ const I18N = (() => {
     'The line must be between {0} and {1} m long.': 'ხაზის სიგრძე {0}-დან {1} მ-მდე უნდა იყოს.',
     'Looking north': 'ხედი ჩრდილოეთისკენ', 'Looking north-east': 'ხედი ჩრდილო-აღმოსავლეთისკენ', 'Looking east': 'ხედი აღმოსავლეთისკენ', 'Looking south-east': 'ხედი სამხრეთ-აღმოსავლეთისკენ',
     'Looking south': 'ხედი სამხრეთისკენ', 'Looking south-west': 'ხედი სამხრეთ-დასავლეთისკენ', 'Looking west': 'ხედი დასავლეთისკენ', 'Looking north-west': 'ხედი ჩრდილო-დასავლეთისკენ',
+    // map tools
+    'Map tools': 'რუკის ხელსაწყოები', 'Measure distance': 'მანძილის გაზომვა', 'Measure area': 'ფართობის გაზომვა', 'Draw notes': 'რუკაზე ხატვა', 'Close': 'დახურვა',
+    'Pen colour': 'კალმის ფერი', 'Any colour': 'ნებისმიერი ფერი', 'Red': 'წითელი', 'Yellow': 'ყვითელი', 'Green': 'მწვანე', 'Blue': 'ლურჯი', 'Black': 'შავი', 'White': 'თეთრი',
+    'Click points on the map. Click the last point again to finish.': 'რუკაზე მონიშნეთ წერტილები. დასასრულებლად კიდევ ერთხელ დააჭირეთ ბოლო წერტილს.',
+    'Click the corners on the map. Click the first point again to finish.': 'რუკაზე მონიშნეთ კუთხეები. დასასრულებლად კიდევ ერთხელ დააჭირეთ პირველ წერტილს.',
+    'The sides cross, so the area cannot be measured. Undo the last point.': 'გვერდები იკვეთება, ამიტომ ფართობი ვერ გაიზომება. გააუქმეთ ბოლო წერტილი.',
+    'Draw on the map. To move the map, press the pen button again. Your drawing stays.': 'დახატეთ რუკაზე. რუკის გადასაადგილებლად ისევ დააჭირეთ კალმის ღილაკს. ნახატი დარჩება.',
+    'Perimeter {0}': 'პერიმეტრი {0}', 'km': 'კმ', 'km²': 'კმ²', 'ha': 'ჰა',
     // coordinates
     'Use degrees, or degrees minutes seconds.': 'გამოიყენეთ გრადუსები, ან გრადუსები, წუთები და წამები.',
     'Minutes and seconds must be below 60.': 'წუთები და წამები 60-ზე ნაკლები უნდა იყოს.',
@@ -1654,6 +1716,7 @@ const clampS = v => Math.min(MAX_SIDE, Math.max(50, +v || 800));
 const clampA = v => Math.min(180, Math.max(-180, +v || 0));
 const dims = () => shape() === 'circle' ? [clampS($('w').value), clampS($('w').value)] : [clampS($('w').value), clampS($('h').value)];
 let drawn = { pts: [], closed: false };      // hand-drawn outline, [[lat, lon]]. It stays where it was drawn when the map moves
+let tool = '';      // the map tool in use: line, area or pen
 const ringOf = pts => pts.map(p => [p[1], p[0]]);
 
 // what the download covers: { shape, b (box), W, H, angle, ring, lat, lon, area }, or { error }
@@ -1722,7 +1785,7 @@ function drawBox() {
   $('drawMsg').style.color = !open && t.error ? 'var(--err)' : '';
   $('dUndo').hidden = $('dDone').hidden = !open; $('dUndo').disabled = !drawn.pts.length; $('dDone').disabled = drawn.pts.length < 3;
   document.querySelector('.mapwrap').classList.toggle('drawing', open);
-  map.doubleClickZoom[open ? 'disable' : 'enable']();
+  map.doubleClickZoom[open || tool ? 'disable' : 'enable']();
 }
 
 // ---- drawing the outline by hand ----
@@ -1749,13 +1812,13 @@ function drawHandles() {      // corners, plus a small point on each side that b
 function setDrawn(pts, closed) { drawn = { pts, closed }; drawHandles(); drawBox(); remember(); }
 function finishDrawing() { if (drawn.pts.length >= 3) setDrawn(drawn.pts, true); }
 map.on('click', e => {
-  if (shape() !== 'draw' || drawn.closed) return;
+  if (tool || shape() !== 'draw' || drawn.closed) return;
   const last = drawn.pts[drawn.pts.length - 1];
   if (last && map.latLngToContainerPoint(last).distanceTo(e.containerPoint) < 6) return;     // second half of a double click
   setDrawn([...drawn.pts, [e.latlng.lat, e.latlng.lng]], false);
 });
-map.on('dblclick', () => { if (shape() === 'draw' && !drawn.closed) finishDrawing(); });
-map.on('mousemove', e => { if (shape() === 'draw' && !drawn.closed && drawn.pts.length) rubber.setLatLngs([drawn.pts[drawn.pts.length - 1], e.latlng]).addTo(map); });
+map.on('dblclick', () => { if (!tool && shape() === 'draw' && !drawn.closed) finishDrawing(); });
+map.on('mousemove', e => { if (!tool && shape() === 'draw' && !drawn.closed && drawn.pts.length) rubber.setLatLngs([drawn.pts[drawn.pts.length - 1], e.latlng]).addTo(map); });
 map.on('zoomend', drawHandles);
 $('dUndo').addEventListener('click', () => setDrawn(drawn.pts.slice(0, -1), false));
 $('dDone').addEventListener('click', finishDrawing);
@@ -2824,6 +2887,183 @@ const Section = (() => {
   map.on('moveend', () => { if (open && !dragging && !saving && !inView()) { place(); done = ''; changed(); } });      // after a search or a long pan, bring the line along
   new ResizeObserver(() => { if (open) later(); }).observe(cv);
   I18N.onChange(() => { if (open) { later(); $('sMsg').textContent = say(note); } });
+})();
+
+// ---- map tools: measure a distance or an area, and draw freehand notes. Everything stays on its place on the ground ----
+const Tools = (() => {
+  const COL = '#C2410C', TITLE = { line: 'Measure distance', area: 'Measure area', pen: 'Draw notes' }, LEAST = { line: 2, area: 3 };
+  // open: points being placed, [[lat, lon]]. done: finished measurements, or pen strokes. States are never changed in place, so Undo only has to step back
+  const store = { line: { past: [], now: { open: [], done: [] } }, area: { past: [], now: { open: [], done: [] } }, pen: { past: [], now: { open: [], done: [] } } };
+  let cursor = null, colour = '#E03131', stroke = null, frame = 0;
+
+  // ---- sizes ----
+  const num = (v, d) => v.toLocaleString('en', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const metres = v => v < 9999.5 ? num(v, v < 99.95 ? 1 : 0) + ' ' + tr('m') : num(v / 1000, 2) + ' ' + tr('km');
+  const square = v => v < 999999.5 ? num(v, v < 99.95 ? 1 : 0) + ' ' + tr('m²') : num(v / 1e6, 2) + ' ' + tr('km²');
+  function flat(pts) {           // metres east and north of the first point
+    const lat = pts.reduce((s, p) => s + p[0], 0) / pts.length, [kx, ky] = Print.perDegree(lat); return pts.map(p => [(p[1] - pts[0][1]) * kx, (p[0] - pts[0][0]) * ky]);
+  }
+  const dist = (a, b) => { const q = flat([a, b])[1]; return Math.hypot(q[0], q[1]); };
+  const sides = (pts, closed) => pts.slice(closed ? 0 : 1).map((p, i) => closed ? [p, pts[(i + 1) % pts.length]] : [pts[i], p]);
+  const length = (pts, closed) => sides(pts, closed).reduce((s, q) => s + dist(q[0], q[1]), 0);
+  const crosses = pts => pts.length > 3 && C.selfCrosses(flat(pts));
+  const areaOf = pts => Math.abs(C.area(flat(pts)));
+  function middle(pts) {         // centre of gravity
+    const q = pts.map(p => [p[0] - pts[0][0], p[1] - pts[0][1]]), a = C.area(q); let y = 0, x = 0;
+    if (Math.abs(a) < 1e-16) return pts[0];
+    q.forEach((p, i) => { const r = q[(i + 1) % q.length], c = p[0] * r[1] - r[0] * p[1]; y += (p[0] + r[0]) * c; x += (p[1] + r[1]) * c; });
+    return [pts[0][0] + y / (6 * a), pts[0][1] + x / (6 * a)];
+  }
+
+  // ---- measurements on the map ----
+  for (const [name, z] of [['ink', 450], ['measure', 460], ['mlabels', 610]]) { const p = map.createPane(name); p.style.zIndex = z; p.style.pointerEvents = 'none'; }
+  const fixed = L.layerGroup().addTo(map), live = L.layerGroup().addTo(map);
+  const label = (to, at, text, cls = '') => L.marker(at, { pane: 'mlabels', interactive: false, keyboard: false, icon: L.divIcon({ className: 'mlabel ' + cls, iconSize: [0, 0], html: `<span>${text}</span>` }) }).addTo(to);
+  function path(to, pts, closed, dash) {
+    const o = { pane: 'measure', interactive: false }, make = closed ? L.polygon : L.polyline;
+    make(pts, { ...o, color: '#fff', weight: 5.5, opacity: 0.9, fill: false }).addTo(to);
+    make(pts, { ...o, color: COL, weight: 2.5, dashArray: dash, fill: closed, fillOpacity: 0.16 }).addTo(to);
+  }
+  function measure(kind, pts, open) {
+    const closed = kind === 'area' && !open;
+    if (pts.length > 1) path(fixed, pts, closed);
+    for (const p of pts) L.circleMarker(p, { pane: 'measure', interactive: false, radius: 4.5, color: COL, weight: 2, fillColor: '#fff', fillOpacity: 1 }).addTo(fixed);
+    const parts = sides(pts, closed), single = kind === 'line' && !open && parts.length === 1;
+    if (!single) for (const [a, b] of parts) if (map.latLngToContainerPoint(a).distanceTo(map.latLngToContainerPoint(b)) > 64) label(fixed, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], metres(dist(a, b)));
+    if (open) return;
+    if (closed) { if (!crosses(pts)) label(fixed, middle(pts), square(areaOf(pts)), 'sum'); }
+    else if (single) label(fixed, [(pts[0][0] + pts[1][0]) / 2, (pts[0][1] + pts[1][1]) / 2], metres(length(pts)), 'sum');
+    else label(fixed, pts[pts.length - 1], metres(length(pts)), 'sum up');
+  }
+  function drawFixed() {
+    fixed.clearLayers();
+    for (const kind of ['area', 'line']) { const s = store[kind].now; for (const pts of s.done) measure(kind, pts); if (s.open.length) measure(kind, s.open, true); }
+  }
+  function drawLive() {          // from the last point to the mouse
+    live.clearLayers(); const p = LEAST[tool] ? store[tool].now.open : [];
+    if (cursor && p.length) {
+      const all = [...p, cursor];
+      path(live, tool === 'area' && p.length > 1 ? [p[p.length - 1], cursor, p[0]] : [p[p.length - 1], cursor], false, '6 6');
+      if (tool === 'line') label(live, cursor, metres(length(all)), 'sum up'); else if (p.length > 1 && !crosses(all)) label(live, cursor, square(areaOf(all)), 'sum up');
+    }
+    readout();
+  }
+  function readout() {
+    if (!tool) return;
+    const s = store[tool].now, m = tool !== 'pen', open = s.open.length > 0, pts = !m ? [] : open ? (cursor ? [...s.open, cursor] : s.open) : s.done[s.done.length - 1] || [];
+    const bad = tool === 'area' && crosses(pts); let text = '';
+    if (tool === 'line' && pts.length > 1) text = metres(length(pts));
+    if (tool === 'area' && pts.length > 2 && !bad) { const a = areaOf(pts); text = square(a) + `<small>${a >= 1000 ? num(a / 1e4, 2) + ' ' + tr('ha') + ' · ' : ''}${tr('Perimeter {0}', metres(length(pts, true)))}</small>`; }
+    $('tVal').innerHTML = text; $('tVal').hidden = !text;
+    $('tMsg').textContent = tr(bad ? 'The sides cross, so the area cannot be measured. Undo the last point.' : tool === 'line' ? 'Click points on the map. Click the last point again to finish.' : tool === 'area' ? 'Click the corners on the map. Click the first point again to finish.' : 'Draw on the map. To move the map, press the pen button again. Your drawing stays.');
+    $('tMsg').className = 'fmt' + (bad ? ' err' : '');
+    $('tUndo').disabled = !store[tool].past.length; $('tClear').disabled = !open && !s.done.length; $('tDone').hidden = !m; $('tDone').disabled = s.open.length < LEAST[tool] || tool === 'area' && crosses(s.open);
+  }
+
+  // ---- pen strokes: { c colour, w thickness at zoom z, z, soft 0..1, pts } ----
+  function brush(x, s, pts, w, k) {        // k: canvas pixels per screen pixel
+    const blur = w * 0.22 * s.soft, away = blur ? 30000 : 0;
+    x.save(); x.lineCap = x.lineJoin = 'round'; x.strokeStyle = s.c; x.lineWidth = w * (1 - 0.45 * s.soft);
+    // the soft edge is a shadow of a stroke drawn far outside the canvas: canvas blur filters are missing in some browsers
+    if (blur) { x.shadowColor = s.c; x.shadowBlur = blur * 2 * k; x.shadowOffsetX = away * k; }
+    x.translate(-away, 0); x.beginPath(); x.moveTo(pts[0][0], pts[0][1]);
+    if (pts.length === 1) x.lineTo(pts[0][0] + 0.01, pts[0][1]);
+    for (let i = 1; i < pts.length - 1; i++) x.quadraticCurveTo(pts[i][0], pts[i][1], (pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2);
+    if (pts.length > 1) x.lineTo(pts[pts.length - 1][0], pts[pts.length - 1][1]);
+    x.stroke(); x.restore();
+  }
+  const Ink = L.Renderer.extend({          // a canvas that moves and zooms with the map, redrawn when the map stops
+    initialize(list) { L.Renderer.prototype.initialize.call(this, { pane: 'ink', padding: 0.2 }); this.list = list; },
+    _initContainer() { this._container = document.createElement('canvas'); },
+    _destroyContainer() { this._container.remove(); delete this._container; },
+    _updatePaths() { },
+    _update() {
+      if (map._animatingZoom && this._bounds) return;
+      L.Renderer.prototype._update.call(this);
+      const c = this._container, n = this._bounds.getSize(); this.k = Math.min(2, devicePixelRatio || 1);
+      L.DomUtil.setPosition(c, this._bounds.min); c.width = Math.round(n.x * this.k); c.height = Math.round(n.y * this.k); c.style.width = n.x + 'px'; c.style.height = n.y + 'px';
+      this.paint();
+    },
+    paint() {
+      const c = this._container, x = c.getContext('2d'), W = c.width / this.k, H = c.height / this.k, o = map.getPixelOrigin().add(this._bounds.min);
+      x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height); x.setTransform(this.k, 0, 0, this.k, 0, 0);
+      for (const s of this.list()) {
+        const w = Math.max(1.2, s.w * map.getZoomScale(map.getZoom(), s.z)); let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+        const pts = s.pts.map(p => { const q = map.project(p), X = q.x - o.x, Y = q.y - o.y; x0 = Math.min(x0, X); x1 = Math.max(x1, X); y0 = Math.min(y0, Y); y1 = Math.max(y1, Y); return [X, Y]; });
+        if (x1 > -w && x0 < W + w && y1 > -w && y0 < H + w) brush(x, s, pts, w, this.k);
+      }
+    }
+  });
+  const ink = new Ink(() => store.pen.now.done).addTo(map), wet = new Ink(() => stroke ? [stroke] : []).addTo(map);
+  const paintWet = () => { if (!frame) frame = requestAnimationFrame(() => { frame = 0; wet.paint(); }); };
+  const fingers = new Set(), box = map.getContainer(), spot = e => { const p = map.mouseEventToLatLng(e); return [p.lat, p.lng]; };
+  box.addEventListener('pointerdown', e => {
+    if (tool !== 'pen' || e.target.closest('.leaflet-control')) return;
+    fingers.add(e.pointerId);
+    if (fingers.size > 1) { stroke = null; paintWet(); return; }       // two fingers zoom the map
+    if (e.button) return;
+    stroke = { c: colour, w: +$('tSize').value, z: map.getZoom(), soft: 1 - $('tHard').value / 100, pts: [spot(e)], id: e.pointerId, x: e.clientX, y: e.clientY }; paintWet();
+  });
+  window.addEventListener('pointermove', e => {
+    if (!stroke || e.pointerId !== stroke.id) return;
+    const all = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+    for (const q of all.length ? all : [e]) if (Math.hypot(q.clientX - stroke.x, q.clientY - stroke.y) >= 2) { stroke.pts.push(spot(q)); stroke.x = q.clientX; stroke.y = q.clientY; }
+    paintWet();
+  });
+  for (const t of ['pointerup', 'pointercancel']) window.addEventListener(t, e => { fingers.delete(e.pointerId); if (stroke && e.pointerId === stroke.id) endStroke(); });
+  function endStroke() { const s = stroke; stroke = null; if (s) put({ open: [], done: [...store.pen.now.done, s] }); paintWet(); }
+
+  // ---- panel ----
+  function refresh() { if (tool === 'pen') ink.paint(); else drawFixed(); drawLive(); }
+  function put(now) { const s = store[tool]; s.past.push(s.now); s.now = now; refresh(); }
+  function undo() { const s = store[tool]; if (stroke || !s.past.length) return; s.now = s.past.pop(); refresh(); }
+  function finish() { const s = store[tool].now; if (!LEAST[tool] || s.open.length < LEAST[tool] || tool === 'area' && crosses(s.open)) return; cursor = null; put({ open: [], done: [...s.done, s.open] }); }
+  function pick(t) {             // '' puts the tools away
+    if (tool === t) return;
+    if (tool === 'pen') endStroke();
+    else if (tool) { finish(); const s = store[tool]; if (s.now.open.length) { while (s.now.open.length) s.now = s.past.pop(); drawFixed(); } }     // too few points to measure
+    tool = t; cursor = null; fingers.clear();
+    const w = document.querySelector('.mapwrap'); w.classList.toggle('tooling', !!t); w.classList.toggle('penning', t === 'pen');
+    for (const b of document.querySelectorAll('#tools button')) b.setAttribute('aria-pressed', b.dataset.tool === t);
+    for (const h of ['dragging', 'boxZoom']) map[h][t === 'pen' ? 'disable' : 'enable']();
+    rubber.remove(); drawBox(); $('tp').hidden = !t; $('tPen').hidden = t !== 'pen';
+    if (t) { $('tT').textContent = tr(TITLE[t]); if (t === 'pen') showBrush(); }
+    drawLive();
+  }
+  function showBrush() {
+    const s = +$('tSize').value, h = +$('tHard').value, c = $('tBrush'), k = Math.min(2, devicePixelRatio || 1), W = c.clientWidth, H = c.clientHeight;
+    $('tSizeV').textContent = s + ' px'; $('tHardV').textContent = h + '%';
+    let known = false; for (const b of $('tInks').querySelectorAll('button')) { const on = b.dataset.c === colour; known = known || on; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
+    $('tAny').classList.toggle('on', !known);
+    if (!W) return;              // no room for the sample on a phone
+    c.width = W * k; c.height = H * k; const x = c.getContext('2d'); x.scale(k, k);
+    brush(x, { c: colour, soft: 1 - h / 100 }, Array.from({ length: 30 }, (_, i) => [36 + (W - 72) * i / 29, H / 2 - Math.sin(i / 29 * 2 * Math.PI) * 6]), s, k);
+  }
+  for (const b of document.querySelectorAll('#tools button')) b.addEventListener('click', () => pick(tool === b.dataset.tool ? '' : b.dataset.tool));
+  $('tClose').addEventListener('click', () => pick('')); $('tUndo').addEventListener('click', undo); $('tDone').addEventListener('click', finish);
+  $('tClear').addEventListener('click', () => { cursor = null; put({ open: [], done: [] }); });
+  for (const id of ['tSize', 'tHard']) $(id).addEventListener('input', showBrush);
+  $('tInks').addEventListener('click', e => { const c = e.target.dataset.c || (e.target === $('tAny') && $('tAny').value); if (c) { colour = c; showBrush(); } });
+  $('tAny').addEventListener('input', () => { colour = $('tAny').value; showBrush(); });
+  for (const id of ['pPlace', 'printOpen', 'sectOpen', 'sh_draw']) $(id).addEventListener('click', () => pick(''));
+
+  map.on('click', e => {
+    if (!LEAST[tool]) return;
+    const s = store[tool].now, p = s.open, near = (q, r) => map.latLngToContainerPoint(q).distanceTo(e.containerPoint) < r;
+    if (p.length && near(p[p.length - 1], 8) || tool === 'area' && p.length > 2 && near(p[0], 12)) return finish();       // a double click ends here too
+    cursor = null; put({ open: [...p, [e.latlng.lat, e.latlng.lng]], done: s.done });
+  });
+  map.on('mousemove', e => { if (LEAST[tool] && store[tool].now.open.length && !matchMedia('(hover:none)').matches) { cursor = [e.latlng.lat, e.latlng.lng]; drawLive(); } });
+  map.on('mouseout', () => { if (cursor) { cursor = null; drawLive(); } });
+  map.on('zoomend', drawFixed);
+  document.addEventListener('keydown', e => {
+    if (!tool || document.querySelector('dialog[open]') || e.target.matches('input:not([type=range]):not([type=color]),select')) return;
+    if (e.key === 'Escape') pick('');
+    else if (e.key === 'Enter' && !e.target.closest('button')) finish();
+    else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.code === 'KeyZ') { e.preventDefault(); undo(); }
+  });
+  I18N.onChange(() => { drawFixed(); if (tool) $('tT').textContent = tr(TITLE[tool]); drawLive(); });
+  return { pick };
 })();
 
 map.on('moveend', remember); document.querySelector('aside').addEventListener('change', e => { if (!/^(lang|smode)$/.test(e.target.name)) remember(); });

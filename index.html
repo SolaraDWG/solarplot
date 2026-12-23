@@ -8,6 +8,8 @@
 <meta name="description" content="Pick any area on the map and download buildings, streets, water, green areas, terrain and contours as DXF (AutoCAD, Rhino), IFC (Archicad, Revit), 3DM (Rhino) or OBJ (3D). Free, open data from OpenStreetMap.">
 <link rel="canonical" href="https://solarplot.art/">
 <meta name="theme-color" content="#ffffff">
+<!-- AdSense publisher id, "ca-pub-…". Empty = no ads and nothing loaded from Google Ads. ads.txt needs the same id. -->
+<meta name="google-adsense-account" content="">
 <script>
 /* Light or dark. The page follows the system until the visitor picks the other one; picking the system's own look again goes back to following it. */
 const Theme = (() => {
@@ -98,6 +100,9 @@ label.ck input{width:18px;height:18px;accent-color:var(--acc)}
 .why{font-size:13px;color:var(--mute);font-style:italic;margin:auto 0 -10px}
 footer{font-size:13px;color:var(--mute)}
 footer a{color:inherit}
+.legal{display:flex;gap:16px;font-size:13px;color:var(--mute)}
+.legal a{color:inherit}
+.legal button{min-height:0;padding:0;background:none;color:inherit;font-size:13px;font-weight:300;text-decoration:underline}
 .coffee{font-size:13px;font-weight:500;min-height:38px;padding:7px 11px;border:1px solid var(--acc);border-radius:20px;white-space:nowrap}
 .coffee:hover{background:var(--deep);border-color:var(--deep);color:#fff}
 dialog{border:0;border-radius:14px;padding:24px;max-width:300px;text-align:center;background:var(--bg);color:var(--ink);box-shadow:0 10px 40px rgba(0,0,0,.25)}
@@ -209,6 +214,17 @@ body.sectioning :is(#sectOpen,#printOpen,.size,.hint){display:none}
 .mlabel.sum span{background:#C2410C;color:#fff;font-size:14px;font-weight:500}
 .mlabel.up span{transform:translate(-50%,-165%)}
 body.sectioning :is(#tools,#tp){display:none}
+/* ads: a box low in the side panel, and a strip under the map where the screen has room for it */
+.ad{text-align:center;font-size:11px;line-height:1.3;color:var(--mute)}
+.ad ins{display:block;margin:3px auto 0;text-decoration:none}
+#adBox{border:solid var(--line);border-width:1px 0;padding:10px 0 12px}
+#adBox ins{width:300px;height:250px}
+#adStrip{border-top:1px solid var(--line);padding:6px 0 8px}
+#adStrip ins{width:728px;height:90px}
+@media(min-width:1420px) and (min-height:720px){body.strip:not(.printing){grid-template-rows:minmax(0,1fr) auto}body.strip:not(.printing) aside{grid-row:1/3}body.strip:not(.printing) #adStrip{grid-area:2/2}}
+@media(max-width:1419px),(max-height:719px){#adStrip{display:none}}
+@media(max-width:350px){#adBox ins{width:250px;height:250px}}
+body.printing #adStrip{display:none}
 body.printing{grid-template-columns:1fr 330px}
 body.printing aside:not(.print),body.printing .phead h2{display:none}
 /* dark: the street map is recoloured, the photos are not. Paper stays paper, only dimmed on screen */
@@ -357,9 +373,14 @@ body.printing aside:not(.print),body.printing .phead h2{display:none}
     <p data-i="about6">The sun path is calculated for the site's latitude and drawn as a sky dome around it, with the sun's track on 21 June, 21 March/September and 21 December and in between. Hours are solar time, where 12 is the sun at its highest, so they differ from clock time. Satellite photos are only for finding the place. They aren't part of the CAD and BIM downloads, only of a satellite PDF.</p>
   </details>
 
+  <div class="ad" id="adBox" hidden><span data-i="ad">Advertisement</span></div>
+
   <p class="why" data-i="why">Why this exists: I love the sites that sell free open map data back to you at absurd prices. Got fed up, built my own.</p>
   <footer data-i="footer">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, ODbL. Terrain: <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">AWS Terrain Tiles</a>. Trees also from Geoportal Berlin, Ville de Paris (ODbL), NYC Parks and Regione Lazio where covered. Downloads carry the same attribution.</footer>
+  <div class="legal"><a href="privacy.html" data-i="privacy">Privacy</a><button type="button" id="adChoice" data-i="adChoice" hidden>Cookie choices</button></div>
 </aside>
+
+<div class="ad" id="adStrip" hidden><span data-i="ad">Advertisement</span></div>
 
 <dialog id="coffee" aria-labelledby="cfT">
   <h3 id="cfT" data-i="cfTitle">Buy me a coffee</h3>
@@ -503,6 +524,7 @@ const I18N = (() => {
     about5: 'გვირაბები გამოტოვებულია. შენობა მთლიანად შედის, თუ მისი ცენტრი ფიგურის შიგნითაა. დანარჩენი ყველაფერი ზუსტად საზღვარზე იჭრება.',
     about6: 'მზის ტრაექტორია გამოთვლილია ტერიტორიის განედისთვის და მის გარშემო ცის თაღის სახითაა დახაზული: მზის გზა 21 ივნისს, 21 მარტს/სექტემბერს, 21 დეკემბერს და მათ შორის. საათები მზის დროითაა, სადაც 12 მზის უმაღლესი წერტილია, ამიტომ ჩვეულებრივი საათისგან განსხვავდება. სატელიტური ფოტოები მხოლოდ ადგილის საპოვნელადაა და CAD და BIM ფაილებში არ შედის, მხოლოდ სატელიტურ PDF-ში.',
     why: 'რატომ არსებობს ეს საიტი: „მიყვარს“ საიტები, რომლებიც უფასო, ღია რუკის მონაცემებს აბსურდულ ფასად გვყიდიან. მომბეზრდა და საკუთარი გავაკეთე.',
+    ad: 'რეკლამა', privacy: 'კონფიდენციალურობა', adChoice: 'ქუქი-ფაილების არჩევანი',
     footer: 'რუკის მონაცემები © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-ის კონტრიბუტორები</a>, ODbL. რელიეფი: <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">AWS Terrain Tiles</a>. ხეები, სადაც ხელმისაწვდომია, ასევე: Geoportal Berlin, Ville de Paris (ODbL), NYC Parks და Regione Lazio. ჩამოტვირთულ ფაილებს იგივე მითითება ახლავს.',
     pRetry: 'ხელახლა ცდა', pTitle: 'მასშტაბში ბეჭდვა (PDF)', pPort: 'შვეული', pLand: 'თარაზული', pScaleL: 'მასშტაბი', pBoth: 'ორივე (2 გვ.)', pNames: 'ქუჩები', pBar: 'სახაზავი', pNorth: 'ჩრდილოეთი', pText: 'ინფორმაცია',
     pShape: 'ფიგურა', pPlace: 'ფურცელზე განთავსება', pMove: 'გადასატანად გადაათრიეთ რუკა, მოსაბრუნებლად ↻, მოსაჭრელად კი გვერდები ან კუთხეები.', pW: 'ზომა, მმ', pFull: 'სრულად', pAngle: 'მობრუნ. °',
@@ -3081,6 +3103,48 @@ $('coffeeClose').addEventListener('click', () => $('coffee').close());
 $('coffee').addEventListener('click', e => { if (e.target === $('coffee')) $('coffee').close(); });
 const loadRhino = () => loadScript('https://cdn.jsdelivr.net/npm/rhino3dm@8.35.0/rhino3dm.min.js', 'Could not load the Rhino library. Check your connection and try again.').then(() => rhinoLib || (rhinoLib = rhino3dm().catch(e => { rhinoLib = null; throw e; })));
 let rhinoLib = null;
+}
+</script>
+<script>
+/* Google AdSense. Off until the publisher id is in the google-adsense-account tag at the top and an ad unit id is filled in below.
+   Google doesn't support Georgian and doesn't allow its ad code on pages in other languages, so ads show with the English interface only. */
+{
+  const UNITS = { adBox: '', adStrip: '' };      // data-ad-slot of each ad unit in AdSense
+  const client = document.querySelector('meta[name=google-adsense-account]').content.trim(), roomy = window.matchMedia('(min-width:1420px) and (min-height:720px)');
+  const el = id => document.getElementById(id), filled = {}; let loaded = false;
+  function load() {
+    if (loaded) return; loaded = true;
+    const s = document.createElement('script'); s.async = true; s.crossOrigin = 'anonymous';
+    s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(client);
+    document.head.append(s);
+    // where the consent message applies (EEA, UK, Switzerland), visitors can change their answer
+    window.googlefc = window.googlefc || {}; googlefc.callbackQueue = googlefc.callbackQueue || [];
+    googlefc.callbackQueue.push({ CONSENT_API_READY: () => window.__tcfapi && __tcfapi('addEventListener', 0, (d, ok) => { el('adChoice').hidden = !(ok && d && d.gdprApplies); }) });
+  }
+  function fill(id) {
+    if (filled[id]) return; filled[id] = true;
+    const ins = document.createElement('ins'); ins.className = 'adsbygoogle'; ins.dataset.adClient = client; ins.dataset.adSlot = UNITS[id];
+    el(id).append(ins);
+    // an ad space Google has nothing for is closed again
+    new MutationObserver(show).observe(ins, { attributes: true, attributeFilter: ['data-ad-status'] });
+    try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) { }
+  }
+  function show() {
+    const on = client && I18N.lang === 'en', body = document.body.classList; if (on) load();
+    for (const id in UNITS) {
+      const ins = el(id).querySelector('ins'), empty = ins && ins.dataset.adStatus === 'unfilled';
+      el(id).hidden = !(on && UNITS[id] && !empty && (id !== 'adStrip' || roomy.matches && !body.contains('printing')));
+    }
+    if (body.contains('strip') === el('adStrip').hidden) {
+      body.toggle('strip');
+      window.dispatchEvent(new Event('resize'));      // the map takes its new height and keeps its centre
+    }
+    for (const id in UNITS) if (!el(id).hidden) fill(id);
+  }
+  el('adChoice').addEventListener('click', () => googlefc.callbackQueue.push(googlefc.showRevocationMessage));
+  I18N.onChange(show); roomy.addEventListener('change', show);
+  new MutationObserver(show).observe(document.body, { attributes: true, attributeFilter: ['class'] });   // the print view has no room for the strip
+  show();
 }
 </script>
 <script data-goatcounter="https://solaradwg.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>

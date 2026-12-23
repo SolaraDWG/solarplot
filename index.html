@@ -9,7 +9,7 @@
 <link rel="canonical" href="https://solarplot.art/">
 <meta name="theme-color" content="#ffffff">
 <!-- AdSense publisher id, "ca-pub-…". Empty = no ads and nothing loaded from Google Ads. ads.txt needs the same id. -->
-<meta name="google-adsense-account" content="">
+<meta name="google-adsense-account" content="ca-pub-5360190987005509">
 <script>
 /* Light or dark. The page follows the system until the visitor picks the other one; picking the system's own look again goes back to following it. */
 const Theme = (() => {
@@ -216,6 +216,8 @@ body.sectioning :is(#sectOpen,#printOpen,.size,.hint){display:none}
 body.sectioning :is(#tools,#tp){display:none}
 /* ads: a box low in the side panel, and a strip under the map where the screen has room for it */
 .ad{text-align:center;font-size:11px;line-height:1.3;color:var(--mute)}
+/* no space is taken, and nothing is seen, until Google has an ad for it */
+.ad.wait{position:fixed;left:0;top:0;visibility:hidden;pointer-events:none}
 .ad ins{display:block;margin:3px auto 0;text-decoration:none}
 .ad .sp{display:flex;align-items:center;justify-content:center;gap:12px;margin:5px auto 0;padding:10px 14px;background:var(--soft);border-radius:10px;color:var(--ink);text-decoration:none;font-size:14px;line-height:1.4;text-align:left}
 .ad .sp:hover b{color:var(--acc)}
@@ -3117,7 +3119,7 @@ let rhinoLib = null;
    Google doesn't support Georgian and doesn't allow its ad code on pages in other languages, so its ads show with the English interface only.
    The Georgian interface has a spot sold directly to a sponsor instead: a plain link, no cookies. */
 {
-  const UNITS = { adBox: '', adStrip: '' };      // data-ad-slot of each ad unit in AdSense
+  const UNITS = { adBox: '4683797997', adStrip: '1479050154' };      // data-ad-slot of each ad unit in AdSense
   // The sponsor, e.g. { name: 'სახელი', text: 'ერთი წინადადება', url: 'https://…', img: 'sponsor.png' } (img is optional). null = a small invitation to advertise, and no strip
   const SPONSOR = null;
   const client = document.querySelector('meta[name=google-adsense-account]').content.trim(), roomy = window.matchMedia('(min-width:1420px) and (min-height:720px)');
@@ -3135,7 +3137,7 @@ let rhinoLib = null;
     if (filled[id]) return; filled[id] = true;
     const ins = document.createElement('ins'); ins.className = 'adsbygoogle'; ins.dataset.adClient = client; ins.dataset.adSlot = UNITS[id];
     el(id).append(ins);
-    // an ad space Google has nothing for is closed again
+    // Google marks the ad filled or unfilled
     new MutationObserver(show).observe(ins, { attributes: true, attributeFilter: ['data-ad-status'] });
     try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) { }
   }
@@ -3154,10 +3156,12 @@ let rhinoLib = null;
     el('spBox').hidden = I18N.lang !== 'ka'; el('spStrip').hidden = !(SPONSOR && I18N.lang === 'ka' && wide);
     const on = client && I18N.lang === 'en', body = document.body.classList; if (on) load();
     for (const id in UNITS) {
-      const ins = el(id).querySelector('ins'), empty = ins && ins.dataset.adStatus === 'unfilled';
-      el(id).hidden = !(on && UNITS[id] && !empty && (id !== 'adStrip' || wide));
+      const ins = el(id).querySelector('ins'), status = ins && ins.dataset.adStatus;
+      el(id).hidden = !(on && UNITS[id] && status !== 'unfilled' && (id !== 'adStrip' || wide));
+      el(id).classList.toggle('wait', status !== 'filled');
     }
-    if (body.contains('strip') === (el('adStrip').hidden && el('spStrip').hidden)) {
+    const strip = !el('spStrip').hidden || !el('adStrip').hidden && !el('adStrip').classList.contains('wait');
+    if (body.contains('strip') !== strip) {
       body.toggle('strip');
       window.dispatchEvent(new Event('resize'));      // the map takes its new height and keeps its centre
     }

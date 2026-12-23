@@ -6,6 +6,7 @@
 <title>Solarplot — free CAD, BIM &amp; 3D site models</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23fff'/><path d='M13.5 10.2C12.5 8.6 10.9 8 9.2 8 6.6 8 4.8 9.6 4.8 11.8c0 5.4 9 2.9 9 8.2 0 2.5-2 4-4.6 4-2.1 0-3.9-.9-4.8-2.6M19 25V8h4.2a4.9 4.9 0 0 1 0 9.8H19' fill='none' stroke='%234A6AA8' stroke-width='3.6'/></svg>">
 <meta name="description" content="Pick any area on the map and download buildings, streets, water, green areas, terrain and contours as DXF (AutoCAD, Rhino), IFC (Archicad, Revit), 3DM (Rhino) or OBJ (3D). Free, open data from OpenStreetMap.">
+<link rel="canonical" href="https://solarplot.art/">
 <meta name="theme-color" content="#ffffff">
 <script>
 /* Light or dark. The page follows the system until the visitor picks the other one; picking the system's own look again goes back to following it. */
@@ -2373,7 +2374,7 @@ const Print = (() => {
     if ($('pBar').checked) scaleBar(to, S.k, x + 46, y);
     // the data credit always stays: the OpenStreetMap and Esri terms require it on the map itself or next to it
     to.text({ t: kind === 'sat' ? SAT_CREDIT : OSM_CREDIT, x, y: y + 7.6, size: 1.9 });
-    if ($('pText').checked) to.text({ t: `${v.lat.toFixed(5)}, ${v.lon.toFixed(5)} · solaradwg.github.io/solarplot`, x, y: y + 10.2, size: 1.9 });
+    if ($('pText').checked) to.text({ t: `${v.lat.toFixed(5)}, ${v.lon.toFixed(5)} · solarplot.art`, x, y: y + 10.2, size: 1.9 });
     if (!$('pNorth').checked) return;
     const nx = S.w - MARGIN - 6, ny = y + 5.5, a = v.angle * Math.PI / 180, turn = (px, py) => [nx + px * Math.cos(a) - py * Math.sin(a), ny + px * Math.sin(a) + py * Math.cos(a)];
     to.poly([turn(0, -2.6), turn(1.9, 4), turn(0, 2.7), turn(-1.9, 4)], INK); const [tx, ty] = turn(0, -4.2); to.text({ t: 'N', x: tx, y: ty, size: 2.8, weight: 500, align: 'center' });
@@ -2851,7 +2852,7 @@ const Section = (() => {
     to.text({ t: big, x, y: y + 3, size: 5, weight: 500 }); to.text({ t: $('sPaper').value, x: x + textWidth(big, 5, 500) + 2.5, y: y + 3.3, size: 3.4 });
     Print.scaleBar(to, k, x + 46, y);
     to.text({ t: ($('sBld').checked ? Print.OSM_CREDIT + ' · ' : '') + 'Terrain: AWS Terrain Tiles (SRTM and other sources), for context, not for survey', x, y: y + 7.6, size: 1.9 });
-    to.text({ t: `A ${A.map(q => q.toFixed(5)).join(', ')} · B ${B.map(q => q.toFixed(5)).join(', ')} · solaradwg.github.io/solarplot`, x, y: y + 10.2, size: 1.9 });
+    to.text({ t: `A ${A.map(q => q.toFixed(5)).join(', ')} · B ${B.map(q => q.toFixed(5)).join(', ')} · solarplot.art`, x, y: y + 10.2, size: 1.9 });
   }
   async function savePDF() {
     if (saving || !cut) return;

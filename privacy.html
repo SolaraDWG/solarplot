@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy — Solarplot</title>
+<meta name="description" content="What Solarplot stores, which services it uses, and how ads and cookies work.">
+<link rel="canonical" href="https://solarplot.art/privacy.html">
+<script>
+/* same theme and language choices as the main page */
+{
+  let theme = null, lang = null; try { theme = localStorage.getItem('solarplot-theme'); lang = localStorage.getItem('solarplot-lang'); } catch (e) { }
+  const d = document.documentElement; d.dataset.theme = theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); d.lang = lang === 'ka' ? 'ka' : 'en';
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@300..700&family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--ink:#1B2447;--mute:#55657F;--acc:#4A6AA8;--soft:#E8EEF3}
+:root[data-theme=dark]{color-scheme:dark;--bg:#232B37;--ink:#E6ECF4;--mute:#A9B6C8;--acc:#8FB1EC;--soft:#323D4D}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 16px/1.6 "Space Grotesk","Noto Sans Georgian",system-ui,sans-serif}
+main{max-width:680px;margin:0 auto;padding:28px 22px 60px}
+nav{display:flex;justify-content:space-between;align-items:center;gap:12px}
+a{color:var(--acc)}
+h1{font-size:32px;font-weight:300;letter-spacing:-.03em;line-height:1.15;margin:28px 0 4px}
+h2{font-size:19px;font-weight:500;margin:28px 0 6px}
+p,ul{margin:0 0 10px}ul{padding-left:20px}
+.date{color:var(--mute);font-size:14px}
+button{font:inherit;font-weight:500;color:inherit;background:var(--soft);border:0;border-radius:8px;min-height:44px;padding:8px 14px;cursor:pointer}
+html[lang=en] article[lang=ka],html[lang=ka] article[lang=en],html[lang=en] nav [lang=en],html[lang=ka] nav [lang=ka]{display:none}
+</style>
+</head>
+<body>
+<main>
+<nav><a href="./">← Solarplot</a><button type="button" id="lang"><span lang="en">English</span><span lang="ka">ქართული</span></button></nav>
+
+<article lang="en">
+<h1>Privacy</h1>
+<p class="date">Last updated 23 December 2026</p>
+<p>Solarplot is made by Luka Gigauri. There are no accounts, and Solarplot has no server of its own that collects your details. Questions: <a href="https://www.instagram.com/gigartsy/" rel="noopener">@gigartsy on Instagram</a>.</p>
+<h2>Kept in your browser</h2>
+<p>Your last area and settings, language and light or dark choice are saved in your own browser, so the page looks the same next time. Clearing the site's data in your browser removes them. Files you download are made on your device.</p>
+<h2>Ads and cookies</h2>
+<p>Solarplot can show ads from Google AdSense to stay free. The Georgian version has no Google ads. It can show a sponsor's link instead, which sets no cookies. Clicks on it are only counted.</p>
+<ul>
+<li>Third party vendors, including Google, use cookies to serve ads based on your earlier visits to this website or other websites.</li>
+<li>Google's advertising cookies let Google and its partners serve ads to you based on your visits to this site and other sites on the internet.</li>
+<li>You can turn off personalised ads from Google in <a href="https://www.google.com/settings/ads" rel="noopener">Ads Settings</a>, and from many other companies at <a href="https://www.aboutads.info/choices/" rel="noopener">aboutads.info</a>.</li>
+<li>Other ad companies may also serve ads through Google. <a href="https://support.google.com/adsense/answer/9012903" rel="noopener">Google lists them here</a>, with links to their own sites and privacy policies.</li>
+<li>In the European Economic Area, the UK and Switzerland, Google's message asks for your choice first. You can change it with "Cookie choices" at the bottom of the side panel.</li>
+</ul>
+<p>More: <a href="https://policies.google.com/technologies/partner-sites" rel="noopener">how Google uses information from sites that use its services</a>.</p>
+<h2>Visit counts</h2>
+<p>GoatCounter counts visits and downloads without cookies. It records things like the page, the referring site, browser, screen size and country. <a href="https://www.goatcounter.com/privacy" rel="noopener">GoatCounter's privacy policy</a>.</p>
+<h2>Maps, data and page files</h2>
+<p>To work, the page loads things straight from other services. Each one receives your IP address and the request itself, such as the place you search for or the area you choose:</p>
+<ul>
+<li>OpenStreetMap (map and place search) and Overpass servers (map data)</li>
+<li>Esri (satellite photos) and Amazon Web Services (terrain)</li>
+<li>Official tree registers of Berlin, Paris, New York and Lazio, when your area is there</li>
+<li>Google Fonts, cdnjs and jsDelivr (fonts and code)</li>
+<li>GitHub Pages (hosts this website)</li>
+</ul>
+<h2>Your rights</h2>
+<p>Depending on where you live, you may have the right to ask what is held about you, have it corrected or deleted, or complain to your data protection authority. Write to the Instagram account above. For data held by Google or another service listed here, contact that service.</p>
+</article>
+
+<article lang="ka">
+<h1>კონფიდენციალურობა</h1>
+<p class="date">ბოლო განახლება: 2026 წლის 23 დეკემბერი</p>
+<p>Solarplot შექმნა ლუკა გიგაურმა. აქ ანგარიშები არ არის და Solarplot-ს არ აქვს საკუთარი სერვერი, რომელიც თქვენს მონაცემებს აგროვებს. კითხვებისთვის: <a href="https://www.instagram.com/gigartsy/" rel="noopener">@gigartsy Instagram-ზე</a>.</p>
+<h2>რა ინახება თქვენს ბრაუზერში</h2>
+<p>ბოლო არეალი და პარამეტრები, ენა და ღია ან მუქი ფერი ინახება თქვენსავე ბრაუზერში, რომ გვერდი შემდეგშიც ისეთივე დაგხვდეთ. მათ წასაშლელად გაასუფთავეთ საიტის მონაცემები ბრაუზერში. ჩამოსატვირთი ფაილები თქვენს მოწყობილობაზე იქმნება.</p>
+<h2>რეკლამა და ქუქი-ფაილები</h2>
+<p>Solarplot-ზე შეიძლება გამოჩნდეს Google AdSense-ის რეკლამა, რომ საიტი უფასო დარჩეს. ქართულ ვერსიაში Google-ის რეკლამა არ ჩანს. მის ნაცვლად შეიძლება იყოს სპონსორის ბმული, რომელიც ქუქი-ფაილებს არ იყენებს. მასზე დაჭერები მხოლოდ ითვლება.</p>
+<ul>
+<li>მესამე მხარეები, მათ შორის Google, იყენებენ ქუქი-ფაილებს, რომ რეკლამა გაჩვენონ ამ და სხვა საიტებზე თქვენი წინა ვიზიტების მიხედვით.</li>
+<li>Google-ის სარეკლამო ქუქი-ფაილები Google-სა და მის პარტნიორებს საშუალებას აძლევს, რეკლამა გაჩვენონ ამ და სხვა საიტებზე თქვენი ვიზიტების საფუძველზე.</li>
+<li>Google-ის პერსონალიზებული რეკლამის გამორთვა შეგიძლიათ <a href="https://www.google.com/settings/ads" rel="noopener">რეკლამის პარამეტრებში</a>, ბევრი სხვა კომპანიისა კი საიტზე <a href="https://www.aboutads.info/choices/" rel="noopener">aboutads.info</a>.</li>
+<li>Google-ის მეშვეობით რეკლამა შეიძლება სხვა კომპანიებმაც აჩვენონ. <a href="https://support.google.com/adsense/answer/9012903" rel="noopener">Google-ის სია აქ არის</a>, მათი საიტებისა და კონფიდენციალურობის წესების ბმულებით.</li>
+<li>ევროპის ეკონომიკურ სივრცეში, გაერთიანებულ სამეფოსა და შვეიცარიაში Google-ის შეტყობინება ჯერ თქვენს არჩევანს გეკითხებათ. მისი შეცვლა შეგიძლიათ ინგლისურ ვერსიაში, გვერდითა პანელის ბოლოში, ღილაკით „Cookie choices“.</li>
+</ul>
+<p>დამატებით: <a href="https://policies.google.com/technologies/partner-sites" rel="noopener">როგორ იყენებს Google ინფორმაციას საიტებიდან, რომლებიც მის სერვისებს იყენებენ</a>.</p>
+<h2>ვიზიტების დათვლა</h2>
+<p>GoatCounter ითვლის ვიზიტებსა და ჩამოტვირთვებს ქუქი-ფაილების გარეშე. ის აღრიცხავს, მაგალითად, გვერდს, საიდან მოხვედით, ბრაუზერს, ეკრანის ზომასა და ქვეყანას. <a href="https://www.goatcounter.com/privacy" rel="noopener">GoatCounter-ის კონფიდენციალურობის წესები</a>.</p>
+<h2>რუკები, მონაცემები და გვერდის ფაილები</h2>
+<p>მუშაობისთვის გვერდი ზოგ რამეს პირდაპირ სხვა სერვისებიდან ტვირთავს. თითოეული იღებს თქვენს IP მისამართსა და თავად მოთხოვნას, მაგალითად, მოძებნილ ადგილს ან არჩეულ არეალს:</p>
+<ul>
+<li>OpenStreetMap (რუკა და ადგილის ძებნა) და Overpass-ის სერვერები (რუკის მონაცემები)</li>
+<li>Esri (სატელიტური ფოტოები) და Amazon Web Services (რელიეფი)</li>
+<li>ბერლინის, პარიზის, ნიუ-იორკისა და ლაციოს ხეების ოფიციალური რეესტრები, თუ თქვენი არეალი იქ არის</li>
+<li>Google Fonts, cdnjs და jsDelivr (შრიფტები და კოდი)</li>
+<li>GitHub Pages (საიტის ჰოსტინგი)</li>
+</ul>
+<h2>თქვენი უფლებები</h2>
+<p>საცხოვრებელი ადგილის მიხედვით, შეიძლება გქონდეთ უფლება, იკითხოთ, რა მონაცემები ინახება თქვენ შესახებ, მოითხოვოთ მათი გასწორება ან წაშლა, ან მიმართოთ მონაცემთა დაცვის ორგანოს. მოგვწერეთ ზემოთ მითითებულ Instagram ანგარიშზე. Google-ის ან აქ ჩამოთვლილი სხვა სერვისის მონაცემებზე მიმართეთ თავად იმ სერვისს.</p>
+</article>
+</main>
+<script>
+document.getElementById('lang').addEventListener('click', () => {
+  const d = document.documentElement; d.lang = d.lang === 'ka' ? 'en' : 'ka';
+  try { localStorage.setItem('solarplot-lang', d.lang); } catch (e) { }
+});
+</script>
+</body>
+</html>

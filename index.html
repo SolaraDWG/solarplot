@@ -6,11 +6,33 @@
 <title>Solarplot — free CAD, BIM &amp; 3D site models</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23fff'/><path d='M13.5 10.2C12.5 8.6 10.9 8 9.2 8 6.6 8 4.8 9.6 4.8 11.8c0 5.4 9 2.9 9 8.2 0 2.5-2 4-4.6 4-2.1 0-3.9-.9-4.8-2.6M19 25V8h4.2a4.9 4.9 0 0 1 0 9.8H19' fill='none' stroke='%234A6AA8' stroke-width='3.6'/></svg>">
 <meta name="description" content="Pick any area on the map and download buildings, streets, water, green areas, terrain and contours as DXF (AutoCAD, Rhino), IFC (Archicad, Revit), 3DM (Rhino) or OBJ (3D). Free, open data from OpenStreetMap.">
+<meta name="theme-color" content="#ffffff">
+<script>
+/* Light or dark. The page follows the system until the visitor picks the other one; picking the system's own look again goes back to following it. */
+const Theme = (() => {
+  const KEY = 'solarplot-theme', sys = window.matchMedia('(prefers-color-scheme: dark)'); let pick = null;
+  try { pick = localStorage.getItem(KEY); } catch (e) { }
+  const dark = () => pick ? pick === 'dark' : sys.matches;
+  function show() {
+    document.documentElement.dataset.theme = dark() ? 'dark' : 'light';
+    document.querySelector('meta[name=theme-color]').content = dark() ? '#232B37' : '#ffffff';
+    document.dispatchEvent(new Event('themechange'));
+  }
+  function toggle() {
+    const want = dark() ? 'light' : 'dark'; pick = (want === 'dark') === sys.matches ? null : want;
+    try { pick ? localStorage.setItem(KEY, pick) : localStorage.removeItem(KEY); } catch (e) { }
+    show();
+  }
+  if (sys.addEventListener) sys.addEventListener('change', show); else sys.addListener(show);
+  show(); return { dark, toggle };
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@300..700&family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
-:root{--bg:#fff;--ink:#1B2447;--mute:#55657F;--line:#D3DCE7;--acc:#4A6AA8;--deep:#2C3B73;--soft:#E8EEF3}
+:root{--bg:#fff;--ink:#1B2447;--mute:#55657F;--line:#D3DCE7;--acc:#4A6AA8;--deep:#2C3B73;--soft:#E8EEF3;--btn:#4A6AA8;--field:#fff;--edge:#BFCBDA;--on:#fff;--tip:#1B2447;--stage:#D3DCE7;--err:#c0181f}
+:root[data-theme=dark]{color-scheme:dark;--bg:#232B37;--ink:#E6ECF4;--mute:#A9B6C8;--line:#3B4758;--acc:#8FB1EC;--deep:#4362AE;--soft:#323D4D;--btn:#38507F;--field:#1B222C;--edge:#66758C;--on:#4C5B72;--tip:#3A485C;--stage:#171D26;--err:#FF9C96}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:300 15px/1.5 "Space Grotesk","Noto Sans Georgian",system-ui,sans-serif;display:grid;grid-template-columns:360px 1fr;grid-template-rows:100%}
@@ -27,11 +49,11 @@ h2{font-size:14px;font-weight:500;margin:0 0 6px;color:var(--mute)}
 section{display:flex;flex-direction:column}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 input,select,button{font:inherit;font-size:16px}
-input[type=text],input[type=number],select{width:100%;padding:9px 11px;border:1px solid #BFCBDA;border-radius:8px;background:#fff;color:var(--ink)}
+input[type=text],input[type=number],select{width:100%;padding:9px 11px;border:1px solid var(--edge);border-radius:8px;background:var(--field);color:var(--ink)}
 input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 button{border:0;border-radius:8px;padding:10px 14px;cursor:pointer;background:var(--soft);color:var(--ink);font-weight:500;min-height:44px}
 button.main{background:var(--deep);color:#fff;width:100%}
-button.dl{background:var(--acc);color:#fff;font-size:15px;flex:1 1 calc(50% - 4px)}
+button.dl{background:var(--btn);color:#fff;font-size:15px;flex:1 1 calc(50% - 4px)}
 button:disabled{opacity:.4;cursor:not-allowed}
 label.ck{display:flex;align-items:center;gap:9px;padding:5px 0;cursor:pointer}
 label.ck input{width:18px;height:18px;accent-color:var(--acc)}
@@ -44,17 +66,21 @@ label.ck input{width:18px;height:18px;accent-color:var(--acc)}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:9px;padding:3px}
 .seg label{cursor:pointer}.seg input{position:absolute;opacity:0}
 .seg span{display:flex;align-items:center;justify-content:center;height:100%;text-align:center;padding:8px;border-radius:7px;font-weight:400;font-size:14px}
-.seg input:checked+span{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.seg input:checked+span{background:var(--on);box-shadow:0 1px 3px rgba(0,0,0,.15)}
 .seg input:focus-visible+span{outline:2px solid var(--acc)}
 .seg.auto{grid-template-columns:repeat(3,auto)}.seg.auto span{padding:8px 6px}
 .presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .lang{flex:none}
+.tools{display:flex;align-items:center;gap:6px;flex:none}
+#theme{display:grid;place-items:center;width:44px;padding:0;border-radius:9px}
+#theme .sun,:root[data-theme=dark] #theme .moon{display:none}
+:root[data-theme=dark] #theme .sun{display:block}
 .lang span{min-width:44px;padding:6px 10px}
 .presets button{min-height:34px;padding:5px 10px;font-size:13px;font-weight:400}
-#status.err{color:#c0181f}
+#status.err{color:var(--err)}
 [hidden]{display:none!important}
 .smsg{font-size:13px;color:var(--mute)}.smsg:not(:empty){margin-top:6px}
-.smsg.err{color:#c0181f}
+.smsg.err{color:var(--err)}
 .fmt{font-size:13px;color:var(--mute);margin:6px 0 0;line-height:1.45}
 .size{cursor:pointer}
 .size small{display:block;font-weight:300;color:var(--mute);font-size:12px}
@@ -66,19 +92,19 @@ label.ck input{width:18px;height:18px;accent-color:var(--acc)}
 #preview{width:100%;aspect-ratio:1;background:var(--soft);border-radius:10px;display:none}
 .mapwrap{position:relative}
 #map{position:absolute;inset:0;font-family:inherit}
-.hint{position:absolute;z-index:500;left:50%;top:14px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:7px 14px;border-radius:30px;font-size:13px;pointer-events:none;white-space:nowrap}
-.size{position:absolute;z-index:500;right:14px;bottom:24px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;font-weight:400}
+.hint{position:absolute;z-index:500;left:50%;top:14px;transform:translateX(-50%);background:var(--tip);color:#fff;padding:7px 14px;border-radius:30px;font-size:13px;pointer-events:none;white-space:nowrap}
+.size{position:absolute;z-index:500;right:14px;bottom:24px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;font-weight:400}
 .why{font-size:13px;color:var(--mute);font-style:italic;margin:auto 0 -10px}
 footer{font-size:13px;color:var(--mute)}
 footer a{color:inherit}
 .coffee{font-size:13px;font-weight:500;min-height:38px;padding:7px 11px;border:1px solid var(--acc);border-radius:20px;white-space:nowrap}
 .coffee:hover{background:var(--deep);border-color:var(--deep);color:#fff}
-dialog{border:0;border-radius:14px;padding:24px;max-width:300px;text-align:center;color:var(--ink);box-shadow:0 10px 40px rgba(0,0,0,.25)}
+dialog{border:0;border-radius:14px;padding:24px;max-width:300px;text-align:center;background:var(--bg);color:var(--ink);box-shadow:0 10px 40px rgba(0,0,0,.25)}
 dialog::backdrop{background:rgba(0,0,0,.45)}
 dialog h3{margin:0 0 4px;font-size:20px;font-weight:400}
 dialog p{margin:0 0 14px;font-size:13px;color:var(--mute)}
 dialog svg{display:block;margin:0 auto 14px;border-radius:8px}
-dialog a.rv{display:block;background:var(--ink);color:#fff;text-decoration:none;font-weight:500;border-radius:8px;padding:11px;margin-bottom:8px}
+dialog a.rv{display:block;background:var(--tip);color:#fff;text-decoration:none;font-weight:500;border-radius:8px;padding:11px;margin-bottom:8px}
 dialog button{width:100%}
 dialog a.rv svg.lg{display:inline-block;margin:0 8px 0 0;border-radius:0;vertical-align:-3px}
 dialog p.ibl{margin:14px 0 4px}
@@ -94,7 +120,7 @@ button.dl.all{flex-basis:100%;background:var(--deep)}
 .share{width:100%;margin-top:8px}
 .base{position:absolute;z-index:500;right:14px;top:12px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
 .vtx{background:#fff;border:2.5px solid var(--deep);border-radius:50%}
-.vtx.first{background:var(--acc)}
+.vtx.first{background:#4A6AA8}
 .vtx.mid{opacity:.65;border-width:2px}
 .vtx.turnh{background:var(--deep);border-color:#fff;color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.4);cursor:grab;font:500 15px/21px system-ui,sans-serif;text-align:center}
 .drawing .leaflet-container{cursor:crosshair}
@@ -124,18 +150,18 @@ details p{font-size:13px;color:var(--mute);margin:6px 0}
 .line button{flex:1}
 #pAng{flex:0 0 74px}
 .seg.five{grid-template-columns:repeat(5,1fr)}
-#stage{position:absolute;inset:0;z-index:1001;background:#D3DCE7;display:flex;align-items:center;justify-content:center}
+#stage{position:absolute;inset:0;z-index:1001;background:var(--stage);display:flex;align-items:center;justify-content:center}
 #sheet{box-shadow:0 2px 16px rgba(27,36,71,.3);touch-action:none;cursor:grab}
-#pWait{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max-content;max-width:min(320px,calc(100% - 40px));background:var(--ink);color:#fff;border-radius:12px;padding:12px 18px;text-align:center;pointer-events:none;box-shadow:0 4px 20px rgba(27,36,71,.35)}
+#pWait{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max-content;max-width:min(320px,calc(100% - 40px));background:var(--tip);color:#fff;border-radius:12px;padding:12px 18px;text-align:center;pointer-events:none;box-shadow:0 4px 20px rgba(27,36,71,.35)}
 #pWait b{display:block;font-size:16px;font-weight:500}
 #pWait small{display:block;font-size:13px;margin-top:3px;opacity:.85}
 #pWait button{margin-top:10px;min-height:38px;padding:6px 16px;font-size:14px;pointer-events:auto}
 #sheet.busy{opacity:.6;pointer-events:none}
 #printOpen{position:absolute;z-index:500;left:14px;bottom:24px;background:var(--deep);color:#fff;font-size:14px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
 #sectOpen{position:absolute;z-index:500;left:14px;bottom:24px;display:flex;align-items:center;gap:11px;padding:9px 18px 9px 13px;min-height:52px;background:var(--deep);color:#fff;border:2px solid #fff;border-radius:12px;font-size:16px;box-shadow:0 3px 14px rgba(27,36,71,.45)}
-#sectOpen:hover{background:var(--acc)}
+#sectOpen:hover{background:var(--btn)}
 #sectOpen svg{flex:none}
-#sect{position:absolute;z-index:900;left:0;right:0;bottom:0;height:min(48%,440px);background:#fff;border-top:1px solid var(--line);box-shadow:0 -2px 14px rgba(27,36,71,.15);display:flex;flex-direction:column;gap:6px;padding:10px 14px}
+#sect{position:absolute;z-index:900;left:0;right:0;bottom:0;height:min(48%,440px);background:var(--bg);border-top:1px solid var(--line);box-shadow:0 -2px 14px rgba(27,36,71,.15);display:flex;flex-direction:column;gap:6px;padding:10px 14px}
 #sect h2{font-size:17px;font-weight:400;color:var(--ink);margin:0;flex:1 1 auto}
 #sect .bar2{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:13px}
 #sect .bar2>label:not(.ck){display:flex;align-items:center;gap:6px;color:var(--mute)}
@@ -152,6 +178,17 @@ body.sectioning :is(#sectOpen,#printOpen,.size,.hint){display:none}
 .vtx.end i::before{content:"";position:absolute;left:-7px;top:-26px;border:7px solid transparent;border-top:0;border-bottom:10px solid var(--deep);filter:drop-shadow(0 0 1px #fff)}
 body.printing{grid-template-columns:1fr 330px}
 body.printing aside:not(.print),body.printing .phead h2{display:none}
+/* dark: the street map is recoloured, the photos are not. Paper stays paper, only dimmed on screen */
+:root[data-theme=dark] .streets{filter:invert(1) hue-rotate(180deg) saturate(.75) brightness(1.3) opacity(.65)}
+:root[data-theme=dark] .leaflet-container{background:#3A4A63}
+:root[data-theme=dark] .leaflet-bar a{background:var(--bg);color:var(--ink);border-color:var(--line)}
+:root[data-theme=dark] .leaflet-bar a:hover{background:var(--soft)}
+:root[data-theme=dark] .leaflet-bar a.leaflet-disabled{color:var(--edge)}
+:root[data-theme=dark] .leaflet-control-attribution{background:rgba(35,43,55,.88);color:var(--mute)}
+:root[data-theme=dark] .leaflet-control-attribution a{color:var(--acc)}
+:root[data-theme=dark] #sheet{filter:brightness(.86)}
+:root[data-theme=dark] #sCv{filter:invert(.9) hue-rotate(180deg)}
+:root[data-theme=dark] #sectOpen{border-color:#C6D3E8}
 @media(max-height:780px),(max-width:760px){.print{padding:10px 18px;gap:8px}.pbody,#pTurn{gap:6px}.print button{min-height:32px;padding:4px 12px}.print .presets button{min-height:26px}.print .seg{padding:2px}.print .seg span{padding:4px 6px}.print input[type=number]{padding:3px 8px}.ticks label.ck{padding:2px 0}}
 @media(max-height:690px),(max-width:760px){#pHint{display:none}}
 @media(min-width:1201px){body:not(.printing){grid-template-columns:360px 1fr 300px}#printOpen{display:none}}
@@ -166,9 +203,12 @@ body.printing aside:not(.print),body.printing .phead h2{display:none}
   <div>
     <div class="top">
       <h1>Solar<span>Plot</span></h1>
+      <div class="tools">
+      <button type="button" id="theme" aria-label="Dark mode" title="Dark mode" data-ia="aria-label title"><svg class="moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg><svg class="sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M16.2 12a4.2 4.2 0 1 1-8.4 0 4.2 4.2 0 0 1 8.4 0zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg></button>
       <div class="seg lang" role="radiogroup" aria-label="Language / ენა">
         <label><input type="radio" name="lang" id="lg_en" value="en" aria-label="English" checked><span>EN</span></label>
         <label><input type="radio" name="lang" id="lg_ka" value="ka" aria-label="ქართული"><span lang="ka">ქარ</span></label>
+      </div>
       </div>
     </div>
     <p class="sub" data-i="sub">Pick an area, get the site as CAD, BIM and 3D. Buildings, streets, water, greenery, large trees, terrain and contours, free, from open data.</p>
@@ -420,6 +460,7 @@ const I18N = (() => {
     'Solarplot — free CAD, BIM & 3D site models': 'Solarplot — ტერიტორიის უფასო CAD, BIM და 3D მოდელები',
     'Search by': 'ძებნის ტიპი', 'City, address, coordinates or map link': 'ქალაქი, მისამართი ან ბმული', 'Place, address or coordinates': 'ადგილი, მისამართი ან კოორდინატები',
     'Shape': 'ფორმა', 'QR code for revolut.me/gigauril': 'QR კოდი: revolut.me/gigauril', 'Click to copy the centre coordinates': 'დააჭირეთ ცენტრის კოორდინატების დასაკოპირებლად',
+    'Dark mode': 'მუქი რეჟიმი',
     'Zoom in': 'მიახლოება', 'Zoom out': 'დაშორება',
     "Pan and zoom the map. The outlined shape is what you'll download": 'გადაწიეთ და მიაახლოეთ რუკა. ჩამოიტვირთება მონიშნული ფიგურის შიგთავსი',
     'Click the corners of your plot on the map': 'რუკაზე მონიშნეთ ნაკვეთის კუთხეები', 'Drag the points to adjust the shape': 'ფორმის შესაცვლელად გადაათრიეთ წერტილები',
@@ -1566,7 +1607,7 @@ const Coords = (() => {
 })();
 
 const map = L.map('map', { zoomControl: true, maxZoom: 20 }).setView([41.8902, 12.4922], 16);
-const streets = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 20, maxNativeZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(map);
+const streets = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { className: 'streets', maxZoom: 20, maxNativeZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(map);
 const SAT = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?blankTile=false';
 // Outside cities the closest zooms often have no photo: then the matching part of a wider tile is enlarged
 function paintPhoto(cv, z, x, y) {
@@ -1594,8 +1635,18 @@ const outlineL = L.polygon([], line), circ = L.circle([0, 0], { ...line, radius:
 function setBase() {
   const sat = $('bm_sat').checked; satOk = false;
   (sat ? streets : satellite).remove(); (sat ? satellite : streets).addTo(map);
-  for (const l of [outlineL, circ, trace, rubber]) l.setStyle({ color: sat ? '#fff' : '#2C3B73', fillColor: sat ? '#fff' : '#2C3B73' });
+  lineColour();
 }
+function lineColour() {
+  const c = $('bm_sat').checked ? '#fff' : Theme.dark() ? '#A9C6FF' : '#2C3B73';
+  for (const l of [outlineL, circ, trace, rubber]) l.setStyle({ color: c, fillColor: c });
+}
+function themed() {
+  $('theme').setAttribute('aria-pressed', Theme.dark()); lineColour();
+  if (!$('result').hidden && model) drawPreview();
+}
+$('theme').addEventListener('click', Theme.toggle);
+document.addEventListener('themechange', themed);
 for (const id of ['bm_map', 'bm_sat']) $(id).addEventListener('change', setBase);
 
 const shape = () => $('sh_draw').checked ? 'draw' : $('sh_circle').checked ? 'circle' : 'rect';
@@ -1668,7 +1719,7 @@ function drawBox() {
   const open = s === 'draw' && !drawn.closed;
   $('hint').textContent = tr(open ? 'Click the corners of your plot on the map' : s === 'draw' ? 'Drag the points to adjust the shape' : "Pan and zoom the map. The outlined shape is what you'll download");
   $('drawMsg').textContent = say(open ? 'Click each corner on the map. To close the shape, click the first point or press Finish shape.' : t.error || 'Drag a point to move it. Drag a small point between two corners to add a new one.');
-  $('drawMsg').style.color = !open && t.error ? '#c0181f' : '';
+  $('drawMsg').style.color = !open && t.error ? 'var(--err)' : '';
   $('dUndo').hidden = $('dDone').hidden = !open; $('dUndo').disabled = !drawn.pts.length; $('dDone').disabled = drawn.pts.length < 3;
   document.querySelector('.mapwrap').classList.toggle('drawing', open);
   map.doubleClickZoom[open ? 'disable' : 'enable']();
@@ -2042,31 +2093,34 @@ for (const [id, other] of [['l_trees', 'r_trees'], ['r_trees', 'l_trees']]) $(id
 function showResult() { $('r_trees').checked = $('l_trees').checked; $('rTreesRow').hidden = !opts.trees; drawStats(); $('result').hidden = false; drawPreview(); $('result').scrollIntoView({ block: 'start' }); }
 
 function drawPreview() {
-  const cv = $('preview'); cv.style.display = 'block';
+  const cv = $('preview'), ink = Theme.dark()
+    ? { land: '#2B3442', green: '#2F4A3C', water: '#27506F', contour: 'rgba(255,255,255,.2)', stream: '#4F8DBB', path: '#475264', road: '#5A6679', rail: '#A9B6C8', building: '#C9D6EA', tree: 'rgba(116,186,108,.6)', known: '#A5DB9C', guess: 'rgba(165,219,156,.4)', edge: '#8FB1EC', disc: 'rgba(35,43,55,.85)', north: '#E6ECF4' }
+    : { land: '#fff', green: '#cfe8c4', water: '#b9d7f0', contour: 'rgba(0,0,0,.18)', stream: '#7fb3dc', path: '#dcdcd6', road: '#e9e7e1', rail: '#555', building: '#1B2447', tree: 'rgba(78,138,70,.55)', known: '#1f5a22', guess: 'rgba(31,90,34,.35)', edge: '#4A6AA8', disc: 'rgba(255,255,255,.85)', north: '#1B2447' };
+  cv.style.display = 'block';
   const S = cv.clientWidth * devicePixelRatio; cv.width = cv.height = S;
   const g = cv.getContext('2d'); g.clearRect(0, 0, S, S); const k = S / Math.max(model.W, model.H), ox = (S - model.W * k) / 2, oy = (S - model.H * k) / 2;
   const T = p => [ox + p[0] * k, S - oy - p[1] * k];
   const path = (pts, close) => { g.beginPath(); pts.forEach((p, i) => { const q = T(p); i ? g.lineTo(...q) : g.moveTo(...q); }); if (close) g.closePath(); };
-  g.save(); path(model.clip, true); g.fillStyle = '#fff'; g.fill(); g.clip();
+  g.save(); path(model.clip, true); g.fillStyle = ink.land; g.fill(); g.clip();
   const area = (list, col) => { g.fillStyle = col; for (const a of list) { g.beginPath(); for (const r of [a.outer, ...a.holes]) r.forEach((p, i) => { const q = T(p); i ? g.lineTo(...q) : g.moveTo(...q); }); g.closePath(); g.fill('evenodd'); } };
-  area(model.green, '#cfe8c4'); area(model.water, '#b9d7f0');
-  g.strokeStyle = 'rgba(0,0,0,.18)'; g.lineWidth = 1; for (const c of model.contours) { path(c.pts); g.stroke(); }
-  g.strokeStyle = '#7fb3dc'; g.lineWidth = 2; for (const w of model.waterways) { path(w.pts); g.stroke(); }
+  area(model.green, ink.green); area(model.water, ink.water);
+  g.strokeStyle = ink.contour; g.lineWidth = 1; for (const c of model.contours) { path(c.pts); g.stroke(); }
+  g.strokeStyle = ink.stream; g.lineWidth = 2; for (const w of model.waterways) { path(w.pts); g.stroke(); }
   g.lineCap = g.lineJoin = 'round';
-  for (const r of model.roads) { g.strokeStyle = r.cls === 'path' ? '#dcdcd6' : '#e9e7e1'; g.lineWidth = Math.max(1, r.width * k); path(r.pts); g.stroke(); }
-  g.strokeStyle = '#555'; g.lineWidth = Math.max(1, 1.2 * devicePixelRatio); g.setLineDash([4, 3]); for (const r of model.rails) { path(r.pts); g.stroke(); } g.setLineDash([]);
-  g.fillStyle = '#1B2447'; for (const b of model.buildings) { g.beginPath(); for (const r of [b.outer, ...b.holes]) r.forEach((p, i) => { const q = T(p); i ? g.lineTo(...q) : g.moveTo(...q); }); g.closePath(); g.fill('evenodd'); }
+  for (const r of model.roads) { g.strokeStyle = r.cls === 'path' ? ink.path : ink.road; g.lineWidth = Math.max(1, r.width * k); path(r.pts); g.stroke(); }
+  g.strokeStyle = ink.rail; g.lineWidth = Math.max(1, 1.2 * devicePixelRatio); g.setLineDash([4, 3]); for (const r of model.rails) { path(r.pts); g.stroke(); } g.setLineDash([]);
+  g.fillStyle = ink.building; for (const b of model.buildings) { g.beginPath(); for (const r of [b.outer, ...b.holes]) r.forEach((p, i) => { const q = T(p); i ? g.lineTo(...q) : g.moveTo(...q); }); g.closePath(); g.fill('evenodd'); }
   const far = Math.min(1, 3000 / Math.max(model.W, model.H));      // smaller dots on large areas, so trees don't hide the buildings
   g.lineWidth = devicePixelRatio; for (const t of withTrees()[0].trees) {
     const [x, y] = T([t.x, t.y]); g.beginPath(); g.arc(x, y, Math.max(1.5 * far * devicePixelRatio, t.crown / 2 * k), 0, 7);
-    g.fillStyle = 'rgba(78,138,70,.55)'; g.fill(); if (far < 1) continue;
-    g.strokeStyle = t.official ? '#1f5a22' : 'rgba(31,90,34,.35)'; g.stroke();
+    g.fillStyle = ink.tree; g.fill(); if (far < 1) continue;
+    g.strokeStyle = t.official ? ink.known : ink.guess; g.stroke();
   }
-  g.restore(); g.strokeStyle = '#4A6AA8'; g.lineWidth = 2 * devicePixelRatio; path(model.clip, true); g.stroke();
+  g.restore(); g.strokeStyle = ink.edge; g.lineWidth = 2 * devicePixelRatio; path(model.clip, true); g.stroke();
   if (model.north) {
     const d = devicePixelRatio, x = S - 20 * d, y = 38 * d;
-    g.fillStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.arc(x, y - 9 * d, 19 * d, 0, 7); g.fill();
-    g.fillStyle = '#1B2447'; g.beginPath(); g.moveTo(x, y - 13 * d); g.lineTo(x + 6 * d, y + 5 * d); g.lineTo(x, y + d); g.lineTo(x - 6 * d, y + 5 * d); g.fill();
+    g.fillStyle = ink.disc; g.beginPath(); g.arc(x, y - 9 * d, 19 * d, 0, 7); g.fill();
+    g.fillStyle = ink.north; g.beginPath(); g.moveTo(x, y - 13 * d); g.lineTo(x + 6 * d, y + 5 * d); g.lineTo(x, y + d); g.lineTo(x - 6 * d, y + 5 * d); g.fill();
     g.font = `500 ${10 * d}px "Space Grotesk",sans-serif`; g.textAlign = 'center'; g.fillText('N', x, y - 15 * d);
   }
 }
@@ -2115,7 +2169,7 @@ function relabel() {
 }
 let last = null; try { last = localStorage.getItem('solarplot-settings'); } catch (e) { }
 if (last) Settings.apply(last);
-openLink(); drawPresets(); drawBox();
+openLink(); drawPresets(); drawBox(); themed();
 window.addEventListener('hashchange', openLink);
 I18N.onChange(relabel); relabel(); ready = true;
 
@@ -2345,7 +2399,7 @@ const Print = (() => {
     const S = sheet(), m = v => Math.round(v / S.k).toLocaleString('en'), here = open ? view : { lat: map.getCenter().lat }, dpi = photoDpi(S, here, 19);
     $('pInfo').textContent = tooFar(S) ? tr('That is more than {0} km of ground. Choose a smaller paper or a larger scale, such as 1:{1}.', MAX_SIDE / 1000, SCALES.find((s, i) => reach(S) * (SCALES[i + 1] || 1e9) / S.s > MAX_SIDE) || 200)
       : tr('The sheet shows {0} × {1} m.', m(S.f.w), m(S.f.h)) + ((picked('pkind') === 'sat' || $('pBoth').checked) && dpi < 90 ? ' ' + tr('Photos are soft at this scale ({0} cm per pixel).', Math.round(photoSize(here.lat, 19) * 100)) : '');
-    $('pInfo').style.color = tooFar(S) ? '#c0181f' : '';
+    $('pInfo').style.color = tooFar(S) ? 'var(--err)' : '';
     $('pGo').disabled = saving || tooFar(S);
   }
 

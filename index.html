@@ -448,7 +448,7 @@ body.printing aside:not(.print),body.printing .phead h2{display:none}
   <button type="button" id="printOpen" data-i="pTitle">Print to scale (PDF)</button>
   <div id="mapBtns">
     <button type="button" id="sectOpen"><svg viewBox="0 0 44 30" width="44" height="30" fill="none" stroke="currentColor" aria-hidden="true"><path d="M4 29V21C9 20 11 14 16 14s6 6 11 6 7-5 13-5V29z" fill="currentColor" fill-opacity=".3" stroke="none"/><path d="M4 21C9 20 11 14 16 14s6 6 11 6 7-5 13-5" stroke-width="2"/><path d="M4 9h9M16.5 9h2M22 9h9M34.5 9H40" stroke-width="2"/><path d="M4 10V5M40 10V5" stroke-width="2"/><path d="M0 6 4 0l4 6zM36 6l4-6 4 6z" fill="currentColor" stroke="none"/></svg><span data-i="sTitle">Terrain section</span></button>
-    <button type="button" id="v3Open"><svg viewBox="0 0 30 30" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M15 3 26 9v12l-11 6L4 21V9z"/><path d="M4 9l11 6v12L4 21z" fill="currentColor" fill-opacity=".3"/><path d="M15 15 26 9"/></svg><span data-i="v3">3D view</span></button>
+    <button type="button" id="v3Open" hidden><svg viewBox="0 0 30 30" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M15 3 26 9v12l-11 6L4 21V9z"/><path d="M4 9l11 6v12L4 21z" fill="currentColor" fill-opacity=".3"/><path d="M15 15 26 9"/></svg><span data-i="v3">3D view</span></button>
   </div>
   <div id="sect" role="region" aria-labelledby="sectT" hidden>
     <div class="bar2">
@@ -1934,6 +1934,7 @@ const Settings = {
 let ready = false, rememberT = 0;
 function remember() {
   if (!ready) return;
+  View3D.check();
   clearTimeout(rememberT);
   rememberT = setTimeout(() => {
     const t = Settings.read(); try { localStorage.setItem('solarplot-settings', t); } catch (e) { }
@@ -2006,7 +2007,7 @@ async function copyCentre() {
 $('sizeLbl').addEventListener('click', copyCentre);
 $('sizeLbl').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); copyCentre(); } });
 
-function status(m, err) { statusNow = m; View3D.tell(m, err); $('status').textContent = say(m); $('status').className = err ? 'err' : ''; }
+function status(m, err) { statusNow = m; $('status').textContent = say(m); $('status').className = err ? 'err' : ''; }
 function prog(p) { $('prog').style.width = Math.round(p * 100) + '%'; }
 
 // ---- Overpass: several servers, retries, tolerant reader ----
@@ -2168,14 +2169,10 @@ function loadScript(url, msg = 'Could not load a drawing library. Check your con
 
 const tooHeavy = e => (e instanceof RangeError || e instanceof WebAssembly.RuntimeError || /memory|allocat|abort/i.test(e.message || e)) && 'This model is too heavy for this device. Turn off some layers or pick a smaller area.';
 
-// the layers and options that change what is loaded. noTrees: leaves out the trees tick, which works without loading again
-const layerKey = (noTrees, key = Settings.read()) => { const q = new URLSearchParams(key), l = q.get('l'); return ['ci', 'dh', 'ts', 'zm', 'tm'].map(k => q.get(k)).join() + '&l=' + (noTrees ? l.replace('t', '') : l); };
-
 // ---- main ----
-async function getData() {       // true when the model is ready
-  if ($('go').disabled) return false;
+$('go').addEventListener('click', async () => {
   if (shape() === 'draw' && !drawn.closed) finishDrawing();
-  const site = currentSite(); if (site.error) { status(site.error, true); return false; }
+  const site = currentSite(); if (site.error) return status(site.error, true);
   const { b } = site, { W, H } = C.projector(b);
   const L_ = { buildings: $('l_buildings').checked, roads: $('l_roads').checked, rail: $('l_rail').checked, water: $('l_water').checked, green: $('l_green').checked, trees: $('l_trees').checked };
   const wantTerrain = $('l_terrain').checked || $('l_contours').checked;
@@ -2185,8 +2182,7 @@ async function getData() {       // true when the model is ready
     withBuildings: L_.buildings, trees: L_.trees, treeMode: $('tm').value, officialTrees: [], treeCredits: [], treesFailed: []
   };
   const size = site.shape === 'draw' ? `plot${Math.round(site.area)}m2` : site.shape === 'circle' ? `d${Math.round(site.W)}m` : `${Math.round(site.W)}x${Math.round(site.H)}m${site.angle ? '_turned' + site.angle : ''}`;
-  const picked = Settings.read(); let ok = false;
-  $('go').disabled = true; $('result').hidden = true; prog(0.05);
+  $('go').disabled = true; $('result').hidden = true; View3D.offer(); prog(0.05);
   try {
     if (site.shape === 'draw') { await loadScript('https://cdn.jsdelivr.net/npm/clipper-lib@6.4.2/clipper.min.js'); opts.clipper = ClipperLib; }
     let json = { elements: [] };
@@ -2205,14 +2201,12 @@ async function getData() {       // true when the model is ready
     status('Building model…'); await new Promise(r => setTimeout(r, 30));
     model = C.buildModel(json, b, opts, sampler, earcut); fileBase = `solarplot_${site.lat.toFixed(5)}_${site.lon.toFixed(5)}_${size}`;
     loaded = {
-      moved() { const s = currentSite(); return !!s.error || s.shape !== site.shape || s.W !== site.W || s.H !== site.H || s.angle !== site.angle || String(s.ring) !== String(site.ring) || L.latLng(s.lat, s.lon).distanceTo([site.lat, site.lon]) > 3; },
-      relayered: () => layerKey(L_.trees) !== layerKey(L_.trees, picked)
+      moved() { const s = currentSite(); return !!s.error || s.shape !== site.shape || s.W !== site.W || s.H !== site.H || s.angle !== site.angle || String(s.ring) !== String(site.ring) || L.latLng(s.lat, s.lon).distanceTo([site.lat, site.lon]) > 3; }
     };
-    prog(1); showResult(); status('Ready. Download below.'); ok = true;
+    prog(1); showResult(); status('Ready. Download below.');
   } catch (e) { status(e.say || tooHeavy(e) || e.message, true); prog(0); }
-  $('go').disabled = false; return ok;
-}
-$('go').addEventListener('click', getData);
+  $('go').disabled = false;
+});
 
 function drawStats() {
   const s = model.stats, G = model.grid, cells = [['Buildings', s.buildings], ['Street lines', s.roads], ['Rail lines', s.rails], ['Water', s.water], ['Green areas', s.green], ['Contours', s.contours]];
@@ -2231,7 +2225,7 @@ for (const [id, other] of [['l_trees', 'r_trees'], ['r_trees', 'l_trees']]) $(id
   $(other).checked = $(id).checked; treeRow();
   if (!$('result').hidden && opts.trees) { drawStats(); drawPreview(); View3D.refresh(); }
 });
-function showResult() { $('r_trees').checked = $('l_trees').checked; $('rTreesRow').hidden = !opts.trees; drawStats(); $('result').hidden = false; drawPreview(); if (View3D.open) View3D.refresh(); else $('result').scrollIntoView({ block: 'start' }); }
+function showResult() { $('r_trees').checked = $('l_trees').checked; $('rTreesRow').hidden = !opts.trees; drawStats(); $('result').hidden = false; drawPreview(); View3D.offer(); if (View3D.open) View3D.refresh(); else $('result').scrollIntoView({ block: 'start' }); }
 
 const planInk = () => Theme.dark()
     ? { land: '#2B3442', green: '#2F4A3C', water: '#27506F', contour: 'rgba(255,255,255,.2)', stream: '#4F8DBB', path: '#475264', road: '#5A6679', rail: '#A9B6C8', building: '#C9D6EA', tree: 'rgba(116,186,108,.6)', known: '#A5DB9C', guess: 'rgba(165,219,156,.4)', edge: '#8FB1EC', disc: 'rgba(35,43,55,.85)', north: '#E6ECF4' }
@@ -2977,7 +2971,7 @@ const Section = (() => {
 // The ground is the plan painted onto the terrain. Light is worked out once, into the vertex colours, and a frame is drawn only when something moves.
 const View3D = (() => {
   const cv = $('v3Cv'), box = $('v3'), FOV = 35 * Math.PI / 180, SUN = [-0.5, -0.62, 0.604], BRIGHT = 1.25, TINT = [1, 0.9, 0.65];      // light from the south-west, shade a little blue
-  let gl = null, prog3 = null, parts = null, cam = null, camOf = null, R = 1, open = false, busy = false, frame = 0, note = '', turnNo = 0;
+  let gl = null, prog3 = null, parts = null, cam = null, camOf = null, R = 1, open = false, frame = 0, note = '', turnNo = 0, older = false;      // older: opened for an area the outline has since left
   const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
   const inkNow = () => Theme.dark()
     ? { sky: '#171D26', wall: '#B4C3DC', edge: '#56678A', side: '#3B475A', crown: '#5E9A62', trunk: '#8A7460' }
@@ -3117,27 +3111,21 @@ varying vec4 k;varying vec2 t;uniform sampler2D plan;void main(){gl_FragColor=ve
   function show(on) {
     if (on === open) return;
     open = on; box.hidden = !on; document.body.classList.toggle('in3d', on);
-    if (on) cv.focus({ preventScroll: true }); else { turnNo++; busy = false; clear(); say_(''); }
+    if (on) { older = !offer(); cv.focus({ preventScroll: true }); } else { turnNo++; clear(); say_(''); }
   }
-  async function openFresh() {   // from the map: the area as it is outlined now, loaded first if needed
-    if (shape() === 'draw' && !drawn.closed) finishDrawing();
-    if (loaded && !$('result').hidden && !loaded.moved() && !loaded.relayered()) { show(true); return rebuild(); }
-    show(true); clear(); busy = true;
-    const ok = await getData(); if (!open || !busy) return;      // on success showResult has built it already
-    busy = false; if (!ok) say_(statusNow, true);
-  }
-  $('v3Open').addEventListener('click', openFresh);
-  $('v3Here').addEventListener('click', () => { show(true); rebuild(); });
+  $('v3Here').addEventListener('click', () => { show(true); rebuild(); }); $('v3Open').addEventListener('click', () => { show(true); rebuild(); });
   $('v3Close').addEventListener('click', () => show(false));
   for (const id of ['pPlace', 'printOpen']) $(id).addEventListener('click', () => show(false));
-  const check = () => { if (open && !busy && parts && loaded.moved()) show(false); };      // a new place or size: back to the map, to see it
-  for (const t of ['input', 'change', 'click']) document.querySelector('aside').addEventListener(t, () => setTimeout(check));
-  map.on('moveend', check);
+  const offer = () => {          // the button on the map is there once data is loaded, as long as the outline is still on that area
+    const here = !!loaded && !$('result').hidden && !loaded.moved(); $('v3Open').hidden = !here; return here;
+  };
+  const check = () => { if (!offer() && open && !older && parts && !$('result').hidden) show(false); };      // a new place or size: back to the map, to see it
+  document.querySelector('aside').addEventListener('input', () => setTimeout(check));      // while a size is typed. Everything else comes through remember()
   document.addEventListener('themechange', () => { if (open && parts) rebuild(); });
   I18N.onChange(() => { $('v3Msg').textContent = say(note); });
   new ResizeObserver(later).observe(cv);
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); parts = null; });
-  cv.addEventListener('webglcontextrestored', () => { gl = null; if (open && !busy) rebuild(); });
+  cv.addEventListener('webglcontextrestored', () => { gl = null; if (open) rebuild(); });
 
   // ---- mouse, fingers and keys ----
   const down = new Map();
@@ -3169,11 +3157,7 @@ varying vec4 k;varying vec2 t;uniform sampler2D plan;void main(){gl_FragColor=ve
   $('v3In').addEventListener('click', () => zoom(0.75)); $('v3Out').addEventListener('click', () => zoom(1 / 0.75));
   $('v3Home').addEventListener('click', () => { if (parts) home(); });
   $('v3North').addEventListener('click', () => { if (parts) { cam.turn = 0; later(); } });
-  return {
-    get open() { return open; },
-    refresh() { if (open) { busy = false; rebuild(); } },
-    tell(m, err) { if (open && busy) say_(m, err); }
-  };
+  return { offer, check, get open() { return open; }, refresh() { if (open) { older = !offer(); rebuild(); } } };
 })();
 
 // ---- map tools: measure a distance or an area, and draw freehand notes. Everything stays on its place on the ground ----

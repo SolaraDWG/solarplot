@@ -164,9 +164,23 @@ details p{font-size:13px;color:var(--mute);margin:6px 0}
 #pWait button{margin-top:10px;min-height:38px;padding:6px 16px;font-size:14px;pointer-events:auto}
 #sheet.busy{opacity:.6;pointer-events:none}
 #printOpen{position:absolute;z-index:500;left:14px;bottom:24px;background:var(--deep);color:#fff;font-size:14px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
-#sectOpen{position:absolute;z-index:500;left:14px;bottom:24px;display:flex;align-items:center;gap:11px;padding:9px 18px 9px 13px;min-height:52px;background:var(--deep);color:#fff;border:2px solid #fff;border-radius:12px;font-size:16px;box-shadow:0 3px 14px rgba(27,36,71,.45)}
-#sectOpen:hover{background:var(--btn)}
-#sectOpen svg{flex:none}
+#mapBtns{position:absolute;z-index:500;left:14px;bottom:24px;max-width:calc(100% - 300px);display:flex;flex-wrap:wrap-reverse;gap:8px;pointer-events:none}
+#mapBtns button{pointer-events:auto;display:flex;align-items:center;gap:11px;padding:9px 18px 9px 13px;min-height:52px;background:var(--deep);color:#fff;border:2px solid #fff;border-radius:12px;font-size:16px;box-shadow:0 3px 14px rgba(27,36,71,.45)}
+#mapBtns button:hover{background:var(--btn)}
+#mapBtns svg{flex:none}
+#v3{position:absolute;inset:0;z-index:1001;background:var(--soft);overflow:hidden}
+#v3Cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline-offset:-3px}
+#v3Cv:active{cursor:grabbing}
+#v3 button{box-shadow:0 1px 4px rgba(0,0,0,.25);background:var(--bg)}
+#v3 button:hover{background:var(--soft)}
+#v3Close{position:absolute;left:14px;top:14px;font-size:14px}
+.v3b{position:absolute;right:14px;top:14px;display:flex;flex-direction:column;gap:6px}
+.v3b button{display:grid;place-items:center;width:44px;padding:0;font-size:20px;font-weight:400}
+#v3Hint{position:absolute;left:14px;bottom:14px;max-width:calc(100% - 28px);padding:5px 10px;border-radius:8px;background:var(--bg);font-size:12px;line-height:1.4;color:var(--mute);opacity:.92}
+#v3Hint a{color:inherit}
+#v3Hint .touch{display:none}
+@media(pointer:coarse){#v3Hint .touch{display:inline}#v3Hint .mouse{display:none}}
+#v3Wait{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max-content;max-width:min(320px,calc(100% - 40px));background:var(--tip);color:#fff;border-radius:12px;padding:12px 18px;text-align:center;pointer-events:none;box-shadow:0 4px 20px rgba(27,36,71,.35)}
 #sect{position:absolute;z-index:900;left:0;right:0;bottom:0;height:min(48%,440px);background:var(--bg);border-top:1px solid var(--line);box-shadow:0 -2px 14px rgba(27,36,71,.15);display:flex;flex-direction:column;gap:6px;padding:10px 14px}
 #sect h2{font-size:17px;font-weight:400;color:var(--ink);margin:0;flex:1 1 auto}
 #sect .bar2{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:13px}
@@ -178,7 +192,7 @@ details p{font-size:13px;color:var(--mute);margin:6px 0}
 #sect .smsg{margin:0}
 #sCv{flex:1 1 0;min-height:0;width:100%;touch-action:none;cursor:crosshair}
 body.sectioning #map{bottom:min(48%,440px)}
-body.sectioning :is(#sectOpen,#printOpen,.size,.hint){display:none}
+body.sectioning :is(#mapBtns,#printOpen,.size,.hint){display:none}
 .vtx.end{background:var(--deep);border-color:#fff;color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.4);cursor:grab;font:500 14px/23px system-ui,sans-serif;text-align:center}
 .vtx.end i{position:absolute;left:50%;top:50%;width:0;height:0}
 .vtx.end i::before{content:"";position:absolute;left:-7px;top:-26px;border:7px solid transparent;border-top:0;border-bottom:10px solid var(--deep);filter:drop-shadow(0 0 1px #fff)}
@@ -244,13 +258,13 @@ body.printing aside:not(.print),body.printing .phead h2{display:none}
 :root[data-theme=dark] .leaflet-control-attribution a{color:var(--acc)}
 :root[data-theme=dark] #sheet{filter:brightness(.86)}
 :root[data-theme=dark] #sCv{filter:invert(.9) hue-rotate(180deg)}
-:root[data-theme=dark] #sectOpen{border-color:#C6D3E8}
+:root[data-theme=dark] #mapBtns button{border-color:#C6D3E8}
 @media(max-height:780px),(max-width:760px){.print{padding:10px 18px;gap:8px}.pbody,#pTurn{gap:6px}.print button{min-height:32px;padding:4px 12px}.print .presets button{min-height:26px}.print .seg{padding:2px}.print .seg span{padding:4px 6px}.print input[type=number]{padding:3px 8px}.ticks label.ck{padding:2px 0}}
 @media(max-height:690px),(max-width:760px){#pHint{display:none}}
 @media(min-width:1201px){body:not(.printing){grid-template-columns:360px 1fr 300px}#printOpen{display:none}}
-@media(max-width:1200px){body:not(.printing) .print{display:none}#sectOpen{bottom:76px}}
+@media(max-width:1200px){body:not(.printing) .print{display:none}#mapBtns{bottom:76px;max-width:calc(100% - 28px)}}
 @media(max-width:1600px){.hint{top:64px}}
-@media(max-width:760px){body,body.printing{grid-template-columns:1fr;grid-template-rows:55vh auto}.mapwrap{order:-1}aside{border:0}.hint{white-space:normal;width:max-content;max-width:calc(100% - 136px);top:64px;text-align:center;border-radius:16px}#printOpen{bottom:84px}#sectOpen{bottom:136px}body.printing{grid-template-rows:38vh auto}body.sectioning:not(.printing){grid-template-rows:94vh auto}#sect{height:54%}body.sectioning #map{bottom:54%}#sect{padding:8px 10px}#tp{left:8px;right:8px;top:auto;bottom:8px;width:auto;gap:6px;padding:8px 12px 10px}.tooling :is(#sectOpen,#printOpen,.size){display:none}#tPen{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}#tPen .inks{grid-column:1/-1}#tBrush{display:none}}
+@media(max-width:760px){body,body.printing{grid-template-columns:1fr;grid-template-rows:55vh auto}.mapwrap{order:-1}aside{border:0}.hint{white-space:normal;width:max-content;max-width:calc(100% - 136px);top:64px;text-align:center;border-radius:16px}#printOpen{bottom:84px}#mapBtns{bottom:136px}#mapBtns button{padding:8px 13px 8px 10px;gap:8px;font-size:15px}#v3{position:fixed;z-index:2000}body.printing{grid-template-rows:38vh auto}body.sectioning:not(.printing){grid-template-rows:94vh auto}#sect{height:54%}body.sectioning #map{bottom:54%}#sect{padding:8px 10px}#tp{left:8px;right:8px;top:auto;bottom:8px;width:auto;gap:6px;padding:8px 12px 10px}.tooling :is(#mapBtns,#printOpen,.size){display:none}#tPen{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}#tPen .inks{grid-column:1/-1}#tBrush{display:none}}
 @media(max-width:760px) and (max-height:800px){#tools{top:12px;left:48px;flex-direction:row;gap:0}#tools button{width:32px;min-height:38px}.penning #tMsg{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -360,6 +374,7 @@ body.printing aside:not(.print),body.printing .phead h2{display:none}
     </div>
     <div id="stats" style="margin-top:10px"></div>
     <label class="ck" id="rTreesRow" style="margin-top:6px"><input type="checkbox" id="r_trees" checked> <span data-i="rTrees">Show trees in the plan and files</span></label>
+    <button type="button" class="share" style="margin:4px 0 8px" id="v3Here" data-i="v3">3D view</button>
     <canvas id="preview" style="margin-top:4px"></canvas>
     <p class="sub" style="font-size:13px" data-i="formats">DXF opens in AutoCAD, Rhino, ArchiCAD, Revit and QGIS. To get DWG, save as DWG in AutoCAD. OBJ is for Blender, Rhino, 3ds Max and SketchUp. IFC is for Archicad, Revit and other BIM tools: buildings come in as real extruded elements with their height. For Revit, open or link the IFC (Revit has no open file format). 3DM opens in Rhino and Grasshopper with named layers. 1 unit = 1 metre.</p>
   </section>
@@ -431,7 +446,10 @@ body.printing aside:not(.print),body.printing .phead h2{display:none}
   </div>
   <div class="size" id="sizeLbl" role="button" tabindex="0" title="Click to copy the centre coordinates" data-ia="title"></div>
   <button type="button" id="printOpen" data-i="pTitle">Print to scale (PDF)</button>
-  <button type="button" id="sectOpen"><svg viewBox="0 0 44 30" width="44" height="30" fill="none" stroke="currentColor" aria-hidden="true"><path d="M4 29V21C9 20 11 14 16 14s6 6 11 6 7-5 13-5V29z" fill="currentColor" fill-opacity=".3" stroke="none"/><path d="M4 21C9 20 11 14 16 14s6 6 11 6 7-5 13-5" stroke-width="2"/><path d="M4 9h9M16.5 9h2M22 9h9M34.5 9H40" stroke-width="2"/><path d="M4 10V5M40 10V5" stroke-width="2"/><path d="M0 6 4 0l4 6zM36 6l4-6 4 6z" fill="currentColor" stroke="none"/></svg><span data-i="sTitle">Terrain section</span></button>
+  <div id="mapBtns">
+    <button type="button" id="sectOpen"><svg viewBox="0 0 44 30" width="44" height="30" fill="none" stroke="currentColor" aria-hidden="true"><path d="M4 29V21C9 20 11 14 16 14s6 6 11 6 7-5 13-5V29z" fill="currentColor" fill-opacity=".3" stroke="none"/><path d="M4 21C9 20 11 14 16 14s6 6 11 6 7-5 13-5" stroke-width="2"/><path d="M4 9h9M16.5 9h2M22 9h9M34.5 9H40" stroke-width="2"/><path d="M4 10V5M40 10V5" stroke-width="2"/><path d="M0 6 4 0l4 6zM36 6l4-6 4 6z" fill="currentColor" stroke="none"/></svg><span data-i="sTitle">Terrain section</span></button>
+    <button type="button" id="v3Open" hidden><svg viewBox="0 0 30 30" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M15 3 26 9v12l-11 6L4 21V9z"/><path d="M4 9l11 6v12L4 21z" fill="currentColor" fill-opacity=".3"/><path d="M15 15 26 9"/></svg><span data-i="v3">3D view</span></button>
+  </div>
   <div id="sect" role="region" aria-labelledby="sectT" hidden>
     <div class="bar2">
       <h2 id="sectT" data-i="sTitle">Terrain section</h2>
@@ -449,6 +467,18 @@ body.printing aside:not(.print),body.printing .phead h2{display:none}
     <canvas id="sCv" role="img" aria-label="Terrain section from A to B" data-ia="aria-label"></canvas>
     <div id="sInfo" class="smsg"></div>
     <div id="sMsg" class="smsg" role="status" aria-live="polite"></div>
+  </div>
+  <div id="v3" role="region" aria-label="3D view of the site" data-ia="aria-label" hidden>
+    <canvas id="v3Cv" tabindex="0" role="img" aria-label="3D model of the site. Arrow keys turn it, plus and minus zoom." data-ia="aria-label"></canvas>
+    <button type="button" id="v3Close" data-i="pBack">← Back to the map</button>
+    <div class="v3b">
+      <button type="button" id="v3In" title="Zoom in" aria-label="Zoom in" data-ia="title aria-label">+</button>
+      <button type="button" id="v3Out" title="Zoom out" aria-label="Zoom out" data-ia="title aria-label">−</button>
+      <button type="button" id="v3North" title="Turn north up" aria-label="Turn north up" data-ia="title aria-label"><svg id="v3Needle" viewBox="0 0 24 34" width="24" height="34" aria-hidden="true"><path d="M12 11l6 19-6-4.5-6 4.5z" fill="currentColor"/><path d="M9.2 8V1.5L14.8 8V1.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+      <button type="button" id="v3Home" title="See the whole site" aria-label="See the whole site" data-ia="title aria-label"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5M8 8h8v8H8z"/></svg></button>
+    </div>
+    <div id="v3Hint"><span class="mouse" data-i="v3Mouse">Drag to turn, scroll to zoom, right-drag to move.</span><span class="touch" data-i="v3Touch">One finger turns, two fingers zoom and move.</span> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></div>
+    <div id="v3Wait" hidden><span id="v3Msg" role="status"></span></div>
   </div>
   <div id="stage" hidden><canvas id="sheet" tabindex="0" aria-label="Sheet of paper. Drag the map to move it, or use the arrow keys." data-ia="aria-label"></canvas>
     <div id="pWait" hidden><b id="pWaitT"></b><small id="pWaitS"></small><button type="button" id="pRetry" data-i="pRetry" hidden>Try again</button></div>
@@ -538,6 +568,7 @@ const I18N = (() => {
     pRetry: 'ხელახლა ცდა', pTitle: 'მასშტაბში ბეჭდვა (PDF)', pPort: 'შვეული', pLand: 'თარაზული', pScaleL: 'მასშტაბი', pBoth: 'ორივე (2 გვ.)', pNames: 'ქუჩები', pBar: 'სახაზავი', pNorth: 'ჩრდილოეთი', pText: 'ინფორმაცია',
     pShape: 'ფიგურა', pPlace: 'ფურცელზე განთავსება', pMove: 'გადასატანად გადაათრიეთ რუკა, მოსაბრუნებლად ↻, მოსაჭრელად კი გვერდები ან კუთხეები.', pW: 'ზომა, მმ', pFull: 'სრულად', pAngle: 'მობრუნ. °',
     pReset: 'ცენტრში', pGo: 'PDF-ის შენახვა', pBack: '← რუკაზე დაბრუნება',
+    v3: '3D ხედი', v3Mouse: 'მოსაბრუნებლად გადაათრიეთ, მასშტაბი: გორგოლაჭი, გადასაადგილებლად: მარჯვენა ღილაკი.', v3Touch: 'ერთი თითით აბრუნებთ, ორი თითით აახლოებთ და გადააადგილებთ.',
     sTitle: 'რელიეფის ჭრილი', sFlip: 'მეორე მხარეს ხედვა', sPaper: 'ქაღალდი', sTall: 'სიმაღლე', sBld: 'შენობები', sBack: 'ხედი ჭრილს მიღმა (100 მ)',
     tSize: 'სისქე', tHard: 'სიმკვეთრე', tUndo: 'გაუქმება', tClear: 'წაშლა', tDone: 'დასრულება',
     cfTitle: 'დამპატიჟეთ ყავაზე', cfText: 'თუ Solarplot-მა ფული დაგიზოგათ, შეგიძლიათ Revolut-ით მცირე თანხა გამომიგზავნოთ. დაასკანერეთ ტელეფონით ან გახსენით ბმული.', cfIban: 'ან გადმორიცხეთ ქართულ საბანკო ანგარიშზე. დასაკოპირებლად დააჭირეთ IBAN-ს:', bankTbc: 'თიბისი ბანკი', bankBog: 'საქართველოს ბანკი', close: 'დახურვა'
@@ -578,6 +609,10 @@ const I18N = (() => {
     'The line must be between {0} and {1} m long.': 'ხაზის სიგრძე {0}-დან {1} მ-მდე უნდა იყოს.',
     'Looking north': 'ხედი ჩრდილოეთისკენ', 'Looking north-east': 'ხედი ჩრდილო-აღმოსავლეთისკენ', 'Looking east': 'ხედი აღმოსავლეთისკენ', 'Looking south-east': 'ხედი სამხრეთ-აღმოსავლეთისკენ',
     'Looking south': 'ხედი სამხრეთისკენ', 'Looking south-west': 'ხედი სამხრეთ-დასავლეთისკენ', 'Looking west': 'ხედი დასავლეთისკენ', 'Looking north-west': 'ხედი ჩრდილო-დასავლეთისკენ',
+    // 3D view
+    '3D view of the site': 'ტერიტორიის 3D ხედი', '3D model of the site. Arrow keys turn it, plus and minus zoom.': 'ტერიტორიის 3D მოდელი. ისრებით აბრუნებთ, პლუსით და მინუსით ცვლით მასშტაბს.',
+    'Turn north up': 'ჩრდილოეთისკენ მიბრუნება', 'See the whole site': 'მთლიანი ტერიტორიის ჩვენება', 'Building the 3D view…': '3D ხედი იქმნება…',
+    'This browser cannot show 3D. The downloads still work.': 'ეს ბრაუზერი 3D-ს ვერ აჩვენებს. ფაილების ჩამოტვირთვა მაინც მუშაობს.',
     // map tools
     'Map tools': 'რუკის ხელსაწყოები', 'Measure distance': 'მანძილის გაზომვა', 'Measure area': 'ფართობის გაზომვა', 'Draw notes': 'რუკაზე ხატვა', 'Close': 'დახურვა',
     'Pen colour': 'კალმის ფერი', 'Any colour': 'ნებისმიერი ფერი', 'Red': 'წითელი', 'Yellow': 'ყვითელი', 'Green': 'მწვანე', 'Blue': 'ლურჯი', 'Black': 'შავი', 'White': 'თეთრი',
@@ -1581,7 +1616,7 @@ const I18N = (() => {
     return [bytes];
   }
 
-  root.SiteCore = { boundary, insideK, selfCrosses, area, bboxAround, bboxRotated, bboxOf, projector, overpassQuery, extract, buildModel, toDXF, toOBJ, toIFC, toRhino, gridAt, gridStep, clipPoly, clipLine, assemble };
+  root.SiteCore = { boundary, insideK, selfCrosses, area, bboxAround, bboxRotated, bboxOf, projector, overpassQuery, extract, buildModel, toDXF, toOBJ, toIFC, toRhino, gridAt, gridStep, terrainMesh, treeMesh, tris, clipPoly, clipLine, assemble };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -1594,6 +1629,7 @@ const fail = m => Object.assign(new Error(say(m)), { say: m });
 const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
 const MAX_SIDE = 15000;
 let model = null, opts = null, fileBase = '';
+let loaded = null;      // what the model was made from, to tell when the page has moved on
 
 // ---- map ----
 // ---- coordinates: parse decimal, DMS, DDM, hemisphere letters, map links ----
@@ -1898,6 +1934,7 @@ const Settings = {
 let ready = false, rememberT = 0;
 function remember() {
   if (!ready) return;
+  View3D.check();
   clearTimeout(rememberT);
   rememberT = setTimeout(() => {
     const t = Settings.read(); try { localStorage.setItem('solarplot-settings', t); } catch (e) { }
@@ -2145,7 +2182,7 @@ $('go').addEventListener('click', async () => {
     withBuildings: L_.buildings, trees: L_.trees, treeMode: $('tm').value, officialTrees: [], treeCredits: [], treesFailed: []
   };
   const size = site.shape === 'draw' ? `plot${Math.round(site.area)}m2` : site.shape === 'circle' ? `d${Math.round(site.W)}m` : `${Math.round(site.W)}x${Math.round(site.H)}m${site.angle ? '_turned' + site.angle : ''}`;
-  $('go').disabled = true; $('result').hidden = true; prog(0.05);
+  $('go').disabled = true; $('result').hidden = true; View3D.offer(); prog(0.05);
   try {
     if (site.shape === 'draw') { await loadScript('https://cdn.jsdelivr.net/npm/clipper-lib@6.4.2/clipper.min.js'); opts.clipper = ClipperLib; }
     let json = { elements: [] };
@@ -2163,6 +2200,9 @@ $('go').addEventListener('click', async () => {
     }
     status('Building model…'); await new Promise(r => setTimeout(r, 30));
     model = C.buildModel(json, b, opts, sampler, earcut); fileBase = `solarplot_${site.lat.toFixed(5)}_${site.lon.toFixed(5)}_${size}`;
+    loaded = {
+      moved() { const s = currentSite(); return !!s.error || s.shape !== site.shape || s.W !== site.W || s.H !== site.H || s.angle !== site.angle || String(s.ring) !== String(site.ring) || L.latLng(s.lat, s.lon).distanceTo([site.lat, site.lon]) > 3; }
+    };
     prog(1); showResult(); status('Ready. Download below.');
   } catch (e) { status(e.say || tooHeavy(e) || e.message, true); prog(0); }
   $('go').disabled = false;
@@ -2183,27 +2223,33 @@ function drawStats() {
 const withTrees = () => $('r_trees').checked ? [model, opts] : [{ ...model, trees: [] }, { ...opts, treeCredits: [] }];
 for (const [id, other] of [['l_trees', 'r_trees'], ['r_trees', 'l_trees']]) $(id).addEventListener('change', () => {
   $(other).checked = $(id).checked; treeRow();
-  if (!$('result').hidden && opts.trees) { drawStats(); drawPreview(); }
+  if (!$('result').hidden && opts.trees) { drawStats(); drawPreview(); View3D.refresh(); }
 });
-function showResult() { $('r_trees').checked = $('l_trees').checked; $('rTreesRow').hidden = !opts.trees; drawStats(); $('result').hidden = false; drawPreview(); $('result').scrollIntoView({ block: 'start' }); }
+function showResult() { $('r_trees').checked = $('l_trees').checked; $('rTreesRow').hidden = !opts.trees; drawStats(); $('result').hidden = false; drawPreview(); View3D.offer(); if (View3D.open) View3D.refresh(); else $('result').scrollIntoView({ block: 'start' }); }
 
-function drawPreview() {
-  const cv = $('preview'), ink = Theme.dark()
+const planInk = () => Theme.dark()
     ? { land: '#2B3442', green: '#2F4A3C', water: '#27506F', contour: 'rgba(255,255,255,.2)', stream: '#4F8DBB', path: '#475264', road: '#5A6679', rail: '#A9B6C8', building: '#C9D6EA', tree: 'rgba(116,186,108,.6)', known: '#A5DB9C', guess: 'rgba(165,219,156,.4)', edge: '#8FB1EC', disc: 'rgba(35,43,55,.85)', north: '#E6ECF4' }
     : { land: '#fff', green: '#cfe8c4', water: '#b9d7f0', contour: 'rgba(0,0,0,.18)', stream: '#7fb3dc', path: '#dcdcd6', road: '#e9e7e1', rail: '#555', building: '#1B2447', tree: 'rgba(78,138,70,.55)', known: '#1f5a22', guess: 'rgba(31,90,34,.35)', edge: '#4A6AA8', disc: 'rgba(255,255,255,.85)', north: '#1B2447' };
+// everything on the ground, without buildings and trees. T: metres to pixels, k: pixels per metre, thin and rail: line widths in pixels
+function paintGround(g, T, k, ink, thin, rail) {
+  const path = pts => { g.beginPath(); pts.forEach((p, i) => { const q = T(p); i ? g.lineTo(...q) : g.moveTo(...q); }); };
+  const area = (list, col) => { g.fillStyle = col; for (const a of list) { g.beginPath(); for (const r of [a.outer, ...a.holes]) r.forEach((p, i) => { const q = T(p); i ? g.lineTo(...q) : g.moveTo(...q); }); g.closePath(); g.fill('evenodd'); } };
+  area(model.green, ink.green); area(model.water, ink.water);
+  g.strokeStyle = ink.contour; g.lineWidth = thin; for (const c of model.contours) { path(c.pts); g.stroke(); }
+  g.strokeStyle = ink.stream; g.lineWidth = 2 * thin; for (const w of model.waterways) { path(w.pts); g.stroke(); }
+  g.lineCap = g.lineJoin = 'round';
+  for (const r of model.roads) { g.strokeStyle = r.cls === 'path' ? ink.path : ink.road; g.lineWidth = Math.max(1, r.width * k); path(r.pts); g.stroke(); }
+  g.strokeStyle = ink.rail; g.lineWidth = rail; g.setLineDash([4 * thin, 3 * thin]); for (const r of model.rails) { path(r.pts); g.stroke(); } g.setLineDash([]);
+}
+function drawPreview() {
+  const cv = $('preview'), ink = planInk();
   cv.style.display = 'block';
   const S = cv.clientWidth * devicePixelRatio; cv.width = cv.height = S;
   const g = cv.getContext('2d'); g.clearRect(0, 0, S, S); const k = S / Math.max(model.W, model.H), ox = (S - model.W * k) / 2, oy = (S - model.H * k) / 2;
   const T = p => [ox + p[0] * k, S - oy - p[1] * k];
   const path = (pts, close) => { g.beginPath(); pts.forEach((p, i) => { const q = T(p); i ? g.lineTo(...q) : g.moveTo(...q); }); if (close) g.closePath(); };
   g.save(); path(model.clip, true); g.fillStyle = ink.land; g.fill(); g.clip();
-  const area = (list, col) => { g.fillStyle = col; for (const a of list) { g.beginPath(); for (const r of [a.outer, ...a.holes]) r.forEach((p, i) => { const q = T(p); i ? g.lineTo(...q) : g.moveTo(...q); }); g.closePath(); g.fill('evenodd'); } };
-  area(model.green, ink.green); area(model.water, ink.water);
-  g.strokeStyle = ink.contour; g.lineWidth = 1; for (const c of model.contours) { path(c.pts); g.stroke(); }
-  g.strokeStyle = ink.stream; g.lineWidth = 2; for (const w of model.waterways) { path(w.pts); g.stroke(); }
-  g.lineCap = g.lineJoin = 'round';
-  for (const r of model.roads) { g.strokeStyle = r.cls === 'path' ? ink.path : ink.road; g.lineWidth = Math.max(1, r.width * k); path(r.pts); g.stroke(); }
-  g.strokeStyle = ink.rail; g.lineWidth = Math.max(1, 1.2 * devicePixelRatio); g.setLineDash([4, 3]); for (const r of model.rails) { path(r.pts); g.stroke(); } g.setLineDash([]);
+  paintGround(g, T, k, ink, 1, Math.max(1, 1.2 * devicePixelRatio));
   g.fillStyle = ink.building; for (const b of model.buildings) { g.beginPath(); for (const r of [b.outer, ...b.holes]) r.forEach((p, i) => { const q = T(p); i ? g.lineTo(...q) : g.moveTo(...q); }); g.closePath(); g.fill('evenodd'); }
   const far = Math.min(1, 3000 / Math.max(model.W, model.H));      // smaller dots on large areas, so trees don't hide the buildings
   g.lineWidth = devicePixelRatio; for (const t of withTrees()[0].trees) {
@@ -2919,6 +2965,199 @@ const Section = (() => {
   map.on('moveend', () => { if (open && !dragging && !saving && !inView()) { place(); done = ''; changed(); } });      // after a search or a long pan, bring the line along
   new ResizeObserver(() => { if (open) later(); }).observe(cv);
   I18N.onChange(() => { if (open) { later(); $('sMsg').textContent = say(note); } });
+})();
+
+// ---- 3D view: the loaded site as a simple model to turn around, drawn with plain WebGL ----
+// The ground is the plan painted onto the terrain. Light is worked out once, into the vertex colours, and a frame is drawn only when something moves.
+const View3D = (() => {
+  const cv = $('v3Cv'), box = $('v3'), FOV = 35 * Math.PI / 180, SUN = [-0.5, -0.62, 0.604], BRIGHT = 1.25, TINT = [1, 0.9, 0.65];      // light from the south-west, shade a little blue
+  let gl = null, prog3 = null, parts = null, cam = null, camOf = null, R = 1, open = false, frame = 0, note = '', turnNo = 0, older = false;      // older: opened for an area the outline has since left
+  const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const inkNow = () => Theme.dark()
+    ? { sky: '#171D26', wall: '#B4C3DC', edge: '#56678A', side: '#3B475A', crown: '#5E9A62', trunk: '#8A7460' }
+    : { sky: '#E8EEF3', wall: '#E3E9F5', edge: '#7F92B8', side: '#C3CEDC', crown: '#8DBB80', trunk: '#A08870' };
+
+  function start() {
+    if (gl) return true;
+    gl = cv.getContext('webgl', { antialias: true, alpha: false }); if (!gl) return false;
+    const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(prog3, s); };
+    prog3 = gl.createProgram();
+    // c: colour with its light. Its alpha says whether the plan is painted on
+    sh(gl.VERTEX_SHADER, 'attribute vec3 p;attribute vec4 c;uniform mat4 M;uniform float side;varying vec4 k;varying vec2 t;void main(){gl_Position=M*vec4(p,1.);k=c;t=p.xy/side+.5;}');
+    sh(gl.FRAGMENT_SHADER, `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+varying vec4 k;varying vec2 t;uniform sampler2D plan;void main(){gl_FragColor=vec4(k.rgb*${BRIGHT}*mix(vec3(1.),texture2D(plan,t).rgb,k.a),1.);}`);
+    gl.bindAttribLocation(prog3, 0, 'p'); gl.bindAttribLocation(prog3, 1, 'c'); gl.linkProgram(prog3); gl.useProgram(prog3);
+    gl.enableVertexAttribArray(0); gl.enableVertexAttribArray(1); gl.enable(gl.DEPTH_TEST); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1, 1);
+    return true;
+  }
+  function pile() {              // a growing list of points, 16 bytes each: x, y, z, colour
+    let room = 1 << 16, n = 0, f = new Float32Array(room * 4), b = new Uint8Array(f.buffer);
+    return {
+      add(x, y, z, c, light, paint = 0) {
+        if (n === room) { room *= 2; const g = new Float32Array(room * 4); g.set(f); f = g; b = new Uint8Array(f.buffer); }
+        const i = n++ * 4, j = i * 4 + 12, l = c.map((v, q) => Math.min(255, v * light ** TINT[q] / BRIGHT)); f[i] = x; f[i + 1] = y; f[i + 2] = z; b[j] = l[0]; b[j + 1] = l[1]; b[j + 2] = l[2]; b[j + 3] = paint;
+      },
+      load() { const id = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, id); gl.bufferData(gl.ARRAY_BUFFER, f.subarray(0, n * 4), gl.STATIC_DRAW); return { id, n }; }
+    };
+  }
+  function clear() { if (parts && gl) { gl.deleteBuffer(parts.faces.id); gl.deleteBuffer(parts.lines.id); gl.deleteTexture(parts.plan); } parts = null; }
+
+  function build() {
+    clear();
+    const m = withTrees()[0], ink = inkNow(), F = pile(), E = pile(), cx = m.W / 2, cy = m.H / 2, side = Math.max(m.W, m.H), z0 = m.elev(cx, cy);
+    const lit = (x, y, z) => { const l = Math.hypot(x, y, z) || 1; return 0.64 + 0.4 * Math.max(0, (x * SUN[0] + y * SUN[1] + z * SUN[2]) / l); }, flat = lit(0, 0, 1);
+    const put = (p, c, l, paint) => F.add(p[0] - cx, p[1] - cy, p[2] - z0, c, l, paint);
+
+    // ground
+    let G = m.terrain || m.grid && C.terrainMesh(m, earcut, opts.clipper);
+    if (!G) { const T = C.tris(m.clip, [], earcut); G = { v: T.pts.map(p => [p[0], p[1], 0]), f: T.tris }; }
+    const dx = m.grid ? m.grid.sx : 1, dy = m.grid ? m.grid.sy : 1, white = [255, 255, 255];
+    const light = G.v.map(p => lit((m.elev(p[0] - dx, p[1]) - m.elev(p[0] + dx, p[1])) / (2 * dx), (m.elev(p[0], p[1] - dy) - m.elev(p[0], p[1] + dy)) / (2 * dy), 1) / flat);
+    let low = Infinity; for (const p of G.v) if (p[2] < low) low = p[2];
+    const rim = new Map(), N = G.v.length;
+    for (const t of G.f) for (let i = 0; i < 3; i++) {
+      const a = t[i], b = t[(i + 1) % 3]; put(G.v[a], white, light[a], 255);
+      if (!rim.delete(b * N + a)) rim.set(a * N + b, 1);      // what is left has a triangle on one side only
+    }
+    const foot = low - side * 0.02, wall = (a, b, za, zb, bottom, c) => {
+      const l = lit(b[1] - a[1], a[0] - b[0], 0), A = [a[0], a[1], bottom], B = [b[0], b[1], bottom], Bt = [b[0], b[1], zb], At = [a[0], a[1], za];
+      for (const p of [A, B, Bt, A, Bt, At]) put(p, c, l);
+    };
+    const cSide = rgb(ink.side); for (const k of rim.keys()) { const a = G.v[Math.floor(k / N)], b = G.v[k % N]; wall(a, b, a[2], b[2], foot, cSide); }
+
+    // buildings, with drawn edges until there are too many of them to read
+    const cWall = rgb(ink.wall), cEdge = rgb(ink.edge), edges = m.buildings.length <= 8000, dot = p => E.add(p[0] - cx, p[1] - cy, p[2] - z0, cEdge, 1);
+    for (const b of m.buildings) {
+      const top = b.base + b.height, T = C.tris(b.outer, b.holes, earcut);
+      for (const t of T.tris) for (const i of t) put([T.pts[i][0], T.pts[i][1], top], cWall, 1.08);
+      for (const r of [b.outer, ...b.holes]) r.forEach((p, i) => {
+        const q = r[(i + 1) % r.length]; wall(p, q, top, top, b.base, cWall); if (!edges) return;
+        dot([p[0], p[1], top]); dot([q[0], q[1], top]);
+        const o = r[(i + r.length - 1) % r.length], ux = p[0] - o[0], uy = p[1] - o[1], vx = q[0] - p[0], vy = q[1] - p[1];
+        if (ux * vx + uy * vy < 0.9 * Math.hypot(ux, uy) * Math.hypot(vx, vy)) { dot([p[0], p[1], b.base]); dot([p[0], p[1], top]); }      // not on the small steps of a round wall
+      });
+    }
+
+    // trees: the shape from the files, or a plain eight-sided one when there are thousands
+    const cCrown = rgb(ink.crown), cTrunk = rgb(ink.trunk), many = m.trees.length > 3000;
+    const tri = (a, b, c, col) => { const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], l = lit(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]); put(a, col, l); put(b, col, l); put(c, col, l); };
+    for (const t of m.trees) {
+      if (!many) { const M = C.treeMesh(t); M.f.forEach((f, i) => tri(M.v[f[0]], M.v[f[1]], M.v[f[2]], i < M.split ? cTrunk : cCrown)); continue; }
+      const r = t.crown / 2, h = t.base + t.height * 0.55, q = [[t.x + r, t.y, h], [t.x, t.y + r, h], [t.x - r, t.y, h], [t.x, t.y - r, h]], up = [t.x, t.y, t.base + t.height], dn = [t.x, t.y, t.base];
+      for (let i = 0; i < 4; i++) { tri(q[i], q[(i + 1) % 4], up, cCrown); tri(q[(i + 1) % 4], q[i], dn, cCrown); }
+    }
+
+    // the plan, as a picture for the ground
+    const px = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), side > 1000 && matchMedia('(pointer:fine)').matches ? 4096 : 2048), pic = document.createElement('canvas'), k = px / side; pic.width = pic.height = px;
+    const g = pic.getContext('2d'), col = planInk(); g.fillStyle = col.land; g.fillRect(0, 0, px, px);
+    paintGround(g, p => [px / 2 + (p[0] - cx) * k, px / 2 - (p[1] - cy) * k], k, col, 2, Math.max(2, 1.4 * k));
+    const plan = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, plan); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, pic); gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    const sharp = gl.getExtension('EXT_texture_filter_anisotropic'); if (sharp) gl.texParameteri(gl.TEXTURE_2D, sharp.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(sharp.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+    pic.width = 0;
+
+    while (gl.getError()) { }
+    parts = { faces: F.load(), lines: E.load(), plan, side, sky: rgb(ink.sky), ground: (x, y) => m.elev(x + cx, y + cy) - z0 };
+    if (gl.getError() === gl.OUT_OF_MEMORY) { clear(); throw new RangeError('3D view too big'); }
+    R = Math.max(...m.clip.map(p => Math.hypot(p[0] - cx, p[1] - cy)));
+    if (camOf !== model) { camOf = model; home(); }
+  }
+
+  // ---- camera: looks at point x, y on the ground from `far` metres away. turn: the way it looks, clockwise from north. tilt: 90 degrees is straight down ----
+  function home() {
+    const w = cv.clientWidth || 1, h = cv.clientHeight || 1;
+    cam = { x: 0, y: 0, turn: ((opts.angle || 0) - 30) * Math.PI / 180, tilt: 0.62, far: R / Math.sin(FOV / 2) * 0.97 / Math.min(1, w / h) }; later();
+  }
+  function settle() {
+    cam.tilt = Math.min(Math.PI / 2, Math.max(0.06, cam.tilt)); cam.far = Math.min(R * 14, Math.max(15, cam.far));
+    const d = Math.hypot(cam.x, cam.y); if (d > R) { cam.x *= R / d; cam.y *= R / d; }
+  }
+  function draw() {
+    frame = 0; if (!open || !parts || !cam || gl.isContextLost()) return;
+    const q = Math.min(2, devicePixelRatio || 1), w = Math.round(cv.clientWidth * q), h = Math.round(cv.clientHeight * q); if (!w || !h) return;
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    settle();
+    const sa = Math.sin(cam.turn), ca = Math.cos(cam.turn), tz = parts.ground(cam.x, cam.y); let fwd, eye;
+    for (let t = cam.tilt; ; t += 0.04) {         // never from inside a hill
+      const s = Math.sin(t), c = Math.cos(t); fwd = [sa * c, ca * c, -s]; eye = [cam.x - fwd[0] * cam.far, cam.y - fwd[1] * cam.far, tz + s * cam.far];
+      if (t > 1.5 || Math.hypot(eye[0], eye[1]) > R * 1.1 || eye[2] > parts.ground(eye[0], eye[1]) + 2) break;
+    }
+    const right = [ca, -sa, 0], up = [-sa * fwd[2], -ca * fwd[2], sa * fwd[0] + ca * fwd[1]];
+    const n = Math.max(1, cam.far * 0.03), f = cam.far + R * 3 + 1000, fy = 1 / Math.tan(FOV / 2), fx = fy * h / w, a = (f + n) / (f - n), b = -2 * f * n / (f - n);
+    const dot = v => -(v[0] * eye[0] + v[1] * eye[1] + v[2] * eye[2]), M = [];
+    for (let i = 0; i < 3; i++) M.push(right[i] * fx, up[i] * fy, fwd[i] * a, fwd[i]);
+    M.push(dot(right) * fx, dot(up) * fy, dot(fwd) * a + b, dot(fwd));
+    gl.viewport(0, 0, w, h); gl.clearColor(...parts.sky.map(c => c / 255), 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.uniformMatrix4fv(gl.getUniformLocation(prog3, 'M'), false, M); gl.uniform1f(gl.getUniformLocation(prog3, 'side'), parts.side); gl.bindTexture(gl.TEXTURE_2D, parts.plan);
+    for (const [p, how] of [[parts.faces, gl.TRIANGLES], [parts.lines, gl.LINES]]) {
+      if (!p.n) continue; gl.bindBuffer(gl.ARRAY_BUFFER, p.id); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 16, 0); gl.vertexAttribPointer(1, 4, gl.UNSIGNED_BYTE, true, 16, 12); gl.drawArrays(how, 0, p.n);
+    }
+    $('v3Needle').style.transform = `rotate(${-cam.turn * 180 / Math.PI}deg)`;
+  }
+  function later() { if (!frame) frame = requestAnimationFrame(draw); }
+
+  // ---- opening, waiting, closing ----
+  function say_(m, err) { note = m; $('v3Wait').hidden = !m; $('v3Msg').textContent = say(m); $('v3Msg').className = err ? 'err' : ''; }
+  async function rebuild() {
+    const no = ++turnNo; say_('Building the 3D view…'); await pause(); if (!open || no !== turnNo) return;
+    try { if (!start()) return say_('This browser cannot show 3D. The downloads still work.', true); build(); say_(''); later(); }
+    catch (e) { console.warn(e); clear(); say_(tooHeavy(e) || e.message, true); }
+  }
+  function show(on) {
+    if (on === open) return;
+    open = on; box.hidden = !on; document.body.classList.toggle('in3d', on);
+    if (on) { older = !offer(); cv.focus({ preventScroll: true }); } else { turnNo++; clear(); say_(''); }
+  }
+  $('v3Here').addEventListener('click', () => { show(true); rebuild(); }); $('v3Open').addEventListener('click', () => { show(true); rebuild(); });
+  $('v3Close').addEventListener('click', () => show(false));
+  for (const id of ['pPlace', 'printOpen']) $(id).addEventListener('click', () => show(false));
+  const offer = () => {          // the button on the map is there once data is loaded, as long as the outline is still on that area
+    const here = !!loaded && !$('result').hidden && !loaded.moved(); $('v3Open').hidden = !here; return here;
+  };
+  const check = () => { if (!offer() && open && !older && parts && !$('result').hidden) show(false); };      // a new place or size: back to the map, to see it
+  document.querySelector('aside').addEventListener('input', () => setTimeout(check));      // while a size is typed. Everything else comes through remember()
+  document.addEventListener('themechange', () => { if (open && parts) rebuild(); });
+  I18N.onChange(() => { $('v3Msg').textContent = say(note); });
+  new ResizeObserver(later).observe(cv);
+  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); parts = null; });
+  cv.addEventListener('webglcontextrestored', () => { gl = null; if (open) rebuild(); });
+
+  // ---- mouse, fingers and keys ----
+  const down = new Map();
+  const slide = (dx, dy) => { const m = 2 * cam.far * Math.tan(FOV / 2) / cv.clientHeight, u = -dx * m, v = dy * m / Math.max(0.35, Math.sin(cam.tilt)), s = Math.sin(cam.turn), c = Math.cos(cam.turn); cam.x += u * c + v * s; cam.y += -u * s + v * c; };
+  const zoom = k => { if (!parts) return; cam.far *= k; later(); };
+  const fingers = () => { const [a, b] = [...down.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) || 1, a: Math.atan2(b.y - a.y, b.x - a.x) }; };
+  cv.addEventListener('pointerdown', e => { down.set(e.pointerId, { x: e.clientX, y: e.clientY }); try { cv.setPointerCapture(e.pointerId); } catch (x) { } });
+  cv.addEventListener('pointermove', e => {
+    const p = down.get(e.pointerId); if (!p || !parts) return;
+    const dx = e.clientX - p.x, dy = e.clientY - p.y, now = { x: e.clientX, y: e.clientY };
+    if (down.size === 2) {
+      const a = fingers(); down.set(e.pointerId, now); const b = fingers(); slide(b.x - a.x, b.y - a.y); cam.far *= a.d / b.d; cam.turn -= Math.atan2(Math.sin(b.a - a.a), Math.cos(b.a - a.a));
+    } else {
+      down.set(e.pointerId, now); if (down.size > 2) return;
+      if (e.buttons & 6 || e.shiftKey || e.ctrlKey) slide(dx, dy); else { cam.turn += dx * 0.006; cam.tilt += dy * 0.005; }
+    }
+    settle(); later();
+  });
+  for (const t of ['pointerup', 'pointercancel']) cv.addEventListener(t, e => down.delete(e.pointerId));
+  cv.addEventListener('contextmenu', e => e.preventDefault());
+  cv.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(Math.max(-0.4, Math.min(0.4, e.deltaY * (e.deltaMode ? 0.05 : 0.0015))))); }, { passive: false });
+  cv.addEventListener('keydown', e => {
+    if (!parts) return;
+    const k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+    if (k) { if (e.shiftKey) slide(-k[0] * 40, -k[1] * 40); else { cam.turn += k[0] * 0.1; cam.tilt += k[1] * 0.07; } settle(); later(); } else if (e.key === '+' || e.key === '=') zoom(0.8); else if (e.key === '-') zoom(1.25); else return;
+    e.preventDefault();
+  });
+  document.addEventListener('keydown', e => { if (open && e.key === 'Escape' && !$('coffee').open) show(false); });
+  $('v3In').addEventListener('click', () => zoom(0.75)); $('v3Out').addEventListener('click', () => zoom(1 / 0.75));
+  $('v3Home').addEventListener('click', () => { if (parts) home(); });
+  $('v3North').addEventListener('click', () => { if (parts) { cam.turn = 0; later(); } });
+  return { offer, check, get open() { return open; }, refresh() { if (open) { older = !offer(); rebuild(); } } };
 })();
 
 // ---- map tools: measure a distance or an area, and draw freehand notes. Everything stays on its place on the ground ----

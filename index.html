@@ -340,6 +340,7 @@ body.printing aside:not(.print),body.printing .phead h2{display:none}
   <section>
     <h2 data-i="s3">3 · What to include</h2>
     <label class="ck"><input type="checkbox" id="l_buildings" checked> <span data-i="buildings">Buildings (3D, heights from OSM)</span></label>
+    <label class="ck" id="roofRow" style="margin-left:27px"><input type="checkbox" id="roofs" checked> <span data-i="roofs">Roofs, where recorded</span></label>
     <label class="ck"><input type="checkbox" id="l_roads" checked> <span data-i="roads">Streets &amp; paths</span></label>
     <label class="ck"><input type="checkbox" id="l_rail" checked> <span data-i="rail">Railways &amp; tram</span></label>
     <label class="ck"><input type="checkbox" id="l_water" checked> <span data-i="water">Water</span></label>
@@ -387,7 +388,7 @@ body.printing aside:not(.print),body.printing .phead h2{display:none}
 
   <details>
     <summary data-i="about">About the data</summary>
-    <p data-i="about1">Buildings, streets, water and green come from OpenStreetMap. Building heights use the <i>height</i> or <i>building:levels</i> tags. Where they're missing, the default height above is used. Roofs are flat.</p>
+    <p data-i="about1">Buildings, streets, water and green come from OpenStreetMap. Building heights use the <i>height</i> or <i>building:levels</i> tags. Where they're missing, the default height above is used. A roof gets its shape from the <i>roof:shape</i> tag. Many buildings don't have one, and those stay flat.</p>
     <p data-i="about2">Terrain comes from the open AWS Terrain Tiles (SRTM and other sources, roughly 10–30 m accuracy). It's good for site context, not for survey work.</p>
     <p data-i="about3">Trees are never invented: each one is a recorded tree at its recorded position. OpenStreetMap is used worldwide. Where a supported official tree register covers the area, it is added too: <a href="https://gdi.berlin.de/geonetwork/srv/api/records/48ad3a23-d974-3458-90b7-deb0d5941c0a" target="_blank" rel="noopener">Berlin</a>, <a href="https://opendata.paris.fr/explore/dataset/les-arbres/" target="_blank" rel="noopener">Paris</a>, <a href="https://catalog.data.gov/dataset/2015-street-tree-census-tree-data" target="_blank" rel="noopener">New York City (2015 census)</a> and <a href="https://geoportale.regione.lazio.it/" target="_blank" rel="noopener">Lazio monumental trees</a>. No official register covers the whole world, so some areas will have few or no trees.</p>
     <p data-i="about4">"Large" means protected or notable, or at least 15 m tall, 12 m crown or 0.6 m trunk diameter. Where height or crown width isn't recorded, the 3D shape uses an estimate and is labelled as estimated. Check protected trees with the local authority before you design around them.</p>
@@ -548,7 +549,7 @@ const I18N = (() => {
     turn: 'მობრუნება (გრადუსი): გაუსწორეთ ქუჩას ან გადაათრიეთ მრგვალი სახელური რუკაზე',
     dUndo: 'წერტილის გაუქმება', dDone: 'დასრულება', dClear: 'თავიდან დაწყება',
     s3: '3 · რა შევიდეს მოდელში',
-    buildings: 'შენობები (3D, სიმაღლე OSM-დან)', roads: 'ქუჩები და ბილიკები', rail: 'რკინიგზა და ტრამვაი', water: 'წყალი', green: 'პარკები და მწვანე ზონები',
+    buildings: 'შენობები (3D, სიმაღლე OSM-დან)', roofs: 'სახურავები, სადაც აღრიცხულია', roads: 'ქუჩები და ბილიკები', rail: 'რკინიგზა და ტრამვაი', water: 'წყალი', green: 'პარკები და მწვანე ზონები',
     trees: 'ხეები (დოკუმენტირებული მდებარეობით)', rTrees: 'ხეების ჩვენება გეგმასა და ფაილებში', terrain: 'რელიეფის ზედაპირი (mesh)', contours: 'ჰორიზონტალები', north: 'ჩრდილოეთის ისარი', sun: 'მზის ტრაექტორია (მზის დროით)',
     share: 'ბმულის კოპირება', zip: 'ყველას ჩამოტვირთვა (ZIP)', bmMap: 'რუკა', bmSat: 'სატელიტი',
     ci: 'ჰორიზონტალების ბიჯი (მ)', dh: 'შენობის ნაგულისხმევი სიმაღლე (მ)', ts: 'რელიეფის ბადის ბიჯი (მ)', zm: 'სიმაღლეები', zmRel: 'ფარდობითი', zmSea: 'ზღვის დონიდან',
@@ -556,7 +557,7 @@ const I18N = (() => {
     go: 'მონაცემების მიღება', dxf: 'DXF-ის ჩამოტვირთვა', obj: 'OBJ-ის ჩამოტვირთვა',
     formats: 'DXF იხსნება AutoCAD-ში, Rhino-ში, Archicad-ში, Revit-სა და QGIS-ში. DWG-ს მისაღებად შეინახეთ ფაილი AutoCAD-ში DWG ფორმატით. OBJ განკუთვნილია Blender-ის, Rhino-ს, 3ds Max-ისა და SketchUp-ისთვის. IFC განკუთვნილია Archicad-ის, Revit-ისა და სხვა BIM პროგრამებისთვის: შენობები იხსნება ნამდვილ მოცულობით ელემენტებად, თავისი სიმაღლით. Revit-ში გახსენით ან მიაბით IFC (Revit-ს ღია ფაილის ფორმატი არ აქვს). 3DM იხსნება Rhino-სა და Grasshopper-ში, დასახელებული ფენებით. 1 ერთეული = 1 მეტრი.',
     about: 'მონაცემების შესახებ',
-    about1: 'შენობები, ქუჩები, წყალი და გამწვანება აღებულია OpenStreetMap-იდან. შენობების სიმაღლე განისაზღვრება <i>height</i> ან <i>building:levels</i> ველებით. თუ ისინი არ არის მითითებული, გამოიყენება ზემოთ არჩეული ნაგულისხმევი სიმაღლე. სახურავები ბრტყელია.',
+    about1: 'შენობები, ქუჩები, წყალი და გამწვანება აღებულია OpenStreetMap-იდან. შენობების სიმაღლე განისაზღვრება <i>height</i> ან <i>building:levels</i> ველებით. თუ ისინი არ არის მითითებული, გამოიყენება ზემოთ არჩეული ნაგულისხმევი სიმაღლე. სახურავის ფორმა აღებულია <i>roof:shape</i> ველიდან. ბევრ შენობას ის არ აქვს და ასეთი სახურავი ბრტყელი რჩება.',
     about2: 'რელიეფი აღებულია ღია წყაროდან AWS Terrain Tiles (SRTM და სხვა მონაცემები, სიზუსტე დაახლოებით 10–30 მ). ის გამოდგება ტერიტორიის კონტექსტისთვის, მაგრამ არა გეოდეზიური სამუშაოებისთვის.',
     about3: 'ხეები არასოდეს არის გამოგონილი: თითოეული აღრიცხული ხეა და თავის აღრიცხულ ადგილას დგას. OpenStreetMap გამოიყენება მთელ მსოფლიოში. თუ ტერიტორიას ფარავს მხარდაჭერილი ოფიციალური რეესტრი, ემატება ისიც: <a href="https://gdi.berlin.de/geonetwork/srv/api/records/48ad3a23-d974-3458-90b7-deb0d5941c0a" target="_blank" rel="noopener">ბერლინი</a>, <a href="https://opendata.paris.fr/explore/dataset/les-arbres/" target="_blank" rel="noopener">პარიზი</a>, <a href="https://catalog.data.gov/dataset/2015-street-tree-census-tree-data" target="_blank" rel="noopener">ნიუ-იორკი (2015 წლის აღწერა)</a> და <a href="https://geoportale.regione.lazio.it/" target="_blank" rel="noopener">ლაციოს მონუმენტური ხეები</a>. მთელი მსოფლიოს მომცველი ოფიციალური რეესტრი არ არსებობს, ამიტომ ზოგან ხეები ცოტა იქნება ან საერთოდ არ იქნება.',
     about4: '„დიდი“ ნიშნავს დაცულ ან გამორჩეულ ხეს, ან ხეს, რომლის სიმაღლე მინიმუმ 15 მ, ვარჯი 12 მ ან ღეროს დიამეტრი 0.6 მ არის. თუ სიმაღლე ან ვარჯის სიგანე აღრიცხული არ არის, 3D ფორმა მიახლოებითია და ასეც არის მონიშნული. დაპროექტებამდე დაცული ხეები ადგილობრივ უწყებასთან გადაამოწმეთ.',
@@ -653,7 +654,7 @@ const I18N = (() => {
     'Checking official tree registers…': 'მოწმდება ხეების ოფიციალური რეესტრები…', 'Loading terrain…': 'რელიეფი იტვირთება…', 'Terrain unavailable here — continuing flat.': 'რელიეფი აქ მიუწვდომელია, ვაგრძელებთ ბრტყელი ზედაპირით.',
     'Building model…': 'მოდელი იქმნება…', 'Ready. Download below.': 'მზადაა. ჩამოტვირთეთ ქვემოთ.',
     // result
-    'Buildings': 'შენობები', 'Street lines': 'ქუჩები', 'Rail lines': 'რელსები', 'Water': 'წყალი', 'Green areas': 'მწვანე ზონები', 'Contours': 'ჰორიზონტ.', 'Trees': 'ხეები',
+    'Buildings': 'შენობები', 'Shaped roofs': 'სახურავები ფორმით', 'Street lines': 'ქუჩები', 'Rail lines': 'რელსები', 'Water': 'წყალი', 'Green areas': 'მწვანე ზონები', 'Contours': 'ჰორიზონტ.', 'Trees': 'ხეები',
     'Terrain: {0}': 'რელიეფი: {0}', 'off': 'გამორთულია', '{0} pts, one every {2} m, {1} m a.s.l.': '{0} წერტილი, ბიჯი {2} მ, ზღვის დონიდან {1} მ',
     'Trees: {0} from official registers, {1} from OpenStreetMap.': 'ხეები: {0} ოფიციალური რეესტრებიდან, {1} OpenStreetMap-იდან.',
     '{0} more are small or have no recorded size. Choose "All mapped trees" to add them.': 'კიდევ {0} პატარაა ან ზომა მითითებული არ აქვს. დასამატებლად აირჩიეთ „რუკაზე დატანილი ყველა ხე“.',
@@ -965,7 +966,7 @@ const I18N = (() => {
     const K = boundary(opt, P);
     const m = { W, H, clip: K, shape: opt.shape || 'rect', bbox: b, buildings: [], roads: [], rails: [], waterways: [], water: [], green: [] };
     const xy = g => g.filter(Boolean).map(p => P.fwd(p.lon, p.lat));
-    const lvlH = opt.levelHeight || 3.2, defH = opt.defaultHeight || 9;
+    const defH = opt.defaultHeight || 9;
 
     for (const el of (json.elements || [])) {
       const t = el.tags || {};
@@ -989,13 +990,11 @@ const I18N = (() => {
 
       if (t.building && t.building !== 'no') {
         if (!polys) continue;
-        let h = num(t.height);
-        if (!(h > 0)) { const l = num(t['building:levels']); if (l > 0) h = l * lvlH + (num(t['roof:levels']) > 0 ? num(t['roof:levels']) * lvlH * 0.5 : 0); }
-        const tagged = h > 0; if (!tagged) h = defH;
+        const vol = volume(t, opt), tagged = vol.height > 0, h = vol.height || defH;
         for (const p of polys) {
           const c = centroid(p.outer);
           if (!insideK(c, K)) continue;   // keep whole buildings whose centre is inside
-          m.buildings.push({ outer: orient(p.outer, true), holes: p.holes.map(hh => orient(hh, false)), height: h, tagged });
+          m.buildings.push({ outer: orient(p.outer, true), holes: p.holes.map(hh => orient(hh, false)), height: h, plain: h, tagged, vol });   // plain: height as a simple box
         }
         continue;
       }
@@ -1032,6 +1031,196 @@ const I18N = (() => {
       const o = clipPoly(p.outer, K); if (!o) continue;
       list.push({ outer: orient(o, true), holes: p.holes.map(h => clipPoly(h, K)).filter(Boolean).map(h => orient(h, false)) });
     }
+  }
+
+  // ---------- roofs, from OpenStreetMap's roof tags ----------
+  // A building is a straight body up to the eaves and, on top, a closed roof mesh of its own, so either can be used without the other.
+  const ROOFS = {   // what each mapped shape is drawn as. Names not listed here (such as "many") count as unknown
+    flat: 'flat', gabled: 'gabled', hipped: 'hipped', pyramidal: 'pyramidal', skillion: 'skillion', 'lean_to': 'skillion', dome: 'dome', onion: 'onion', cone: 'pyramidal', conical: 'pyramidal',
+    gambrel: 'gambrel', mansard: 'mansard', round: 'round', saltbox: 'saltbox', 'half-hipped': 'gabled', half_hipped: 'gabled', side_hipped: 'hipped', 'side_half-hipped': 'gabled',
+    crosspitched: 'gabled', cross_gabled: 'gabled', double_saltbox: 'flatGable', quadruple_saltbox: 'flatHip', pitched: 'gabled'
+  };
+  // height across a slope: [way from eaves to ridge, share of the roof height]
+  const PROFILE = {
+    gambrel: [[0, 0], [0.4, 0.65], [1, 1]], mansard: [[0, 0], [0.3, 0.8], [1, 1]], flatGable: [[0, 0], [0.5, 1], [1, 1]], flatHip: [[0, 0], [0.5, 1], [1, 1]],
+    round: [0, 1, 2, 3, 4, 5, 6].map(i => i * Math.PI / 12).map(a => [1 - Math.cos(a), Math.sin(a)])
+  };
+  // width and height going up a dome
+  const DOME = {
+    dome: [0, 1, 2, 3, 4, 5, 6].map(i => i * Math.PI / 12).map(a => [Math.cos(a), Math.sin(a)]),
+    onion: [[1, 0], [1.16, 0.12], [1.18, 0.25], [1.02, 0.42], [0.66, 0.6], [0.3, 0.74], [0.1, 0.87], [0, 1]]
+  };
+  const COMPASS = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
+
+  function volume(t, opt) {       // what the tags say about one building. height: total, roof included
+    const roofTag = String(t['roof:shape']).toLowerCase(), lvl = opt.levelHeight || 3.2, levels = num(t['building:levels']), rl = num(t['roof:levels']), dir = COMPASS.indexOf(String(t['roof:direction']).toUpperCase());
+    let h = num(t.height), body = 0;
+    if (!(h > 0) && levels > 0) { body = levels * lvl; h = body + (rl > 0 ? rl * lvl * 0.5 : 0); }
+    return {
+      height: h > 0 ? h : 0, body, roofTag, shape: ROOFS[roofTag] || '', roofH: num(t['roof:height']), roofLevels: rl, roofAngle: num(t['roof:angle']),
+      dir: dir >= 0 ? dir * 22.5 : num(t['roof:direction']), across: t['roof:orientation'] === 'across'
+    };
+  }
+
+  function straighten(r) {        // without the points that lie on a straight wall
+    const o = r.slice();
+    for (let i = 0; i < o.length && o.length > 3;) {
+      const a = o[(i + o.length - 1) % o.length], p = o[i], b = o[(i + 1) % o.length], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy);
+      if (l < 1e-6 || Math.hypot(p[0] - a[0], p[1] - a[1]) < 0.02 || Math.abs((p[0] - a[0]) * dy - (p[1] - a[1]) * dx) / l < 0.05) o.splice(i, 1); else i++;
+    }
+    return o;
+  }
+
+  // Straight skeleton: every wall moves inwards at the same speed, and the paths of the corners are the ridges, hips and valleys.
+  // Rings have the building on their left. Gives nodes [x, y, way in] and one face per wall, or null when it cannot be solved cleanly.
+  function skeleton(rings) {
+    const W = [], N = [], arcs = []; let alive = [], now = 0;
+    const speed = (a, b) => { const d = a.nx * b.ny - a.ny * b.nx; if (Math.abs(d) > 1e-9) return [(b.ny - a.ny) / d, (a.nx - b.nx) / d, d]; return a.nx * b.nx + a.ny * b.ny > 0 ? [a.nx, a.ny, 0] : [0, 0, 0]; };
+    const corner = (a, b, node) => { const [vx, vy, d] = speed(W[a], W[b]); return { a, b, node, x: N[node][0], y: N[node][1], t: now, vx, vy, bent: d < 0 }; };
+    const at = (v, t) => [v.x + v.vx * (t - v.t), v.y + v.vy * (t - v.t)];
+    const link = (p, q) => { p.next = q; q.prev = p; };
+    for (const r of rings) {
+      const w0 = W.length, n0 = N.length, n = r.length;
+      r.forEach((p, i) => { const q = r[(i + 1) % n], l = Math.hypot(q[0] - p[0], q[1] - p[1]), dx = (q[0] - p[0]) / l, dy = (q[1] - p[1]) / l; W.push({ dx, dy, nx: -dy, ny: dx, c: -dy * p[0] + dx * p[1], from: n0 + i, to: n0 + (i + 1) % n }); N.push([p[0], p[1], 0]); });
+      const c = r.map((p, i) => corner(w0 + (i + n - 1) % n, w0 + i, n0 + i)); c.forEach((v, i) => link(v, c[(i + 1) % n])); alive.push(...c);
+    }
+    const end = (v, node) => { arcs.push([v.node, node, v.a, v.b]); v.dead = true; };
+    for (let guard = W.length * 6; ; guard--) {
+      for (const v of alive) if (!v.dead && v.next.next === v) { end(v, v.next.node); v.next.dead = true; }
+      alive = alive.filter(v => !v.dead); if (!alive.length) break; if (!guard) return null;
+      let best = Infinity, hit = null;
+      for (const v of alive) {
+        const e = W[v.b], n = v.next, p = at(v, now), q = at(n, now), shrink = (v.vx - n.vx) * e.dx + (v.vy - n.vy) * e.dy, len = (q[0] - p[0]) * e.dx + (q[1] - p[1]) * e.dy;
+        if (len < 1e-7 || shrink > 1e-12) { const t = now + Math.max(0, len) / Math.max(shrink, 1e-12); if ((len < 1e-7 ? now : t) < best) { best = len < 1e-7 ? now : t; hit = [v]; } }
+      }
+      for (const v of alive) if (v.bent) {       // an inner corner can run into a wall across from it
+        const p = at(v, now);
+        for (const w of alive) {
+          if (w === v || w.b === v.a || w.b === v.b) continue;
+          const f = W[w.b], gap = f.nx * p[0] + f.ny * p[1] - f.c - now, rate = 1 - f.nx * v.vx - f.ny * v.vy; if (gap < -1e-6 || rate < 1e-12) continue;
+          const t = now + Math.max(0, gap) / rate; if (t >= best - 1e-10) continue;
+          const q = at(v, t), a = at(w, t), b = at(w.next, t);
+          if ((q[0] - a[0]) * f.dx + (q[1] - a[1]) * f.dy > -1e-6 && (b[0] - q[0]) * f.dx + (b[1] - q[1]) * f.dy > -1e-6) { best = t; hit = [v, w]; }
+        }
+      }
+      if (!hit || !isFinite(best)) return null;
+      now = best; const [v, w] = hit, n = v.next, node = N.length, p = at(v, now); N.push([p[0], p[1], now]); end(v, node);
+      if (w) { const x = corner(v.a, w.b, node), y = corner(w.b, v.b, node), after = w.next; link(v.prev, x); link(x, after); link(w, y); link(y, n); alive.push(x, y); }
+      else { const x = corner(v.a, n.b, node); end(n, node); link(v.prev, x); link(x, n.next); alive.push(x); }
+    }
+    const mine = W.map(() => []); arcs.forEach((a, i) => { mine[a[2]].push(i); mine[a[3]].push(i); });
+    const faces = [];
+    for (let i = 0; i < W.length; i++) {       // walk the paths around each wall, from its end back to its start
+      const left = new Set(mine[i]), f = [W[i].from, W[i].to]; let at_ = W[i].to;
+      while (at_ !== W[i].from) {
+        let k = -1; for (const j of left) if (arcs[j][0] === at_ || arcs[j][1] === at_) { k = j; break; }
+        if (k < 0) return null;
+        left.delete(k); at_ = arcs[k][0] === at_ ? arcs[k][1] : arcs[k][0]; if (at_ !== W[i].from) f.push(at_);
+      }
+      if (left.size) return null; faces.push(f);
+    }
+    return { W, N, faces, arcs };
+  }
+
+  // Roof surface over an outline: v [x, y, 0 at the eaves to 1 at the top], f triangles, reach: metres from the eaves in to the ridge
+  function roofSurface(shape, outer, holes, vol, earcut) {
+    const O = straighten(outer), H = holes.map(straighten).filter(r => r.length >= 3 && Math.abs(area(r)) > 0.5), n = O.length, A = Math.abs(area(O));
+    if (n < 3 || A < 1 || n + H.reduce((s, h) => s + h.length, 0) > 150) return null;
+    const v = O.map(p => [p[0], p[1], 0]), f = [], mid = (i, k = 0.5) => { const a = O[i], b = O[(i + 1) % n]; return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; };
+    const len = i => Math.hypot(O[(i + 1) % n][0] - O[i][0], O[(i + 1) % n][1] - O[i][1]), whole = { ring: [O, H] };
+    if (shape === 'skillion') {
+      let i = 0; for (let k = 1; k < n; k++) if (len(k) > len(i)) i = k;
+      let dx = -(O[(i + 1) % n][1] - O[i][1]) / len(i), dy = (O[(i + 1) % n][0] - O[i][0]) / len(i);       // upwards
+      if (isFinite(vol.dir)) { dx = -Math.sin(vol.dir * D); dy = -Math.cos(vol.dir * D); }
+      const d = O.map(p => p[0] * dx + p[1] * dy), lo = Math.min(...d), wide = Math.max(...d) - lo, T = tris(O, H, earcut), top = T.pts.map(p => [p[0], p[1], Math.max(0, Math.min(1, (p[0] * dx + p[1] * dy - lo) / wide))]);
+      const out = [...T.pts.map(p => [p[0], p[1], 0]), ...top], N = top.length; for (const t of T.tris) f.push(t.map(i => i + N));
+      let o = 0; for (const r of [O, ...H]) { r.forEach((p, i) => { const a = o + i, b = o + (i + 1) % r.length; if (out[b + N][2] > 1e-9) f.push([a, b, b + N]); if (out[a + N][2] > 1e-9) f.push([a, b + N, a + N]); }); o += r.length; }
+      return { ...whole, v: out, f, reach: wide };
+    }
+    let cx = 0, cy = 0; O.forEach((p, i) => { const q = O[(i + 1) % n], k = (p[0] - O[0][0]) * (q[1] - O[0][1]) - (q[0] - O[0][0]) * (p[1] - O[0][1]); cx += (p[0] + q[0] + O[0][0]) * k; cy += (p[1] + q[1] + O[0][1]) * k; });
+    cx /= 6 * area(O); cy /= 6 * area(O);
+    if (/^(pyramidal|dome|onion)$/.test(shape)) {
+      const near = Math.min(...O.map((p, i) => ((p[0] - cx) * (O[(i + 1) % n][1] - cy) - (O[(i + 1) % n][0] - cx) * (p[1] - cy)) / len(i)));       // the centre must see every wall
+      if (!H.length && near > 0.1) {
+        const P = DOME[shape] || [[1, 0], [0, 1]], K = P.length - 1; for (let k = 1; k < K; k++) for (const p of O) v.push([cx + (p[0] - cx) * P[k][0], cy + (p[1] - cy) * P[k][0], P[k][1]]);
+        const top = v.push([cx, cy, 1]) - 1;
+        for (let k = 0; k < K; k++) for (let i = 0; i < n; i++) { const a = k * n + i, b = k * n + (i + 1) % n; if (k === K - 1) f.push([a, b, top]); else f.push([a, b, b + n], [a, b + n, a + n]); }
+        return { ...whole, v, f, reach: near };
+      }
+      shape = 'hipped';
+    }
+    const gable = /^(gabled|gambrel|round|saltbox|flatGable)$/.test(shape);
+    if (gable && n === 4 && !H.length && O.every((p, i) => { const q = O[(i + 1) % 4], r = O[(i + 2) % 4]; return (q[0] - p[0]) * (r[1] - q[1]) - (q[1] - p[1]) * (r[0] - q[0]) > 0; })) {
+      let i = len(0) + len(2) <= len(1) + len(3) ? 0 : 1;       // the ridge joins the short sides, unless the map says otherwise
+      if (isFinite(vol.dir)) { const a = O[1], b = O[2], l = len(1); i = Math.abs(((b[0] - a[0]) * Math.sin(vol.dir * D) + (b[1] - a[1]) * Math.cos(vol.dir * D)) / l) < 0.7 ? 0 : 1; }
+      else if (vol.across) i = 1 - i;
+      const off = shape === 'saltbox' ? 0.35 : 0.5, a = i, b = i + 1, c = (i + 2) % 4, d = (i + 3) % 4; v.push([...mid(a, off), 1], [...mid(c, 1 - off), 1]);
+      f.push([a, b, 4], [b, c, 5], [b, 5, 4], [c, d, 5], [d, a, 4], [d, 4, 5]);
+      return { ...whole, v, f, reach: (len(a) + len(c)) / 2 * off };
+    }
+    let S = skeleton([O, ...H]);
+    for (let k = 1; !S && k < 6; k++) {       // exact symmetry can tie the paths in a knot: try with the corners a few millimetres off, then put them back
+      const nudge = r => r.map((p, i) => [p[0] + 0.004 * Math.sin(i * 12.9 + k), p[1] + 0.004 * Math.sin(i * 78.2 + 2 * k)]);
+      S = skeleton([nudge(O), ...H.map(nudge)]); if (S) [O, ...H].flat().forEach((p, i) => { S.N[i] = [p[0], p[1], 0]; });
+    }
+    if (!S) return null;
+    const { W, N, faces, arcs } = S, upright = new Set(), used = new Set(), solid = Math.abs(area(O)) - H.reduce((s, h) => s + Math.abs(area(h)), 0);
+    const covers = () => { let s = 0; for (let i = 0; i < faces.length; i++) if (!upright.has(i)) { const k = area(faces[i].map(j => N[j])); if (k < -1e-3) return false; s += k; } return Math.abs(s - solid) < 0.01 * solid + 0.05; };
+    if (!covers()) return null;
+    if (gable) for (let i = 0; i < faces.length; i++) {       // a hip that ends a wing between two facing walls becomes a gable: its tip slides out to the wall
+      const p = faces[i][2]; if (faces[i].length !== 3 || used.has(p)) continue;
+      const sides = [...new Set(arcs.filter(a => a[0] === p || a[1] === p).flatMap(a => [a[2], a[3]]))].filter(j => j !== i); if (sides.length !== 2) continue;
+      const w = W[i], a = W[sides[0]], b = W[sides[1]]; if (a.nx * b.nx + a.ny * b.ny > -0.8) continue;
+      const s = N[w.from], ax = a.nx * w.dx + a.ny * w.dy, bx = b.nx * w.dx + b.ny * w.dy, a0 = a.nx * s[0] + a.ny * s[1] - a.c, b0 = b.nx * s[0] + b.ny * s[1] - b.c;
+      const u = (b0 - a0) / (ax - bx), t = a0 + ax * u, L = Math.hypot(N[w.to][0] - s[0], N[w.to][1] - s[1]); if (!(u > 0.15 * L && u < 0.85 * L && t > 0.5 * N[p][2] && t < 1.6 * N[p][2])) continue;
+      const was = N[p]; N[p] = [s[0] + w.dx * u, s[1] + w.dy * u, t]; upright.add(i); used.add(p);
+      if (!covers()) { N[p] = was; upright.delete(i); }
+    }
+    let reach = 0; for (const q of N) reach = Math.max(reach, q[2]);
+    if (!(reach > 0.2)) return null;
+    faces.forEach((c, i) => { if (upright.has(i)) return f.push(c); for (const t of tris(c.map(j => N[j]), [], earcut).tris) f.push(t.map(k => c[k])); });
+    return { ...whole, v: N.map(q => [q[0], q[1], q[2] / reach]), f, reach };
+  }
+  function bend(S, P) {           // cut the slopes at each step of the profile P, then lift them
+    let { v, f } = S; v = v.slice();
+    for (const [t] of P.slice(1, -1)) {
+      const made = new Map(), out = [], on = q => Math.abs(v[q][2] - t) < 1e-9;
+      const cut = (a, b) => { const k = a < b ? a + '_' + b : b + '_' + a; if (!made.has(k)) { const p = v[Math.min(a, b)], q = v[Math.max(a, b)], s = (t - p[2]) / (q[2] - p[2]); made.set(k, v.push([p[0] + (q[0] - p[0]) * s, p[1] + (q[1] - p[1]) * s, t]) - 1); } return made.get(k); };
+      for (const q of f) {
+        const lo = [], hi = [];
+        for (let i = 0; i < 3; i++) {
+          const a = q[i], b = q[(i + 1) % 3]; if (on(a)) { lo.push(a); hi.push(a); } else (v[a][2] < t ? lo : hi).push(a);
+          if (!on(a) && !on(b) && v[a][2] < t !== v[b][2] < t) { const c = cut(a, b); lo.push(c); hi.push(c); }
+        }
+        if (hi.length < 3 || q.every(i => on(i) || v[i][2] < t)) { out.push(q); continue; } if (lo.length < 3 || q.every(i => on(i) || v[i][2] > t)) { out.push(q); continue; }
+        for (const r of [lo, hi]) for (let i = 1; i + 1 < r.length; i++) out.push([r[0], r[i], r[i + 1]]);
+      }
+      f = out;
+    }
+    const lift = t => { for (let i = 1; i < P.length; i++) if (t <= P[i][0] + 1e-9) return P[i - 1][1] + (P[i][1] - P[i - 1][1]) * Math.max(0, t - P[i - 1][0]) / (P[i][0] - P[i - 1][0]); return 1; };
+    return { ...S, v: v.map(q => [q[0], q[1], lift(q[2])]), f };
+  }
+
+  // on: with the roofs recorded in OpenStreetMap. Otherwise every building is a plain box
+  function putRoofs(m, on, earcut) {
+    let n = 0;
+    for (const bd of m.buildings) {
+      const vol = bd.vol, shape = on ? vol.shape : '', S = shape && shape !== 'flat' ? roofSurface(shape, bd.outer, bd.holes, vol, earcut) : null; let top = bd.plain, eaves = top;
+      bd.roof = null;
+      if (S) {
+        const dome = DOME[shape], room = vol.body ? Infinity : top; let h = vol.roofH;       // levels don't count the roof, a tagged height does
+        if (!(h > 0)) {
+          h = vol.roofAngle > 0 && vol.roofAngle < 85 ? S.reach * Math.tan(vol.roofAngle * D) : dome ? S.reach * (shape === 'onion' ? 1.8 : 1) : Math.max(Math.min(6, S.reach * (/^(mansard|gambrel)$/.test(shape) ? 0.9 : shape === 'skillion' ? 0.2 : 0.55)), vol.roofLevels > 0 ? vol.roofLevels * 2.5 : 0);
+          h = Math.min(h, room * (dome ? 1 : 0.5));
+        }
+        h = Math.min(h, room); if (vol.body) top = vol.body + h; eaves = top - h;
+        const z = bd.base + eaves, R = PROFILE[shape] ? bend(S, PROFILE[shape]) : S, v = R.v.map(q => [q[0], q[1], z + q[2] * h]), f = R.f.slice(), T = tris(...S.ring, earcut), o = v.length;
+        for (const q of T.pts) v.push([q[0], q[1], z]); for (const t of T.tris) f.push([o + t[0], o + t[2], o + t[1]]);       // closed underneath
+        bd.roof = { v, f, shape }; n++;
+      }
+      bd.height = top; bd.eaves = eaves;
+    }
+    m.stats.roofs = n;
   }
 
   // ---------- terrain ----------
@@ -1169,6 +1358,7 @@ const I18N = (() => {
       trees: m.trees.length, treesOfficial: m.trees.filter(t => t.official).length, treesHidden: T.hidden,
       terrain: m.grid ? `${m.grid.nx}×${m.grid.ny} pts, ${m.grid.min.toFixed(1)}–${m.grid.max.toFixed(1)} m a.s.l.` : 'off'
     };
+    putRoofs(m, opt.roofs !== false, earcut);
     return m;
   }
 
@@ -1282,7 +1472,7 @@ const I18N = (() => {
 
   // ---------- DXF (R12, ASCII) ----------
   const LAYERS = [
-    ['BOUNDARY', 1], ['INFO', 7], ['BUILDINGS_2D', 7], ['BUILDINGS_3D', 8], ['ROADS_MAJOR', 6], ['ROADS_MINOR', 4],
+    ['BOUNDARY', 1], ['INFO', 7], ['BUILDINGS_2D', 7], ['BUILDINGS_3D', 8], ['ROOFS_3D', 14], ['ROADS_MAJOR', 6], ['ROADS_MINOR', 4],
     ['PATHS', 9], ['ROADS_3D', 8], ['RAILWAYS', 5], ['WATERWAYS', 5], ['WATER', 5], ['GREEN', 3],
     ['TREES_2D', 3], ['TREES_3D', 3], ['TREES_INFO', 3],
     ['TERRAIN', 9], ['CONTOURS', 8], ['CONTOURS_MAJOR', 2], ['NORTH', 7], ['SUN_PATH', 30], ['SUN_HOURS', 40], ['SUN_TEXT', 30]
@@ -1308,7 +1498,7 @@ const I18N = (() => {
     };
     const text = (ly, x, y, h, s, z = 0) => { p(0, 'TEXT'); p(8, ly); p(10, f(x)); p(20, f(y)); p(30, f(z)); p(40, f(h)); p(1, s); };
 
-    const layers = LAYERS.filter(l => m.trees.length || !l[0].startsWith('TREES_'));
+    const layers = LAYERS.filter(l => (m.trees.length || !l[0].startsWith('TREES_')) && (m.stats.roofs || l[0] !== 'ROOFS_3D'));
     const S = m.sun, N = m.north, b = m.bbox, th = Math.max(2, m.W / 160), r = S ? S.R * 1.45 : 0;
     const x0 = S ? S.cx - r : 0, y0 = Math.min(-Math.max(m.H * 0.06, th * 7.5), S ? S.cy - r : 0), x1 = Math.max(m.W, S ? S.cx + r : 0, N ? N.right[2][0] : 0), y1 = Math.max(m.H, S ? S.cy + r : 0);
     const zmax = Math.max(0, m.buildings.reduce((z, b) => Math.max(z, b.base + b.height), 0), m.trees.reduce((z, t) => Math.max(z, t.base + t.height), 0), m.grid ? m.grid.max - m.zOff : 0, S ? S.cz + S.R : 0);
@@ -1346,13 +1536,16 @@ const I18N = (() => {
     for (const bd of m.buildings) {
       poly('BUILDINGS_2D', bd.outer, true, 0); bd.holes.forEach(h => poly('BUILDINGS_2D', h, true, 0));
       if (opt.buildings3d === false) continue;
-      const z0 = bd.base, z1 = bd.base + bd.height;
-      for (const ring of [bd.outer, ...bd.holes]) for (let i = 0; i < ring.length; i++) {
-        const a = ring[i], c = ring[(i + 1) % ring.length];
-        face('BUILDINGS_3D', [a[0], a[1], z0], [c[0], c[1], z0], [c[0], c[1], z1], [a[0], a[1], z1]);
+      const z0 = bd.base, z1 = bd.base + bd.eaves;
+      if (bd.eaves > 0.01) {
+        for (const ring of [bd.outer, ...bd.holes]) for (let i = 0; i < ring.length; i++) {
+          const a = ring[i], c = ring[(i + 1) % ring.length];
+          face('BUILDINGS_3D', [a[0], a[1], z0], [c[0], c[1], z0], [c[0], c[1], z1], [a[0], a[1], z1]);
+        }
+        const T = tris(bd.outer, bd.holes, earcut);
+        for (const t of T.tris) face('BUILDINGS_3D', ...t.map(i => [T.pts[i][0], T.pts[i][1], z1]));
       }
-      const T = tris(bd.outer, bd.holes, earcut);
-      for (const t of T.tris) face('BUILDINGS_3D', ...t.map(i => [T.pts[i][0], T.pts[i][1], z1]));
+      if (bd.roof) for (const t of bd.roof.f) face('ROOFS_3D', ...t.map(i => bd.roof.v[i]));
     }
     for (const t of m.trees) {
       p(0, 'CIRCLE'); p(8, 'TREES_2D'); p(10, f(t.x)); p(20, f(t.y)); p(30, 0); p(40, f(t.crown / 2));
@@ -1402,7 +1595,8 @@ const I18N = (() => {
     if (m.buildings.length) {
       out.line('o buildings');
       for (const bd of m.buildings) {
-        const z0 = bd.base, z1 = bd.base + bd.height;
+        if (bd.eaves < 0.01) continue;
+        const z0 = bd.base, z1 = bd.base + bd.eaves;
         for (const ring of [bd.outer, ...bd.holes]) {
           const lo = ring.map(q => V(q[0], q[1], z0)), hi = ring.map(q => V(q[0], q[1], z1));
           for (let i = 0; i < ring.length; i++) { const j = (i + 1) % ring.length; F(lo[i], lo[j], hi[j], hi[i]); }
@@ -1411,6 +1605,8 @@ const I18N = (() => {
         const top = T.pts.map(q => V(q[0], q[1], z1)), bot = T.pts.map(q => V(q[0], q[1], z0));
         for (const t of T.tris) { F(top[t[0]], top[t[1]], top[t[2]]); F(bot[t[0]], bot[t[2]], bot[t[1]]); }
       }
+      if (m.stats.roofs) out.line('o roofs');
+      for (const { roof: R } of m.buildings) if (R) { const o = n + 1; for (const q of R.v) V(...q); for (const t of R.f) F(o + t[0], o + t[1], o + t[2]); }
     }
     for (const [name, part] of [['tree_trunks', 0], ['tree_crowns', 1]]) {
       if (!m.trees.length) break; out.line('o ' + name);
@@ -1489,15 +1685,17 @@ const I18N = (() => {
       const ms = mesh(v, f);
       if (ms) proxy({ major: 'Streets - major', minor: 'Streets - minor', path: 'Paths' }[cls], [ms], 'Tessellation', style('Street', cls === 'path' ? [0.86, 0.85, 0.8] : [0.7, 0.7, 0.7]));
     }
-    // buildings: real extrusions
-    const bSty = style('Building', [0.93, 0.93, 0.91]);
+    // buildings: real extrusions up to the eaves, roofs as elements of their own
+    const bSty = style('Building', [0.93, 0.93, 0.91]), rSty = m.stats.roofs ? style('Roof', [0.76, 0.6, 0.52]) : null;
     m.buildings.forEach((bd, i) => {
       const curve = ring => E(`IFCPOLYLINE((${ring.concat([ring[0]]).map(p => P2(p[0], p[1])).join(',')}))`);
+      if (bd.roof) proxy(`Building ${i + 1} roof`, [mesh(bd.roof.v, bd.roof.f)], 'Tessellation', rSty, [E(`IFCPROPERTYSINGLEVALUE('RoofShape',$,IFCLABEL('${bd.vol.roofTag}'),$)`)]);
+      if (bd.eaves < 0.01) return;
       const prof = bd.holes.length
         ? E(`IFCARBITRARYPROFILEDEFWITHVOIDS(.AREA.,$,${curve(bd.outer)},(${bd.holes.map(curve).join(',')}))`)
         : E(`IFCARBITRARYCLOSEDPROFILEDEF(.AREA.,$,${curve(bd.outer)})`);
       const pos = E(`IFCAXIS2PLACEMENT3D(${P3(0, 0, bd.base)},$,$)`);
-      const solid = E(`IFCEXTRUDEDAREASOLID(${prof},${pos},${zDir},${r(bd.height)})`);
+      const solid = E(`IFCEXTRUDEDAREASOLID(${prof},${pos},${zDir},${r(bd.eaves)})`);
       proxy(`Building ${i + 1}`, [solid], 'SweptSolid', bSty, [
         E(`IFCPROPERTYSINGLEVALUE('Height',$,IFCLENGTHMEASURE(${r(bd.height)}),$)`),
         E(`IFCPROPERTYSINGLEVALUE('HeightSource',$,IFCLABEL('${bd.tagged ? 'OSM tag' : 'default'}'),$)`)
@@ -1536,7 +1734,7 @@ const I18N = (() => {
     // the library's own memory is limited and never freed by itself, so each piece is released once it is in the file
     const put = (kind, geo, ly, name) => { const a = attr(ly, name); objs[kind](geo, a); a.delete(); if (geo.delete) geo.delete(); };
     const LY = {
-      terrain: ['Terrain', col(205, 200, 188)], bld: ['Buildings', col(232, 238, 243)], plan: ['Plan - building footprints', col(27, 36, 71)],
+      terrain: ['Terrain', col(205, 200, 188)], bld: ['Buildings', col(232, 238, 243)], roof: ['Roofs', col(196, 154, 134)], plan: ['Plan - building footprints', col(27, 36, 71)],
       major: ['Streets - major', col(150, 150, 150)], minor: ['Streets - minor', col(175, 175, 175)], path: ['Paths', col(210, 205, 195)],
       cl: ['Plan - street centrelines', col(74, 106, 168)], rail: ['Plan - railways', col(44, 59, 115)], ww: ['Plan - waterways', col(120, 170, 220)],
       water: ['Water', col(140, 190, 235)], green: ['Green areas', col(158, 204, 133)], tree: ['Trees', col(92, 143, 82)], treeP: ['Plan - trees', col(60, 110, 60)], cont: ['Contours', col(138, 163, 184)],
@@ -1577,18 +1775,22 @@ const I18N = (() => {
     for (const rd of m.roads) pline(rd.pts, LY.cl, false, 0);
     for (const r of m.rails) pline(r.pts, LY.rail, false, 0);
     for (const w of m.waterways) pline(w.pts, LY.ww, false, 0);
-    // buildings: one closed mesh each, named with height
+    // buildings: one closed mesh for each body and roof, named with the whole height
     m.buildings.forEach((bd, i) => {
-      const z0 = bd.base, z1 = bd.base + bd.height, v = [], f = [];
-      for (const ring of [bd.outer, ...bd.holes]) {
-        const o = v.length, n = ring.length;
-        ring.forEach(q => v.push([q[0], q[1], z0])); ring.forEach(q => v.push([q[0], q[1], z1]));
-        for (let k = 0; k < n; k++) { const j = (k + 1) % n; f.push([o + k, o + j, o + n + j], [o + k, o + n + j, o + n + k]); }
+      const nm = `Building ${i + 1} - ${Math.round(bd.height * 10) / 10} m${bd.tagged ? '' : ' (default height)'}`;
+      if (bd.eaves > 0.01) {
+        const z0 = bd.base, z1 = bd.base + bd.eaves, v = [], f = [];
+        for (const ring of [bd.outer, ...bd.holes]) {
+          const o = v.length, n = ring.length;
+          ring.forEach(q => v.push([q[0], q[1], z0])); ring.forEach(q => v.push([q[0], q[1], z1]));
+          for (let k = 0; k < n; k++) { const j = (k + 1) % n; f.push([o + k, o + j, o + n + j], [o + k, o + n + j, o + n + k]); }
+        }
+        const T = tris(bd.outer, bd.holes, earcut), ot = v.length;
+        T.pts.forEach(q => v.push([q[0], q[1], z1])); const ob = v.length; T.pts.forEach(q => v.push([q[0], q[1], z0]));
+        for (const t of T.tris) { f.push([ot + t[0], ot + t[1], ot + t[2]]); f.push([ob + t[0], ob + t[2], ob + t[1]]); }
+        addMesh(v, f, LY.bld, nm);
       }
-      const T = tris(bd.outer, bd.holes, earcut), ot = v.length;
-      T.pts.forEach(q => v.push([q[0], q[1], z1])); const ob = v.length; T.pts.forEach(q => v.push([q[0], q[1], z0]));
-      for (const t of T.tris) { f.push([ot + t[0], ot + t[1], ot + t[2]]); f.push([ob + t[0], ob + t[2], ob + t[1]]); }
-      addMesh(v, f, LY.bld, `Building ${i + 1} - ${Math.round(bd.height * 10) / 10} m${bd.tagged ? '' : ' (default height)'}`);
+      if (bd.roof) addMesh(bd.roof.v, bd.roof.f, LY.roof, `${nm}, ${bd.vol.roofTag} roof`);
       pline(bd.outer, LY.plan, true, 0); bd.holes.forEach(h => pline(h, LY.plan, true, 0));
     });
     // trees: one mesh each, plus crown circle and centre point on the plan
@@ -1616,7 +1818,7 @@ const I18N = (() => {
     return [bytes];
   }
 
-  root.SiteCore = { boundary, insideK, selfCrosses, area, bboxAround, bboxRotated, bboxOf, projector, overpassQuery, extract, buildModel, toDXF, toOBJ, toIFC, toRhino, gridAt, gridStep, terrainMesh, treeMesh, tris, clipPoly, clipLine, assemble };
+  root.SiteCore = { putRoofs, boundary, insideK, selfCrosses, area, bboxAround, bboxRotated, bboxOf, projector, overpassQuery, extract, buildModel, toDXF, toOBJ, toIFC, toRhino, gridAt, gridStep, terrainMesh, treeMesh, tris, clipPoly, clipLine, assemble };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -1899,6 +2101,7 @@ map.on('move zoomend', drawBox); $('w').addEventListener('input', drawBox); $('h
 for (const id of ['w', 'h']) $(id).addEventListener('change', () => fitShape());
 
 const treeRow = () => { $('tmRow').hidden = !$('l_trees').checked; };
+const roofRow = () => { $('roofRow').hidden = !$('l_buildings').checked; };
 
 // ---- settings as text: the share link and the remembered settings use the same form ----
 const LAYER_KEYS = { b: 'buildings', r: 'roads', x: 'rail', w: 'water', g: 'green', t: 'trees', m: 'terrain', c: 'contours', n: 'north', s: 'sun' };
@@ -1909,7 +2112,7 @@ const Settings = {
       let py = 0, px = 0;
       o.p = drawn.pts.map(q => { const y = Math.round(q[0] * 1e6), x = Math.round(q[1] * 1e6), t = (y - py).toString(36) + '.' + (x - px).toString(36); py = y; px = x; return t; }).join('_');
     }
-    o.l = Object.keys(LAYER_KEYS).filter(k => $('l_' + LAYER_KEYS[k]).checked).join('') || '0';
+    o.l = Object.keys(LAYER_KEYS).filter(k => $('l_' + LAYER_KEYS[k]).checked).join('') || '0'; o.rf = +$('roofs').checked;
     for (const k of ['ci', 'dh', 'ts', 'zm', 'tm']) o[k] = $(k).value;
     o.v = $('bm_sat').checked ? 'sat' : 'map';
     return Object.entries(o).map(([k, v]) => k + '=' + encodeURIComponent(v)).join('&');
@@ -1921,13 +2124,14 @@ const Settings = {
     setAngle(num('a', -180, 180) ?? 0);
     for (const k of ['ci', 'ts', 'zm', 'tm']) if ([...$(k).options].some(o => o.value === q.get(k))) $(k).value = q.get(k);
     if (q.has('l')) for (const k in LAYER_KEYS) $('l_' + LAYER_KEYS[k]).checked = q.get('l').includes(k);
+    if (q.has('rf')) $('roofs').checked = q.get('rf') !== '0';      // older links don't say, so they keep the roofs
     if (['rect', 'circle', 'draw'].includes(q.get('s'))) $('sh_' + q.get('s')).checked = true;
     let y = 0, x = 0;
     const pts = (q.get('p') || '').split('_').slice(0, 500).map(t => { const [a, b] = t.split('.'); y += parseInt(a, 36); x += parseInt(b, 36); return [y / 1e6, x / 1e6]; });
     const ok = pts.length >= 3 && pts.every(p => Math.abs(p[0]) <= 85 && Math.abs(p[1]) <= 180);
     drawn = { pts: ok ? pts : [], closed: ok };
     $(q.get('v') === 'sat' ? 'bm_sat' : 'bm_map').checked = true;
-    treeRow(); setBase(); map.setView([lat, lon], num('z', 0, 20) ?? 16, { animate: false }); drawPresets(); drawBox(); drawHandles();
+    treeRow(); roofRow(); setBase(); map.setView([lat, lon], num('z', 0, 20) ?? 16, { animate: false }); drawPresets(); drawBox(); drawHandles();
     return true;
   }
 };
@@ -2179,7 +2383,7 @@ $('go').addEventListener('click', async () => {
   opts = {
     shape: site.shape, angle: site.angle, width: site.W, height: site.H, ring: site.ring, north: $('l_north').checked, sun: $('l_sun').checked, contours: $('l_contours').checked, contourInterval: +$('ci').value, defaultHeight: +$('dh').value || 9, levelHeight: 3.2,
     terrainStep: +$('ts').value, seaLevel: $('zm').value === 'sea', terrainMesh: $('l_terrain').checked, roads3d: true,
-    withBuildings: L_.buildings, trees: L_.trees, treeMode: $('tm').value, officialTrees: [], treeCredits: [], treesFailed: []
+    withBuildings: L_.buildings, roofs: $('roofs').checked, trees: L_.trees, treeMode: $('tm').value, officialTrees: [], treeCredits: [], treesFailed: []
   };
   const size = site.shape === 'draw' ? `plot${Math.round(site.area)}m2` : site.shape === 'circle' ? `d${Math.round(site.W)}m` : `${Math.round(site.W)}x${Math.round(site.H)}m${site.angle ? '_turned' + site.angle : ''}`;
   $('go').disabled = true; $('result').hidden = true; View3D.offer(); prog(0.05);
@@ -2209,7 +2413,7 @@ $('go').addEventListener('click', async () => {
 });
 
 function drawStats() {
-  const s = model.stats, G = model.grid, cells = [['Buildings', s.buildings], ['Street lines', s.roads], ['Rail lines', s.rails], ['Water', s.water], ['Green areas', s.green], ['Contours', s.contours]];
+  const s = model.stats, G = model.grid, cells = [['Buildings', s.buildings], ['Shaped roofs', s.roofs], ['Street lines', s.roads], ['Rail lines', s.rails], ['Water', s.water], ['Green areas', s.green], ['Contours', s.contours]];
   const trees = opts.trees && $('r_trees').checked; if (trees) cells.push(['Trees', s.trees]);
   const tn = [], terrain = G ? tr('{0} pts, one every {2} m, {1} m a.s.l.', `${G.nx}×${G.ny}`, `${G.min.toFixed(1)}–${G.max.toFixed(1)}`, Math.round(G.sx)) : tr('off');
   if (trees) {
@@ -2224,6 +2428,12 @@ const withTrees = () => $('r_trees').checked ? [model, opts] : [{ ...model, tree
 for (const [id, other] of [['l_trees', 'r_trees'], ['r_trees', 'l_trees']]) $(id).addEventListener('change', () => {
   $(other).checked = $(id).checked; treeRow();
   if (!$('result').hidden && opts.trees) { drawStats(); drawPreview(); View3D.refresh(); }
+});
+// so can the roofs
+$('l_buildings').addEventListener('change', roofRow);
+$('roofs').addEventListener('change', () => {
+  if (!model) return;
+  C.putRoofs(model, opts.roofs = $('roofs').checked, earcut); if (!$('result').hidden) { drawStats(); View3D.refresh(); }
 });
 function showResult() { $('r_trees').checked = $('l_trees').checked; $('rTreesRow').hidden = !opts.trees; drawStats(); $('result').hidden = false; drawPreview(); View3D.offer(); if (View3D.open) View3D.refresh(); else $('result').scrollIntoView({ block: 'start' }); }
 
@@ -2800,7 +3010,7 @@ const Section = (() => {
   function fromModel(K) {        // the site data already on the page, when the line stays inside its shape
     if (!model || !opts.withBuildings) return null;
     const P = C.projector(model.bbox); if (![0.005, 0.995].every(u => C.insideK(P.fwd(...K.from(K.len * u, 0)), model.clip))) return null;
-    if (!model.asHouses) model.asHouses = model.buildings.map(b => ({ rings: [b.outer, ...b.holes].map(r => r.map(p => P.inv(p[0], p[1]))), height: b.height }));
+    if (!model.asHouses) model.asHouses = model.buildings.map(b => ({ rings: [b.outer, ...b.holes].map(r => r.map(p => P.inv(p[0], p[1]))), height: b.plain }));
     return model.asHouses;
   }
   async function getHouses(K) {
@@ -2810,7 +3020,7 @@ const Section = (() => {
       const json = await fetchOSM(`[out:json][timeout:120];(way["building"]${near};relation["building"]["type"="multipolygon"]${near};);out geom;`, K.len > 3000 ? 180000 : 90000, m => { if (run === houseRun) say_(m); });
       const b = boxNear(K, DEPTH + spare + 1000), P = C.projector(b), m = C.extract(json, b, { shape: 'rect', width: P.W, height: P.H, angle: 0, defaultHeight: +$('dh').value || 9, levelHeight: 3.2 });
       if (run !== houseRun) return;
-      houses = { ...coming, list: m.buildings.map(q => ({ rings: [q.outer, ...q.holes].map(r => r.map(p => P.inv(p[0], p[1]))), height: q.height })) };
+      houses = { ...coming, list: m.buildings.map(q => ({ rings: [q.outer, ...q.holes].map(r => r.map(p => P.inv(p[0], p[1]))), height: q.plain })) };
     } catch (e) { console.warn(e); if (run === houseRun) housesOff = true; }
     if (run === houseRun) { asking = false; tell(); later(); }
   }
@@ -2974,8 +3184,8 @@ const View3D = (() => {
   let gl = null, prog3 = null, parts = null, cam = null, camOf = null, R = 1, open = false, frame = 0, note = '', turnNo = 0, older = false;      // older: opened for an area the outline has since left
   const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
   const inkNow = () => Theme.dark()
-    ? { sky: '#171D26', wall: '#B4C3DC', edge: '#56678A', side: '#3B475A', crown: '#5E9A62', trunk: '#8A7460' }
-    : { sky: '#E8EEF3', wall: '#E3E9F5', edge: '#7F92B8', side: '#C3CEDC', crown: '#8DBB80', trunk: '#A08870' };
+    ? { sky: '#171D26', wall: '#B4C3DC', roof: '#B98F7C', edge: '#56678A', side: '#3B475A', crown: '#5E9A62', trunk: '#8A7460' }
+    : { sky: '#E8EEF3', wall: '#E3E9F5', roof: '#DDB6A2', edge: '#7F92B8', side: '#C3CEDC', crown: '#8DBB80', trunk: '#A08870' };
 
   function start() {
     if (gl) return true;
@@ -3031,9 +3241,21 @@ varying vec4 k;varying vec2 t;uniform sampler2D plan;void main(){gl_FragColor=ve
     const cSide = rgb(ink.side); for (const k of rim.keys()) { const a = G.v[Math.floor(k / N)], b = G.v[k % N]; wall(a, b, a[2], b[2], foot, cSide); }
 
     // buildings, with drawn edges until there are too many of them to read
-    const cWall = rgb(ink.wall), cEdge = rgb(ink.edge), edges = m.buildings.length <= 8000, dot = p => E.add(p[0] - cx, p[1] - cy, p[2] - z0, cEdge, 1);
+    const cWall = rgb(ink.wall), cRoof = rgb(ink.roof), cEdge = rgb(ink.edge), edges = m.buildings.length <= 8000, dot = p => E.add(p[0] - cx, p[1] - cy, p[2] - z0, cEdge, 1);
+    const roof = ({ v, f }) => {
+      const seen = new Map(), key = p => Math.round(p[0] * 100) + '_' + Math.round(p[1] * 100) + '_' + Math.round(p[2] * 100);
+      for (const t of f) {
+        const [a, b, c] = t.map(i => v[i]), u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], w = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], l = Math.hypot(...n); if (l < 1e-6) continue;
+        const s = lit(...n), k = [a, b, c].map(key); for (const p of [a, b, c]) put(p, cRoof, s); if (!edges) continue;
+        for (let i = 0; i < 3; i++) {       // a line where two slopes meet at an angle
+          const j = (i + 1) % 3, e = k[i] < k[j] ? k[i] + ' ' + k[j] : k[j] + ' ' + k[i], o = seen.get(e); if (!o) { seen.set(e, n.map(q => q / l)); continue; }
+          if ((o[0] * n[0] + o[1] * n[1] + o[2] * n[2]) / l < 0.95) { dot(v[t[i]]); dot(v[t[j]]); }
+        }
+      }
+    };
     for (const b of m.buildings) {
-      const top = b.base + b.height, T = C.tris(b.outer, b.holes, earcut);
+      const top = b.base + b.eaves, T = C.tris(b.outer, b.holes, earcut); if (b.roof) roof(b.roof);
+      if (b.eaves < 0.01) continue;
       for (const t of T.tris) for (const i of t) put([T.pts[i][0], T.pts[i][1], top], cWall, 1.08);
       for (const r of [b.outer, ...b.holes]) r.forEach((p, i) => {
         const q = r[(i + 1) % r.length]; wall(p, q, top, top, b.base, cWall); if (!edges) return;

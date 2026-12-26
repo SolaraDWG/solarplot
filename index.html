@@ -158,13 +158,16 @@ details p{font-size:13px;color:var(--mute);margin:6px 0}
 #pInkList input{flex:none;width:34px;height:28px;padding:2px;border:1px solid var(--edge);border-radius:6px;background:var(--field);cursor:pointer}
 html[lang=ka] #pInkList label{font-size:12px}
 #pInkReset{margin-top:6px;width:100%;background:var(--bg)}
-#pTurn,#pSun{display:flex;flex-direction:column;gap:8px}
-#pSun{background:var(--soft);border-radius:9px;padding:7px 10px 9px;gap:5px}
-#pSun label.ck{padding:0;font-size:14px}
-#pSun .line input{flex:1;min-width:0}
-#pSun output{flex:0 0 74px;text-align:right;font-variant-numeric:tabular-nums}
+#pTurn,#pSun,#pKeySet{display:flex;flex-direction:column;gap:8px}
+#pSun,#pLegend{background:var(--soft);border-radius:9px;padding:7px 10px 9px;gap:5px}
+#pSun label.ck,#pLegend label.ck{padding:0;font-size:14px}
+#pSun .line input,#pLegend .line input{flex:1;min-width:0}
+#pSun output,#pLegend output{flex:0 0 74px;text-align:right;font-variant-numeric:tabular-nums}
 .print #pDays{grid-template-columns:repeat(3,1fr)}
-#pDays button{background:var(--bg)}
+#pDays button,#pKeyAt button{background:var(--bg)}
+#pKeySet{gap:6px;margin-top:5px}
+#pKeyAt [data-at=dock]{grid-column:1/-1}
+.print #pKeyAt [aria-label]{font-size:17px;line-height:1}
 .seg label.wide{grid-column:1/-1}
 .line{display:flex;align-items:center;gap:8px;font-size:14px}
 .line label{flex:none;width:70px;color:var(--mute)}
@@ -550,9 +553,18 @@ body.printing aside:not(.print),body.printing .phead h2{display:none}
       <p class="fmt" id="pSunT" role="status"></p>
     </div>
     <div class="line"><label for="pLang" data-i="pLang">Language</label><select id="pLang" class="plang" title="Language of the text on the PDF" data-ia="title"></select></div>
+    <div id="pLegend" role="group" aria-label="Legend" data-ia="aria-label" hidden>
+      <label class="ck"><input type="checkbox" id="pKey" checked> <span data-i="pKey">Legend</span></label>
+      <div id="pKeySet">
+        <div class="line"><label for="pKeyPt" data-i="pKeyPt">Text size</label><input id="pKeyPt" type="range" min="4" max="36" step="0.5" value="7.5"><output id="pKeyPtT" for="pKeyPt"></output></div>
+        <div class="line"><label for="pKeyW" data-i="pKeyW">Width</label><input id="pKeyW" type="range" min="20" max="277" step="1" value="60"><output id="pKeyWT" for="pKeyW"></output></div>
+        <div class="presets" id="pKeyAt"><button type="button" data-at="dock" data-i="pKeyDock">Under the map</button><button type="button" data-at="0 0" aria-label="Top left" data-ia="aria-label">↖</button><button type="button" data-at="1 0" aria-label="Top right" data-ia="aria-label">↗</button><button type="button" data-at="0 1" aria-label="Bottom left" data-ia="aria-label">↙</button><button type="button" data-at="1 1" aria-label="Bottom right" data-ia="aria-label">↘</button></div>
+        <div class="ticks" id="pKeyLook"><label class="ck"><input type="checkbox" id="pKeyTitle"> <span data-i="pKeyTitle">Title</span></label><label class="ck"><input type="checkbox" id="pKeyFrame"> <span data-i="pKeyFrame">Frame</span></label><label class="ck wide"><input type="checkbox" id="pKeyBack"> <span data-i="pKeyBack">White background</span></label></div>
+        <p class="fmt" data-i="pKeyHint">Drag the legend on the sheet to move it. Pull its sides to make it wider, or its corners to change the text size.</p>
+      </div>
+    </div>
     <div class="ticks">
       <label class="ck wide" hidden><input type="checkbox" id="pEach"> <span data-i="pEach">Each layer on its own page</span></label>
-      <label class="ck" hidden><input type="checkbox" id="pKey" checked> <span data-i="pKey">Legend</span></label>
       <label class="ck"><input type="checkbox" id="pBoth"> <span data-i="pBoth">Both (2 pp.)</span></label>
       <label class="ck"><input type="checkbox" id="pNames" checked> <span data-i="pNames">Street names</span></label>
       <label class="ck"><input type="checkbox" id="pBar" checked> <span data-i="pBar">Scale bar</span></label>
@@ -615,7 +627,7 @@ const I18N = (() => {
     pRetry: 'ხელახლა ცდა', pTitle: 'მასშტაბში ბეჭდვა (PDF)', pPort: 'შვეული', pLand: 'თარაზული', pScaleL: 'მასშტაბი', pBoth: 'ორივე (2 გვ.)', pNames: 'ქუჩები', pBar: 'სახაზავი', pNorth: 'ჩრდილოეთი', pText: 'ინფორმაცია',
     pShape: 'ფიგურა', pPlace: 'ფურცელზე განთავსება', pMove: 'გადასატანად გადაათრიეთ რუკა, მოსაბრუნებლად ↻, მოსაჭრელად კი გვერდები ან კუთხეები.', pW: 'ზომა, მმ', pFull: 'სრულად', pAngle: 'მობრუნ. °',
     pReset: 'ცენტრში', pGo: 'PDF-ის შენახვა', pBack: '← რუკაზე დაბრუნება',
-    pLang: 'ენა', kPlan: 'შავი გეგმა', kShadow: 'ჩრდილების გეგმა', lTrees: 'ხეები', pShade: 'ჩრდილები', pHour: 'დრო', pDay: 'თარიღი', pDark: 'სიმუქე', pInks: 'ფერები', pInkReset: 'საწყისი ფერები', kAnalysis: 'ტერიტორიის ანალიზი', lUses: 'შენობის ფუნქცია', lRoads: 'ქუჩები', lGreen: 'მწვანე ზონები', lRail: 'რკინიგზა', pEach: 'თითო ფენა ცალკე გვერდზე', pKey: 'ლეგენდა',
+    pLang: 'ენა', kPlan: 'შავი გეგმა', kShadow: 'ჩრდილების გეგმა', lTrees: 'ხეები', pShade: 'ჩრდილები', pHour: 'დრო', pDay: 'თარიღი', pDark: 'სიმუქე', pInks: 'ფერები', pInkReset: 'საწყისი ფერები', kAnalysis: 'ტერიტორიის ანალიზი', lUses: 'შენობის ფუნქცია', lRoads: 'ქუჩები', lGreen: 'მწვანე ზონები', lRail: 'რკინიგზა', pEach: 'თითო ფენა ცალკე გვერდზე', pKey: 'ლეგენდა', pKeyPt: 'ტექსტი', pKeyW: 'სიგანე', pKeyDock: 'რუკის ქვემოთ', pKeyTitle: 'სათაური', pKeyFrame: 'ჩარჩო', pKeyBack: 'თეთრი ფონი', pKeyHint: 'ლეგენდის გადასატანად გადაათრიეთ ის ფურცელზე. გვერდებით იცვლება სიგანე, კუთხეებით კი ტექსტის ზომა.',
     v3: '3D ხედი', v3Mouse: 'მოსაბრუნებლად გადაათრიეთ, მასშტაბი: გორგოლაჭი, გადასაადგილებლად: მარჯვენა ღილაკი.', v3Touch: 'ერთი თითით აბრუნებთ, ორი თითით აახლოებთ და გადააადგილებთ.',
     sTitle: 'რელიეფის ჭრილი', sFlip: 'მეორე მხარეს ხედვა', sPaper: 'ქაღალდი', sTall: 'სიმაღლე', sBld: 'შენობები', sBack: 'ხედი ჭრილს მიღმა (100 მ)',
     tSize: 'სისქე', tHard: 'სიმკვეთრე', tUndo: 'გაუქმება', tClear: 'წაშლა', tDone: 'დასრულება',
@@ -658,6 +670,7 @@ const I18N = (() => {
     'Terrain could not load, so the ground is taken as flat.': 'რელიეფი ვერ ჩაიტვირთა, ამიტომ მიწა ბრტყლადაა ჩათვლილი.',
     // black plan and site analysis
     'Layers': 'ფენები', 'Black plan': 'შავი გეგმა', 'Site analysis': 'ტერიტორიის ანალიზი', 'Homes': 'საცხოვრებელი', 'Shops and offices': 'მაღაზიები და ოფისები', 'Public buildings': 'საზოგადოებრივი', 'Places of worship': 'საკულტო', 'Industry': 'სამრეწველო',
+    'Legend': 'ლეგენდა', 'Top left': 'ზემოთ მარცხნივ', 'Top right': 'ზემოთ მარჯვნივ', 'Bottom left': 'ქვემოთ მარცხნივ', 'Bottom right': 'ქვემოთ მარჯვნივ', '{0} pt': '{0} პტ', '{0} mm': '{0} მმ',
     'Other or not recorded': 'სხვა ან მიუთითებელი', 'Main streets': 'მთავარი ქუჩები', 'Streets': 'ქუჩები', 'Paths': 'ბილიკები', 'Green space': 'მწვანე ზონები', 'Railways': 'რკინიგზა',
     // section
     'Terrain section from A to B': 'რელიეფის ჭრილი A-დან B-მდე', 'Terrain section A–B': 'რელიეფის ჭრილი A–B', 'Drag A, B or the middle point to move the section': 'ჭრილის გადასატანად გადაათრიეთ A, B ან შუა წერტილი',
@@ -2759,6 +2772,7 @@ const Paper = (() => {
 // Everything on the sheet is in millimetres from its top left corner. The map is drawn from OSM data (sharp at any size), the satellite view from photo tiles.
 const Print = (() => {
   const PAPER = { A0: [841, 1189], A1: [594, 841], A2: [420, 594], A3: [297, 420], A4: [210, 297] }, SCALES = [200, 500, 1000, 2000, 5000, 10000, 25000];
+  const LEAST = 30;              // mm, the smallest picture
   const MARGIN = 10, STRIP = 13, INK = '#1B2447';
   // the names in the credits stay as their owners write them, in every language
   const osmCredit = () => Paper.tr('Map data') + ' © OpenStreetMap contributors, ODbL · openstreetmap.org/copyright', satCredit = () => Paper.tr('Imagery') + ' © Esri, Vantor, Earthstar Geographics, and the GIS User Community';
@@ -2793,14 +2807,42 @@ const Print = (() => {
     if (on.has('rail')) L.push(['Railways', c.rail, 0.3, true]);
     return L;
   }
-  const KEY_ROW = 4.6, KEY_TEXT = 2.6;
-  function keyRows(on, W) {      // the legend in rows that fit the sheet
-    const rows = []; let x = Infinity;
-    for (const [t, col, line, dash] of legend(on)) {
-      const w = 6.5 + textWidth(Paper.tr(t), KEY_TEXT) + 4.5; if (x + w - 4.5 > W) { rows.push([]); x = 0; }
-      rows[rows.length - 1].push({ t: Paper.tr(t), col, line, dash, x }); x += w;
+  // The legend lies in a row under the map ("dock") or in a box of its own, which stays inside one zone: the map, or the white space a crop leaves beside it.
+  // u and v say where in its zone the box is (0: left or top, 0.5: middle, 1: right or bottom), so it keeps its place when the zone changes. w: mm, 0 = automatic
+  const KEY_GAP = 3, KEY_MIN = 1, MM = 25.4 / 72, PTS = [4, 36], ZONES = ['map', 'left', 'right', 'top', 'bottom'];
+  const legendBox = { zone: 'dock', u: 1, v: 1, w: 0, pt: 7.5, title: true, frame: true, back: true };
+  try {
+    const was = JSON.parse(localStorage.getItem('solarplot-legend')) || {}, part = v => v >= 0 && v <= 1;
+    if (['dock', ...ZONES].includes(was.zone) && part(was.u) && part(was.v) && was.w >= 0 && was.pt >= PTS[0] && was.pt <= PTS[1]) for (const k in legendBox) if (typeof was[k] === typeof legendBox[k]) legendBox[k] = was[k];
+  } catch (e) { }
+  function arrange(on, W, H, zone) {       // the categories in even columns, the last row centred. Smaller text only when W x H mm has no room for the chosen size
+    const list = legend(on).map(([t, col, line, dash]) => ({ t: Paper.tr(t), col, line, dash })), n = list.length; if (!n) return null;
+    const boxed = zone !== 'dock', title = boxed && legendBox.title ? Paper.tr('Site analysis') : '', label = Math.max(...list.map(e => textWidth(e.t, 1))) + 2.5, head = title ? textWidth(title, 1.2, 500) : 0;
+    for (let size = legendBox.pt * MM; size >= KEY_MIN; size *= 0.95) {
+      const gap = 1.7 * size, pad = boxed ? 1.1 * size : 0, one = label * size + gap, row = 1.77 * size, top = title ? 2.1 * size : 0, want = boxed ? Math.min(W, legendBox.w) : W;
+      const colsIn = w => Math.min(n, Math.floor((w - 2 * pad + gap) / one + 1e-6)), most = colsIn(W), tall = c => Math.ceil(n / c) * row + top + 2 * pad; if (most < 1 || head * size + 2 * pad > W) continue;
+      let c = Math.min(most, Math.max(1, want ? colsIn(want) : { left: 1, right: 1, top: most, bottom: most }[zone] || (n > 6 ? 2 : 1))); while (c < most && tall(c) > H) c++;
+      if (tall(c) > H) continue;
+      c = Math.ceil(n / Math.ceil(n / c));      // as even as the rows allow
+      const w = Math.max(want, c * one - gap + 2 * pad, head * size + 2 * pad), step = (w - 2 * pad + gap) / c, last = n % c || c;
+      list.forEach((e, i) => { const j = Math.floor(i / c), short = i >= n - last ? c - last : 0; e.x = pad - gap / 2 + step * (i % c + short / 2) + (step - label * size) / 2; e.y = pad + top + (j + 0.5) * row; });
+      return { list, size, w, h: tall(c), title, pad };
     }
-    return rows;
+    return null;
+  }
+  function zoneOf(S, zone) {     // [x, y, width, height] in mm
+    const f = S.f, G = KEY_GAP, R = MARGIN + S.W, B = MARGIN + S.H;
+    return {
+      map: [f.x + G, f.y + G, f.w - 2 * G, f.h - 2 * G], left: [MARGIN, MARGIN, f.x - G - MARGIN, S.H], right: [f.x + f.w + G, MARGIN, R - f.x - f.w - G, S.H],
+      top: [MARGIN, MARGIN, S.W, f.y - G - MARGIN], bottom: [MARGIN, f.y + f.h + G, S.W, B - f.y - f.h - G], sheet: [MARGIN, MARGIN, S.W, S.H]
+    }[zone];
+  }
+  function keyBox(S, on) {       // where the legend is on the sheet
+    if (legendBox.zone === 'dock') { const K = arrange(on, S.W, S.h * 0.4, 'dock'); return K && { ...K, x: MARGIN, y: S.h - MARGIN - STRIP - S.key + 1.6, zone: 'dock' }; }
+    for (const zone of [legendBox.zone, 'map', 'sheet']) {
+      const [x, y, w, h] = zoneOf(S, zone), K = w > 0 && h > 0 && arrange(on, w, h, zone); if (K) return { ...K, x: x + (w - K.w) * legendBox.u, y: y + (h - K.h) * legendBox.v, zone };
+    }
+    return null;
   }
   const keyOn = kind => kind === 'analysis' && $('pKey').checked;
 
@@ -2808,7 +2850,8 @@ const Print = (() => {
   const scale = () => Math.min(100000, Math.max(50, Math.round(+$('pScale').value) || 1000));
   function sheet() {
     let [w, h] = PAPER[picked('paper')]; if (picked('orient') === 'land') [w, h] = [h, w];
-    const W = w - 2 * MARGIN, rows = keyOn(kindNow()) ? keyRows(chosen.analysis, W).length : 0, key = rows && rows * KEY_ROW + 1, H = h - 2 * MARGIN - STRIP - key, s = scale(), f = { x: MARGIN + crop.l, y: MARGIN + crop.t, w: W - crop.l - crop.r, h: H - crop.t - crop.b };
+    const W = w - 2 * MARGIN, under = keyOn(kindNow()) && legendBox.zone === 'dock' && arrange(chosen.analysis, W, h * 0.4, 'dock'), key = under ? under.h + 1 : 0, H = h - 2 * MARGIN - STRIP - key, s = scale();
+    const t = Math.min(crop.t, H - LEAST), b = Math.min(crop.b, H - LEAST - t), f = { x: MARGIN + crop.l, y: MARGIN + t, w: W - crop.l - crop.r, h: H - t - b };      // a taller legend under the map can take room from a cropped picture
     return { w, h, W, H, key, f, cx: f.x + f.w / 2, cy: f.y + f.h / 2, s, k: 1000 / s };      // k: mm on paper per metre of ground
   }
   const reach = S => Math.hypot(S.f.w, S.f.h) / S.k;                                // metres, corner to corner
@@ -2966,12 +3009,15 @@ const Print = (() => {
     for (let i = 0; i < 4; i++) to.poly([[bx + w * i / 4, y + 0.4], [bx + w * (i + 1) / 4, y + 0.4], [bx + w * (i + 1) / 4, y + 1.9], [bx + w * i / 4, y + 1.9]], i % 2 ? '#FFFFFF' : INK, INK, 0.15);
     for (const [q, t] of [[0, '0'], [w / 2, String(num(len / 2))], [w, num(len) + ' ' + Paper.tr(unit)]]) to.text({ t, x: bx + q, y: y + 4, size: 2.2, align: 'center' });
   }
-  function key(to, S, on) {      // the legend, between the picture and the strip
-    keyRows(on, S.W).forEach((row, i) => { for (const e of row) {
-      const x = MARGIN + e.x, y = S.h - MARGIN - STRIP - S.key + 1.6 + (i + 0.5) * KEY_ROW, bar = (a, b) => to.poly([[x + a, y - e.line / 2], [x + b, y - e.line / 2], [x + b, y + e.line / 2], [x + a, y + e.line / 2]], e.col);
-      if (!e.line) to.poly([[x, y - 1.4], [x + 5, y - 1.4], [x + 5, y + 1.4], [x, y + 1.4]], e.col, '#8A93A3', 0.1); else if (e.dash) { bar(0, 1.8); bar(3.2, 5); } else bar(0, 5);
-      to.text({ t: e.t, x: x + 6.5, y: y + 0.1, size: KEY_TEXT });
-    } });
+  function key(to, S, on) {
+    const K = keyBox(S, on); if (!K) return; const z = K.size, boxed = K.zone !== 'dock', halo = boxed && !legendBox.back;
+    if (boxed && (legendBox.back || legendBox.frame)) to.poly(corners(K), legendBox.back ? '#FFFFFF' : null, legendBox.frame ? INK : null, 0.25);
+    if (K.title) to.text({ t: K.title, x: K.x + K.w / 2, y: K.y + K.pad + 0.8 * z, size: 1.2 * z, weight: 500, align: 'center', halo });
+    for (const e of K.list) {
+      const x = K.x + e.x, y = K.y + e.y, t = (e.line || 0) * z / 5.2, bar = (a, b) => to.poly([[x + a * z, y - t], [x + b * z, y - t], [x + b * z, y + t], [x + a * z, y + t]], e.col);
+      if (!e.line) to.poly([[x, y - 0.54 * z], [x + 1.9 * z, y - 0.54 * z], [x + 1.9 * z, y + 0.54 * z], [x, y + 0.54 * z]], e.col, '#8A93A3', 0.1); else if (e.dash) { bar(0, 0.7); bar(1.2, 1.9); } else bar(0, 1.9);
+      to.text({ t: e.t, x: x + 2.5 * z, y: y + 0.04 * z, size: z, halo });
+    }
   }
   const shadowTitle = () => { const u = sun(); return Paper.tr('Shadow plan') + (u.on ? `, ${dayText(u.day, Paper.lang)}, ${hourText(u.hour)}` : ''); };
   function strip(to, S, v, kind) {
@@ -3054,8 +3100,56 @@ const Print = (() => {
     const h = handleAt(S), r = 13 * dpr; g.strokeStyle = 'rgba(44,59,115,.55)'; g.lineWidth = 1.5 * dpr; g.setLineDash([4 * dpr, 4 * dpr]); g.beginPath(); g.moveTo(S.cx * q, S.cy * q); g.lineTo(h[0] * q, h[1] * q); g.stroke(); g.setLineDash([]);
     g.fillStyle = '#2C3B73'; g.strokeStyle = '#fff'; g.lineWidth = 2.5 * dpr; g.beginPath(); g.arc(h[0] * q, h[1] * q, r, 0, 7); g.fill(); g.stroke();
     g.fillStyle = '#fff'; g.font = `500 ${15 * dpr}px system-ui,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('↻', h[0] * q, h[1] * q);
+    if (keyOn(kindNow())) keyGrips(g, S, dpr);
   }
-  const LEAST = 30;              // mm, the smallest picture
+  // ---- the legend's own box on the screen: an outline, and grips once it is picked ----
+  let keyPicked = false, keyDrag = null;
+  function keyGrips(g, S, dpr) {
+    const K = keyBox(S, chosen.analysis); if (!K) return; const rect = (x, y, w, h, o = 0) => { g.beginPath(); g.rect(x * q - o, y * q - o, w * q + 2 * o, h * q + 2 * o); };
+    g.save(); g.strokeStyle = '#D1495B'; g.lineWidth = 1.5 * dpr; g.setLineDash([5 * dpr, 4 * dpr]);
+    if (keyDrag && keyDrag.moved && K.zone !== 'dock') {      // the zone it is in, and its middle lines when the box is on them
+      const [x, y, w, h] = zoneOf(S, K.zone); g.globalAlpha = 0.45; rect(x, y, w, h); g.stroke(); g.globalAlpha = 0.9; g.beginPath();
+      if (legendBox.u === 0.5) { g.moveTo((x + w / 2) * q, y * q); g.lineTo((x + w / 2) * q, (y + h) * q); } if (legendBox.v === 0.5) { g.moveTo(x * q, (y + h / 2) * q); g.lineTo((x + w) * q, (y + h / 2) * q); } g.stroke();
+    }
+    g.globalAlpha = 1; rect(K.x, K.y, K.w, K.h, 2 * dpr); g.stroke(); g.setLineDash([]);
+    if (keyPicked && K.zone !== 'dock') { g.fillStyle = '#fff'; for (const [u, v] of GRIPS) { g.beginPath(); g.arc((K.x + K.w * u) * q, (K.y + K.h * v) * q, 4.5 * dpr, 0, 7); g.fill(); g.stroke(); } }
+    g.restore();
+  }
+  const GRIPS = [[0, 0], [1, 0], [0, 1], [1, 1], [0, 0.5], [1, 0.5]];
+  function keyAt(S, p, touch) {  // what is under the pointer: { K, grip } or null
+    const K = keyOn(kindNow()) && keyBox(S, chosen.analysis); if (!K) return null; const px = S.w / cv.clientWidth, near = Math.min((touch ? 16 : 9) * px, Math.max(K.w, K.h) / 4);
+    const grip = keyPicked && K.zone !== 'dock' && GRIPS.find(([u, v]) => Math.hypot(p[0] - K.x - K.w * u, p[1] - K.y - K.h * v) < near), more = touch ? 8 * px : 0;
+    return grip || p[0] > K.x - more && p[0] < K.x + K.w + more && p[1] > K.y - more && p[1] < K.y + K.h + more ? { K, grip } : null;
+  }
+  const keepKey = () => { try { localStorage.setItem('solarplot-legend', JSON.stringify(legendBox)); } catch (e) { } };
+  function rezone(zone) {        // in and out of the row under the map: the picture gets that room, and a cropped one stays as it is
+    if (zone === legendBox.zone) return; const was = sheet(), P = placer(was, view); legendBox.zone = zone; const now = sheet();
+    if (now.key !== was.key) { const c = { ...crop }; if (c.b) c.b = Math.max(0, c.b + was.key - now.key); crop = c; const S = sheet(), g = P.from(S.cx, S.cy); view.lon = g[0]; view.lat = g[1]; }
+  }
+  function putKey(x, y, snap = 0) {        // its top left corner in mm, kept inside its zone. Within `snap` mm of the middle it goes to the middle
+    const S = sheet(), K = keyBox(S, chosen.analysis); if (!K) return; const z = zoneOf(S, K.zone);
+    const part = (v, from, room) => room < 0.01 ? 0.5 : Math.abs(v - from - room / 2) < snap ? 0.5 : Math.min(1, Math.max(0, (v - from) / room)); legendBox.u = part(x, z[0], z[2] - K.w); legendBox.v = part(y, z[1], z[3] - K.h);
+  }
+  function dragKey(p) {
+    const d = keyDrag, dx = p[0] - d.from[0], dy = p[1] - d.from[1], px = sheet().w / cv.clientWidth, K = d.K; if (!d.moved && Math.hypot(dx, dy) < 4 * px) return; d.moved = true;
+    if (d.grip) {
+      const [u, v] = d.grip, fx = K.x + (1 - u) * K.w, fy = K.y + (1 - v) * K.h, pt = K.size / MM;      // the opposite side stays put
+      if (v === 0.5) legendBox.w = Math.max(1, K.w + (u ? dx : -dx));
+      else { const by = Math.max((p[0] - fx) * (u ? 1 : -1) / K.w, (p[1] - fy) * (v ? 1 : -1) / K.h); legendBox.pt = Math.min(PTS[1], Math.max(PTS[0], Math.round(pt * by * 10) / 10)); if (d.w) legendBox.w = d.w * legendBox.pt / pt; }
+      const n = keyBox(sheet(), chosen.analysis); if (n) putKey(fx - (1 - u) * n.w, v === 0.5 ? K.y : fy - (1 - v) * n.h); return;
+    }
+    rezone(zoneAt(p)); const S = sheet(), n = keyBox(S, chosen.analysis); if (n) putKey(p[0] - d.at[0] * n.w, p[1] - d.at[1] * n.h, 6 * px);
+  }
+  function zoneAt(p) {           // the zone under the pointer, if the legend fits in it
+    const S = sheet(), f = S.f, L = [p[0] < f.x && 'left', p[0] > f.x + f.w && 'right', p[1] < f.y && 'top', p[1] > f.y + f.h && 'bottom'].filter(Boolean);
+    if (L.includes(legendBox.zone)) L.unshift(legendBox.zone);
+    return L.find(z => { const [, , w, h] = zoneOf(S, z); return w > 0 && h > 0 && arrange(chosen.analysis, w, h, z); }) || 'map';
+  }
+  function keyInfo() {
+    const on = kindNow() === 'analysis', S = sheet(), K = on && keyBox(S, chosen.analysis), free = legendBox.zone !== 'dock'; $('pLegend').hidden = !on; $('pKeySet').hidden = !$('pKey').checked;
+    $('pKeyPt').value = legendBox.pt; $('pKeyPtT').textContent = tr('{0} pt', Math.round((K ? K.size / MM : legendBox.pt) * 10) / 10); $('pKeyW').max = Math.floor(S.W); if (K) $('pKeyW').value = Math.round(K.w); $('pKeyWT').textContent = K ? tr('{0} mm', Math.round(K.w)) : '';
+    $('pKeyW').closest('.line').hidden = $('pKeyLook').hidden = !free; for (const [id, k] of [['pKeyTitle', 'title'], ['pKeyFrame', 'frame'], ['pKeyBack', 'back']]) $(id).checked = legendBox[k];
+  }
   function cropTo(c) {           // change the picture's edges while the ground under them stays put
     const P = placer(sheet(), view); crop = c; const S = sheet(), g = P.from(S.cx, S.cy); view.lon = g[0]; view.lat = g[1];
   }
@@ -3071,7 +3165,7 @@ const Print = (() => {
   function later() { if (!frame) frame = requestAnimationFrame(draw); }
   $('pRetry').addEventListener('click', () => load().catch(() => { }));
   function changed() {           // after any move or new setting: redraw, and fetch the map once things are quiet
-    info(); later(); waiting(); clearTimeout(settle); if (open) settle = setTimeout(() => { if (!held) load().catch(() => { }); }, 700);
+    info(); keyInfo(); later(); waiting(); clearTimeout(settle); if (open) settle = setTimeout(() => { if (!held) load().catch(() => { }); }, 700);
   }
 
   // ---- messages ----
@@ -3240,16 +3334,21 @@ const Print = (() => {
   const fingers = new Map(); let turnFrom = null, edge = null;
   const mmOf = e => { const r = cv.getBoundingClientRect(), S = sheet(); return [(e.clientX - r.left) / r.width * S.w, (e.clientY - r.top) / r.height * S.h]; };
   const cursorOf = e => !e ? '' : (e.l && e.t) || (e.r && e.b) ? 'nwse-resize' : (e.r && e.t) || (e.l && e.b) ? 'nesw-resize' : e.l || e.r ? 'ew-resize' : 'ns-resize';
+  const keyCursor = o => !o ? '' : !o.grip ? 'move' : o.grip[1] === 0.5 ? 'ew-resize' : o.grip[0] === o.grip[1] ? 'nwse-resize' : 'nesw-resize';
   const bearing = (a, b) => Math.atan2(b[0] - a[0], a[1] - b[1]) * 180 / Math.PI;
   cv.addEventListener('pointerdown', e => {
     if (saving || e.button) return; const p = mmOf(e), S = sheet(), h = handleAt(S), near = 22 / cv.clientWidth * S.w;
     cv.setPointerCapture(e.pointerId); fingers.set(e.pointerId, p); held = true;
+    if (keyDrag) { fingers.delete(e.pointerId); return; }      // a second finger does nothing while the legend is held
     turnFrom = fingers.size === 1 && Math.hypot(p[0] - h[0], p[1] - h[1]) < near ? e.pointerId : null;
-    edge = fingers.size === 1 && turnFrom === null ? edgeAt(S, p) : null; if (edge) Object.assign(edge, { from: p, crop: { ...crop } });
+    const hit = fingers.size === 1 && turnFrom === null ? keyAt(S, p, e.pointerType === 'touch') : null; keyPicked = !!hit;
+    if (hit) { keyDrag = { ...hit, id: e.pointerId, from: p, at: [(p[0] - hit.K.x) / hit.K.w, (p[1] - hit.K.y) / hit.K.h], w: legendBox.w }; edge = null; later(); return; }
+    later(); edge = fingers.size === 1 && turnFrom === null ? edgeAt(S, p) : null; if (edge) Object.assign(edge, { from: p, crop: { ...crop } });
   });
   cv.addEventListener('pointermove', e => {
     const S = sheet(), now = mmOf(e), was = fingers.get(e.pointerId);
-    if (!was) { const h = handleAt(S); cv.style.cursor = Math.hypot(now[0] - h[0], now[1] - h[1]) < 22 / cv.clientWidth * S.w ? 'crosshair' : cursorOf(edgeAt(S, now)); return; }
+    if (!was) { const h = handleAt(S); cv.style.cursor = Math.hypot(now[0] - h[0], now[1] - h[1]) < 22 / cv.clientWidth * S.w ? 'crosshair' : keyCursor(keyAt(S, now)) || cursorOf(edgeAt(S, now)); return; }
+    if (keyDrag) { dragKey(now); fingers.set(e.pointerId, now); return changed(); }
     if (turnFrom === e.pointerId) { setTurn(Math.round(bearing([S.cx, S.cy], now))); fingers.set(e.pointerId, now); return changed(); }
     if (edge) {
       const dx = now[0] - edge.from[0], dy = now[1] - edge.from[1], o = edge.crop, c = { ...o }, put = (v, most) => Math.min(most, Math.max(0, v));
@@ -3262,11 +3361,13 @@ const Print = (() => {
     if (other) { view.angle += bearing(other[1], now) - bearing(other[1], was); $('pAng').value = $('pAngr').value = Math.round(((view.angle + 180) % 360 + 360) % 360 - 180); }
     bring(ground, mid(now)); fingers.set(e.pointerId, now); changed();
   });
-  const release = e => { if (!fingers.delete(e.pointerId)) return; turnFrom = edge = null; if (!fingers.size) { setTurn(view.angle); held = false; changed(); } };
+  const release = e => { if (!fingers.delete(e.pointerId)) return; if (keyDrag) { keyDrag = null; keepKey(); } turnFrom = edge = null; if (!fingers.size) { setTurn(view.angle); held = false; changed(); } };
   cv.addEventListener('pointerup', release); cv.addEventListener('pointercancel', release);
   cv.addEventListener('keydown', e => {
     const d = { ArrowLeft: [-5, 0], ArrowRight: [5, 0], ArrowUp: [0, -5], ArrowDown: [0, 5] }[e.key]; if (!d || saving) return;
-    e.preventDefault(); const S = sheet(); bring([view.lon, view.lat], [S.cx + d[0], S.cy + d[1]]); changed();
+    e.preventDefault(); const S = sheet(), K = keyPicked && keyOn(kindNow()) && legendBox.zone !== 'dock' && keyBox(S, chosen.analysis);
+    if (K) { putKey(K.x + d[0] / 5, K.y + d[1] / 5); keepKey(); return changed(); }
+    bring([view.lon, view.lat], [S.cx + d[0], S.cy + d[1]]); changed();
   });
 
   // ---- panel ----
@@ -3310,11 +3411,17 @@ const Print = (() => {
     const k = kindNow(), on = chosen[k], hide = (id, h) => { $(id).closest('label').hidden = h; }; $('pLayers').hidden = !on;
     for (const el of LAYER_BOXES) { el.checked = !!on && on.has(el.dataset.layer); el.closest('label').hidden = !on || !OFFERED[k].includes(el.dataset.layer); }
     $('pSun').hidden = k !== 'shadow'; sunInfo(); swatches();
-    hide('pEach', k !== 'analysis'); hide('pKey', k !== 'analysis'); hide('pBoth', !!on); hide('pNames', !!on);
+    hide('pEach', k !== 'analysis'); keyInfo(); hide('pBoth', !!on); hide('pNames', !!on);
   }
   $('pLayers').addEventListener('change', e => { chosen[kindNow()][e.target.checked ? 'add' : 'delete'](e.target.dataset.layer); });
   for (const el of document.querySelectorAll('input[name=pkind]')) el.addEventListener('change', kindRows);
   for (const [id, k] of [['planOpen', 'plan'], ['analysisOpen', 'analysis'], ['shadowOpen', 'shadow']]) $(id).addEventListener('click', () => { document.querySelector(`input[name=pkind][value=${k}]`).checked = true; kindRows(); fit(); show(true); });
+  // the legend's settings
+  function setKey(change) { const S = sheet(), g = placer(S, view), was = S.key; change(); const T = sheet(); if (T.key !== was) { const c = g.from(T.cx, T.cy); view.lon = c[0]; view.lat = c[1]; } keepKey(); changed(); }
+  $('pKeyPt').addEventListener('input', () => setKey(() => { legendBox.pt = +$('pKeyPt').value; }));
+  $('pKeyW').addEventListener('input', () => setKey(() => { legendBox.w = +$('pKeyW').value; }));
+  $('pKeyAt').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.at === 'dock') rezone('dock'); else { rezone('map'); [legendBox.u, legendBox.v] = b.dataset.at.split(' ').map(Number); legendBox.w = 0; } keepKey(); changed(); });
+  for (const [id, k] of [['pKeyTitle', 'title'], ['pKeyFrame', 'frame'], ['pKeyBack', 'back']]) $(id).addEventListener('change', () => { legendBox[k] = $(id).checked; keepKey(); });
   let sunWait = 0;
   const sunMoved = () => { sunInfo(); clearTimeout(sunWait); if (sunCost < 80) later(); else sunWait = setTimeout(later, 250); };      // on big areas, once the slider rests
   for (const id of ['pHour', 'pDay', 'pDark']) $(id).addEventListener('input', sunMoved); $('pShade').addEventListener('change', sunInfo);
@@ -3329,8 +3436,8 @@ const Print = (() => {
   for (const id of ['pW', 'pH']) $(id).addEventListener('change', () => { resize(+$('pW').value, +$('pH').value); $(id).blur(); changed(); });
   $('pGo').addEventListener('click', savePDF);
   new ResizeObserver(later).observe($('stage')); map.on('moveend', () => { if (!open) info(); }); document.fonts.addEventListener('loadingdone', later);
-  const relabel = () => { $('pStatus').textContent = say(note); document.querySelector('#pScales [data-s=fit]').textContent = tr('Fit shape'); info(); sunInfo(); swatches(); later(); waiting(); };
-  I18N.onChange(relabel); Paper.onChange(later); relabel();
+  const relabel = () => { $('pStatus').textContent = say(note); document.querySelector('#pScales [data-s=fit]').textContent = tr('Fit shape'); info(); keyInfo(); sunInfo(); swatches(); later(); waiting(); };
+  I18N.onChange(relabel); Paper.onChange(() => { keyInfo(); later(); }); relabel();
   window.addEventListener('hashchange', () => { if (open) show(false); });
   return { PAPER, MARGIN, INK, osmCredit, perDegree, textWidth, scaleBar, screenTo, pdfFile, pdfTo, newPage, endPage };
 })();

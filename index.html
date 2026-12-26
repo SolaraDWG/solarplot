@@ -152,6 +152,12 @@ details p{font-size:13px;color:var(--mute);margin:6px 0}
 .ticks label.ck input{flex:none}
 .ticks label.wide{grid-column:1/-1}
 #pLayers{background:var(--soft);border-radius:9px;padding:5px 10px}
+#pInks{background:var(--soft);border-radius:9px;padding:7px 10px}
+#pInkList{display:grid;grid-template-columns:1fr 1fr;gap:4px 6px;margin:7px 0 2px}
+#pInkList label{display:flex;align-items:center;gap:7px;font-size:13px;line-height:1.15;color:var(--ink);cursor:pointer;margin:0;overflow-wrap:anywhere}
+#pInkList input{flex:none;width:34px;height:28px;padding:2px;border:1px solid var(--edge);border-radius:6px;background:var(--field);cursor:pointer}
+html[lang=ka] #pInkList label{font-size:12px}
+#pInkReset{margin-top:6px;width:100%;background:var(--bg)}
 #pTurn,#pSun{display:flex;flex-direction:column;gap:8px}
 #pSun{background:var(--soft);border-radius:9px;padding:7px 10px 9px;gap:5px}
 #pSun label.ck{padding:0;font-size:14px}
@@ -552,6 +558,10 @@ body.printing aside:not(.print),body.printing .phead h2{display:none}
       <label class="ck" title="Paper size, coordinates and website" data-ia="title"><input type="checkbox" id="pText" checked> <span data-i="pText">Sheet info</span></label>
       <label class="ck" id="pShapeRow"><input type="checkbox" id="pShape"> <span data-i="pShape">Only my shape</span></label>
     </div>
+    <details id="pInks"><summary data-i="pInks">Colours</summary>
+      <div id="pInkList"></div>
+      <button type="button" id="pInkReset" data-i="pInkReset" hidden>Original colours</button>
+    </details>
     <div id="pTurn" hidden>
       <div class="line"><label for="pAng" data-i="pAngle">Turn °</label><input id="pAngr" type="range" min="-180" max="180" step="1" value="0" aria-label="Turn (degrees)" data-ia="aria-label"><input id="pAng" type="number" min="-180" max="180" step="0.5" value="0"></div>
       <div class="line"><label for="pW" data-i="pW">Size, mm</label><input id="pW" type="number" min="30" step="1" aria-label="Picture width (mm)" data-ia="aria-label"><span>×</span><input id="pH" type="number" min="30" step="1" aria-label="Picture height (mm)" data-ia="aria-label"></div>
@@ -603,7 +613,7 @@ const I18N = (() => {
     pRetry: 'ხელახლა ცდა', pTitle: 'მასშტაბში ბეჭდვა (PDF)', pPort: 'შვეული', pLand: 'თარაზული', pScaleL: 'მასშტაბი', pBoth: 'ორივე (2 გვ.)', pNames: 'ქუჩები', pBar: 'სახაზავი', pNorth: 'ჩრდილოეთი', pText: 'ინფორმაცია',
     pShape: 'ფიგურა', pPlace: 'ფურცელზე განთავსება', pMove: 'გადასატანად გადაათრიეთ რუკა, მოსაბრუნებლად ↻, მოსაჭრელად კი გვერდები ან კუთხეები.', pW: 'ზომა, მმ', pFull: 'სრულად', pAngle: 'მობრუნ. °',
     pReset: 'ცენტრში', pGo: 'PDF-ის შენახვა', pBack: '← რუკაზე დაბრუნება',
-    kPlan: 'შავი გეგმა', kShadow: 'ჩრდილების გეგმა', lTrees: 'ხეები', pShade: 'ჩრდილები', pHour: 'დრო', pDay: 'თარიღი', pDark: 'სიმუქე', kAnalysis: 'ტერიტორიის ანალიზი', lUses: 'შენობის ფუნქცია', lRoads: 'ქუჩები', lGreen: 'მწვანე ზონები', lRail: 'რკინიგზა', pEach: 'თითო ფენა ცალკე გვერდზე', pKey: 'ლეგენდა',
+    kPlan: 'შავი გეგმა', kShadow: 'ჩრდილების გეგმა', lTrees: 'ხეები', pShade: 'ჩრდილები', pHour: 'დრო', pDay: 'თარიღი', pDark: 'სიმუქე', pInks: 'ფერები', pInkReset: 'საწყისი ფერები', kAnalysis: 'ტერიტორიის ანალიზი', lUses: 'შენობის ფუნქცია', lRoads: 'ქუჩები', lGreen: 'მწვანე ზონები', lRail: 'რკინიგზა', pEach: 'თითო ფენა ცალკე გვერდზე', pKey: 'ლეგენდა',
     v3: '3D ხედი', v3Mouse: 'მოსაბრუნებლად გადაათრიეთ, მასშტაბი: გორგოლაჭი, გადასაადგილებლად: მარჯვენა ღილაკი.', v3Touch: 'ერთი თითით აბრუნებთ, ორი თითით აახლოებთ და გადააადგილებთ.',
     sTitle: 'რელიეფის ჭრილი', sFlip: 'მეორე მხარეს ხედვა', sPaper: 'ქაღალდი', sTall: 'სიმაღლე', sBld: 'შენობები', sBack: 'ხედი ჭრილს მიღმა (100 მ)',
     tSize: 'სისქე', tHard: 'სიმკვეთრე', tUndo: 'გაუქმება', tClear: 'წაშლა', tDone: 'დასრულება',
@@ -636,6 +646,8 @@ const I18N = (() => {
     'Loading the map… {0} s': 'რუკა იტვირთება… {0} წმ', 'The map did not load': 'რუკა ვერ ჩაიტვირთა', 'It comes from free servers that can be slow when busy.': 'რუკა უფასო სერვერებიდან მოდის და დატვირთვისას შეიძლება ნელი იყოს.',
     'Drawing the map…': 'რუკა იხაზება…', 'Loading satellite photos… {0}%': 'სატელიტური ფოტოები იტვირთება… {0}%', 'Some satellite photos could not load. Check your connection and try again.': 'ზოგი სატელიტური ფოტო ვერ ჩაიტვირთა. შეამოწმეთ ინტერნეტკავშირი და სცადეთ ხელახლა.',
     'The map has not loaded yet. Try again in a moment.': 'რუკა ჯერ არ ჩაიტვირთა. სცადეთ ცოტა ხანში.', 'Saved. Print at 100%, not "fit to page".': 'შენახულია. დაბეჭდეთ 100%-ით, მორგების გარეშე.',
+    // colours
+    'Background': 'ფონი', 'Outlines': 'კონტურები', 'Street edges': 'ქუჩების კიდეები', 'Other buildings': 'სხვა შენობები', 'Shadows': 'ჩრდილები',
     // shadow plan
     'Shadow plan': 'ჩრდილების გეგმა', 'Sun and shadows': 'მზე და ჩრდილები', 'Sun {0}° above the horizon.': 'მზე ჰორიზონტიდან {0}°-ზეა.', 'The sun is down or very low at this time, so no shadows are drawn.': 'ამ დროს მზე ჩასულია ან ძალიან დაბლაა, ამიტომ ჩრდილები არ იხაზება.',
     'Solar time: at 12:00 the sun is at its highest. Buildings without a recorded height are taken as {0} m tall.': 'მზის დრო: 12:00-ზე მზე ყველაზე მაღლაა. შენობები, რომელთა სიმაღლე მითითებული არ არის, {0} მ სიმაღლისაა ჩათვლილი.',
@@ -2679,14 +2691,20 @@ const Print = (() => {
   const OFFERED = { plan: ['buildings', 'roads', 'green', 'water', 'rail'], analysis: ['buildings', 'uses', 'roads', 'green', 'water', 'rail'], shadow: ['roads', 'green', 'water', 'rail', 'trees'] };
   const both = () => $('pBoth').checked && /^(map|sat)$/.test(kindNow());
   const USES = [['homes', 'Homes', '#F2C14E'], ['shops', 'Shops and offices', '#D1495B'], ['public', 'Public buildings', '#2E7EBB'], ['worship', 'Places of worship', '#5B3A8C'], ['industry', 'Industry', '#9A7B5F']];
-  const LOOK = {
-    plan: { green: '#EDEDED', water: '#D2D2D2', stream: '#D2D2D2', rail: '#555555', building: '#000000' },
-    shadow: { green: '#F0F0F0', water: '#DCDCDC', stream: '#DCDCDC', rail: '#777777' },
-    analysis: { green: '#BFE0B0', water: '#A6D3EE', stream: '#A6D3EE', major: '#4A5160', minor: '#949CA9', path: '#BFC4CC', rail: '#1B2447', building: '#CED3DB', edge: '#A0A7B4' }
+  // every part that has a colour, with the colour it starts with. Visitors can change each one
+  const PARTS = {
+    map: [['land', 'Background', '#FFFFFF'], ['building', 'Buildings', '#C3C9D6'], ['edge', 'Outlines', '#4B5674'], ['major', 'Main streets', '#FBE9BE'], ['minor', 'Streets', '#F3F1EC'], ['path', 'Paths', '#E3DBCB'], ['casing', 'Street edges', '#A9A79F'], ['green', 'Green space', '#D5E8C8'], ['water', 'Water', '#BBD8EE'], ['rail', 'Railways', '#555555']],
+    plan: [['land', 'Background', '#FFFFFF'], ['building', 'Buildings', '#000000'], ['street', 'Streets', '#FFFFFF'], ['casing', 'Street edges', '#8C8C8C'], ['green', 'Green space', '#EDEDED'], ['water', 'Water', '#D2D2D2'], ['rail', 'Railways', '#555555']],
+    analysis: [['land', 'Background', '#FFFFFF'], ...USES, ['building', 'Other buildings', '#CED3DB'], ['edge', 'Outlines', '#A0A7B4'], ['major', 'Main streets', '#4A5160'], ['minor', 'Streets', '#949CA9'], ['path', 'Paths', '#BFC4CC'], ['green', 'Green space', '#BFE0B0'], ['water', 'Water', '#A6D3EE'], ['rail', 'Railways', '#1B2447']],
+    shadow: [['land', 'Background', '#FFFFFF'], ['building', 'Buildings', '#FFFFFF'], ['edge', 'Outlines', '#000000'], ['shade', 'Shadows', '#000000'], ['street', 'Streets', '#FFFFFF'], ['casing', 'Street edges', '#8C8C8C'], ['green', 'Green space', '#F0F0F0'], ['water', 'Water', '#DCDCDC'], ['rail', 'Railways', '#777777'], ['tree', 'Trees', '#FFFFFF']]
   };
+  const painted = { map: {}, plan: {}, analysis: {}, shadow: {} };      // only what was changed
+  try { const was = JSON.parse(localStorage.getItem('solarplot-colours')) || {}; for (const k in PARTS) for (const [id] of PARTS[k]) if (was[k] && /^#[0-9a-f]{6}$/i.test(was[k][id])) painted[k][id] = was[k][id]; } catch (e) { }
+  const colours = kind => ({ ...Object.fromEntries(PARTS[kind].map(([id, , c]) => [id, c])), ...painted[kind] });
+  const blend = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
   function legend(on) {          // [text, colour, drawn as: area, line or dashes]
-    const c = LOOK.analysis, L = [];
-    if (on.has('uses')) for (const [, t, col] of USES) L.push([t, col]);
+    const c = colours('analysis'), L = [];
+    if (on.has('uses')) for (const [id, t] of USES) L.push([t, c[id]]);
     if (on.has('buildings')) L.push([on.has('uses') ? 'Other or not recorded' : 'Buildings', c.building]);
     if (on.has('roads')) L.push(['Main streets', c.major, 1.3], ['Streets', c.minor, 0.9], ['Paths', c.path, 0.5]);
     if (on.has('green')) L.push(['Green space', c.green]);
@@ -2759,28 +2777,28 @@ const Print = (() => {
     const Q = C.projector(b), o = { shape: 'rect', width: Q.W, height: Q.H, angle: 0, uses: true }, dh = heights(), m = tall ? C.buildModel(json, b, { ...o, defaultHeight: dh, levelHeight: 3.2, trees: true, treeMode: 'all', terrainMesh: false }, sampler, earcut) : C.extract(json, b, o), item = rings => ({ rings, bb: box(rings[0]) }), widths = new Map();
     for (const r of m.roads) { const k = r.cls + r.width; if (!widths.has(k)) widths.set(k, { cls: r.cls, width: r.width, items: [] }); widths.get(k).items.push(item([r.pts])); }
     const solid = l => l.map(a => item([a.outer, ...a.holes])), lines = l => l.map(a => item([a.pts]));
-    return { b, Q, green: solid(m.green), water: solid(m.water), streams: lines(m.waterways), roads: [...widths.values()], rails: lines(m.rails), buildings: solid(m.buildings), uses: USES.map(([id, , fill]) => ({ fill, items: solid(m.buildings.filter(b => b.use === id)) })), names: chains(m.roads), paths: new Map(), tall: tall ? m : null, dh };
+    return { b, Q, green: solid(m.green), water: solid(m.water), streams: lines(m.waterways), roads: [...widths.values()], rails: lines(m.rails), buildings: solid(m.buildings), uses: USES.map(([id]) => ({ id, items: solid(m.buildings.filter(b => b.use === id)) })), names: chains(m.roads), paths: new Map(), tall: tall ? m : null, dh };
   }
   function layers(d, k) {        // what to draw, bottom first. Widths are metres of ground, k turns the thinnest allowed mm into metres
-    const mm = v => v / k, L = [{ items: d.green, fill: '#D5E8C8' }, { items: d.water, fill: '#BBD8EE' }, { items: d.streams, line: '#8FBEE0', w: mm(0.5) }];
-    const by = c => d.roads.filter(r => r.cls === c), wide = (r, least) => Math.max(r.width, mm(least));
-    for (const r of by('path')) L.push({ items: r.items, line: '#E3DBCB', w: wide(r, 0.2) });
-    for (const [c, least] of [['minor', 0.35], ['major', 0.6]]) for (const r of by(c)) L.push({ items: r.items, line: '#A9A79F', w: wide(r, least) + mm(0.24) });
-    for (const [c, least, col] of [['minor', 0.35, '#F3F1EC'], ['major', 0.6, '#FBE9BE']]) for (const r of by(c)) L.push({ items: r.items, line: col, w: wide(r, least) });
-    L.push({ items: d.rails, line: '#555555', w: mm(0.3), dash: [mm(1.8), mm(1)] }, { items: d.buildings, fill: '#C3C9D6', line: '#4B5674', w: mm(0.1) });
+    const c = colours('map'), mm = v => v / k, L = [{ items: d.green, fill: c.green }, { items: d.water, fill: c.water }, { items: d.streams, line: painted.map.water || '#8FBEE0', w: mm(0.5) }];
+    const by = cls => d.roads.filter(r => r.cls === cls), wide = (r, least) => Math.max(r.width, mm(least)), LEAST = [['minor', 0.35], ['major', 0.6]];
+    for (const r of by('path')) L.push({ items: r.items, line: c.path, w: wide(r, 0.2) });
+    for (const [cls, least] of LEAST) for (const r of by(cls)) L.push({ items: r.items, line: c.casing, w: wide(r, least) + mm(0.24) });
+    for (const [cls, least] of LEAST) for (const r of by(cls)) L.push({ items: r.items, line: c[cls], w: wide(r, least) });
+    L.push({ items: d.rails, line: c.rail, w: mm(0.3), dash: [mm(1.8), mm(1)] }, { items: d.buildings, fill: c.building, line: c.edge, w: mm(0.1) });
     return L.filter(l => l.items.length);
   }
   function switched(d, k, kind, on) {      // the same for the black plan and the site analysis, with only the layers in `on`
-    const mm = v => v / k, c = LOOK[kind], L = [], by = cls => d.roads.filter(r => r.cls === cls), least = { path: 0.2, minor: 0.35, major: 0.6 }, wide = r => Math.max(r.width, mm(least[r.cls]));
+    const mm = v => v / k, c = colours(kind), L = [], by = cls => d.roads.filter(r => r.cls === cls), least = { path: 0.2, minor: 0.35, major: 0.6 }, wide = r => Math.max(r.width, mm(least[r.cls]));
     if (on.has('green')) L.push({ items: d.green, fill: c.green });
-    if (on.has('water')) L.push({ items: d.water, fill: c.water }, { items: d.streams, line: c.stream, w: mm(0.5) });
+    if (on.has('water')) L.push({ items: d.water, fill: c.water }, { items: d.streams, line: c.water, w: mm(0.5) });
     if (on.has('roads')) {
-      if (kind !== 'analysis') { for (const [col, more] of [['#8C8C8C', 0.24], ['#FFFFFF', 0]]) for (const cls of ['path', 'minor', 'major']) for (const r of by(cls)) L.push({ items: r.items, line: col, w: wide(r) + mm(more) }); }
+      if (kind !== 'analysis') { for (const [col, more] of [[c.casing, 0.24], [c.street, 0]]) for (const cls of ['path', 'minor', 'major']) for (const r of by(cls)) L.push({ items: r.items, line: col, w: wide(r) + mm(more) }); }
       else for (const cls of ['path', 'minor', 'major']) for (const r of by(cls)) L.push({ items: r.items, line: c[cls], w: wide(r) });
     }
     if (on.has('rail')) L.push({ items: d.rails, line: c.rail, w: mm(0.3), dash: [mm(1.8), mm(1)] });
     if (on.has('buildings')) L.push({ items: d.buildings, fill: c.building, line: c.edge || c.building, w: mm(c.edge ? 0.1 : 0.03) });      // the hairline closes the gaps between neighbours
-    if (on.has('uses') && kind === 'analysis') for (const u of d.uses) L.push({ items: u.items, fill: u.fill, line: '#FFFFFF', w: mm(0.08) });
+    if (on.has('uses') && kind === 'analysis') for (const u of d.uses) L.push({ items: u.items, fill: c[u.id], line: c.land, w: mm(0.08) });
     return L.filter(l => l.items.length);
   }
 
@@ -2797,12 +2815,12 @@ const Print = (() => {
     d.cast = { k, up: X.up, alt: X.alt, ground: X.ground.map(r => item([r])), roofs: X.roofs }; sunCost = performance.now() - t0; return d.cast;
   }
   function shadowPlan(d, k, see, to) {   // see: the part in view, in metres. to: a canvas or a PDF page
-    const mm = v => v / k, X = shadowsOf(d), u = sun(), seen = l => l.filter(i => meets(i.bb, see)); to.ground(seen(X.ground).map(i => i.rings[0]), '#000000', u.dark);
+    const mm = v => v / k, X = shadowsOf(d), u = sun(), c = colours('shadow'), faint = blend(c.edge, c.building, 0.47), seen = l => l.filter(i => meets(i.bb, see)); to.ground(seen(X.ground).map(i => i.rings[0]), c.shade, u.dark);
     for (const s of seen(d.solids)) {    // from low to high, so that where outlines overlap the taller one is on top
-      const shade = X.roofs.get(s.b); to.fill(s.rings, '#FFFFFF', 1); if (shade) to.fill(shade, '#000000', u.dark, s.rings);
-      if (s.lines.length) to.line(s.lines, '#777777', mm(0.08)); to.line(s.rings.map(r => [...r, r[0]]), '#000000', mm(0.15));
+      const shade = X.roofs.get(s.b); to.fill(s.rings, c.building, 1); if (shade) to.fill(shade, c.shade, u.dark, s.rings);
+      if (s.lines.length) to.line(s.lines, faint, mm(0.08)); to.line(s.rings.map(r => [...r, r[0]]), c.edge, mm(0.15));
     }
-    if (u.trees) for (const c of seen(d.crowns)) { to.fill(c.rings, '#FFFFFF', 0.75); to.line(c.rings.map(r => [...r, r[0]]), '#777777', mm(0.1)); }
+    if (u.trees) for (const t of seen(d.crowns)) { to.fill(t.rings, c.tree, 0.75); to.line(t.rings.map(r => [...r, r[0]]), blend(c.edge, c.tree, 0.47), mm(0.1)); }
   }
   const drawList = (d, k, kind, on) => kind === 'map' ? layers(d, k) : switched(d, k, kind, on);
   const ruler = document.createElement('canvas').getContext('2d');
@@ -2912,7 +2930,7 @@ const Print = (() => {
       g.setTransform(1, 0, 0, 1, -f.x * q, -f.y * q);
     } else if (data) {
       const m = affine((x, y) => P.to(...data.Q.inv(x, y)), 1000);
-      g.transform(m[0] * q, m[1] * q, m[2] * q, m[3] * q, m[4] * q, m[5] * q); g.fillStyle = '#fff'; g.fillRect(0, 0, data.Q.W, data.Q.H); g.lineCap = g.lineJoin = 'round';
+      g.transform(m[0] * q, m[1] * q, m[2] * q, m[3] * q, m[4] * q, m[5] * q); g.fillStyle = colours(kind).land; g.fillRect(0, 0, data.Q.W, data.Q.H); g.lineCap = g.lineJoin = 'round';
       for (const l of drawList(data, S.k, kind, chosen[kind])) {
         let p = data.paths.get(l.items);
         if (!p) { p = new Path2D(); for (const it of l.items) for (const r of it.rings) { r.forEach((c, i) => i ? p.lineTo(c[0], c[1]) : p.moveTo(c[0], c[1])); if (l.fill) p.closePath(); } data.paths.set(l.items, p); }
@@ -2938,7 +2956,7 @@ const Print = (() => {
     if (shapeOnly()) screenTo(g, q).poly(shapeOn(P), null, INK, 0.35);
     snap = { cv: c, w: f.w, h: f.h, v: { ...view }, key: snapKey(S) }; cost = performance.now() - t0;
   }
-  const snapKey = S => [S.w, S.h, S.s, q, kindNow(), $('pShape').checked, $('pNames').checked, ...(chosen[kindNow()] || []), ...(kindNow() === 'shadow' ? Object.values(sun()) : [])].join();
+  const snapKey = S => [S.w, S.h, S.s, q, kindNow(), $('pShape').checked, $('pNames').checked, ...(chosen[kindNow()] || []), ...(kindNow() === 'shadow' ? Object.values(sun()) : []), ...Object.entries(painted[kindNow()] || {})].join();
   function handleAt(S) { const r = Math.min(S.f.w, S.f.h) * 0.4, a = view.angle * Math.PI / 180; return [S.cx + r * Math.sin(a), S.cy - r * Math.cos(a)]; }
   function draw() {
     frame = 0; if (!open) return;
@@ -3090,6 +3108,7 @@ const Print = (() => {
       }
     } else {
       const m = affine((x, y) => P.to(...data.Q.inv(x, y)), 1000), see = inView(P, f), c2 = v => String(Math.round(v * 100) / 100);
+      page.ops.push(`${RGB(colours(kind).land)} rg ${N(f.x)} ${N(f.y)} ${N(f.w)} ${N(f.h)} re f\n`);
       page.ops.push(`q ${m.map(v => v.toFixed(9)).join(' ')} cm 1 j\n`);
       for (const l of drawList(data, S.k, kind, on)) {
         page.ops.push(`${l.fill ? RGB(l.fill) + ' rg ' : ''}${l.line ? `${RGB(l.line)} RG ${N(l.w)} w ${l.dash ? 0 : 1} J [${(l.dash || []).map(N).join(' ')}] 0 d` : ''}\n`);
@@ -3193,10 +3212,22 @@ const Print = (() => {
   $('pScales').innerHTML = SCALES.map(s => `<button type="button" data-s="${s}">1:${s}</button>`).join('') + '<button type="button" data-s="fit"></button>';
   $('pScales').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.s === 'fit') return fit(); $('pScale').value = b.dataset.s; changed(); });
   $('pScale').addEventListener('input', changed); $('pScale').addEventListener('change', () => { $('pScale').value = scale(); changed(); });
+  function swatches() {          // one colour field for each part of what is on the sheet
+    const k = kindNow(), c = PARTS[k] && colours(k); $('pInks').hidden = !c; if (!c) return;
+    $('pInkList').innerHTML = PARTS[k].map(([id, t]) => `<label><input type="color" data-part="${id}" value="${c[id]}"> <span>${tr(t)}</span></label>`).join('');
+    $('pInkReset').hidden = !Object.keys(painted[k]).length;
+  }
+  const keepInks = () => { try { localStorage.setItem('solarplot-colours', JSON.stringify(painted)); } catch (e) { } };
+  let inkWait = 0;
+  $('pInkList').addEventListener('input', e => {
+    const k = kindNow(), id = e.target.dataset.part, v = e.target.value; if (v.toUpperCase() === PARTS[k].find(p => p[0] === id)[2]) delete painted[k][id]; else painted[k][id] = v;
+    $('pInkReset').hidden = !Object.keys(painted[k]).length; keepInks(); clearTimeout(inkWait); if (cost < 80) later(); else inkWait = setTimeout(later, 250);
+  });
+  $('pInkReset').addEventListener('click', () => { painted[kindNow()] = {}; keepInks(); swatches(); later(); });
   function kindRows() {          // only the ticks that belong to what is on the sheet
     const k = kindNow(), on = chosen[k], hide = (id, h) => { $(id).closest('label').hidden = h; }; $('pLayers').hidden = !on;
     for (const el of LAYER_BOXES) { el.checked = !!on && on.has(el.dataset.layer); el.closest('label').hidden = !on || !OFFERED[k].includes(el.dataset.layer); }
-    $('pSun').hidden = k !== 'shadow'; sunInfo();
+    $('pSun').hidden = k !== 'shadow'; sunInfo(); swatches();
     hide('pEach', k !== 'analysis'); hide('pKey', k !== 'analysis'); hide('pBoth', !!on); hide('pNames', !!on);
   }
   $('pLayers').addEventListener('change', e => { chosen[kindNow()][e.target.checked ? 'add' : 'delete'](e.target.dataset.layer); });
@@ -3216,7 +3247,7 @@ const Print = (() => {
   for (const id of ['pW', 'pH']) $(id).addEventListener('change', () => { resize(+$('pW').value, +$('pH').value); $(id).blur(); changed(); });
   $('pGo').addEventListener('click', savePDF);
   new ResizeObserver(later).observe($('stage')); map.on('moveend', () => { if (!open) info(); }); document.fonts.addEventListener('loadingdone', later);
-  const relabel = () => { $('pStatus').textContent = say(note); document.querySelector('#pScales [data-s=fit]').textContent = tr('Fit shape'); info(); sunInfo(); later(); waiting(); };
+  const relabel = () => { $('pStatus').textContent = say(note); document.querySelector('#pScales [data-s=fit]').textContent = tr('Fit shape'); info(); sunInfo(); swatches(); later(); waiting(); };
   I18N.onChange(relabel); relabel();
   window.addEventListener('hashchange', () => { if (open) show(false); });
   return { PAPER, MARGIN, INK, OSM_CREDIT, perDegree, textWidth, scaleBar, screenTo, pdfFile, pdfTo, newPage, endPage };

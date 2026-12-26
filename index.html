@@ -150,6 +150,8 @@ details p{font-size:13px;color:var(--mute);margin:6px 0}
 .ticks{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;font-size:14px}
 .ticks label.ck{padding:3px 0;gap:7px;line-height:1.2}
 .ticks label.ck input{flex:none}
+.ticks label.wide{grid-column:1/-1}
+#pLayers{background:var(--soft);border-radius:9px;padding:5px 10px}
 #pTurn{display:flex;flex-direction:column;gap:8px}
 .line{display:flex;align-items:center;gap:8px;font-size:14px}
 .line label{flex:none;width:70px;color:var(--mute)}
@@ -264,7 +266,7 @@ body.printing aside:not(.print),body.printing .phead h2{display:none}
 @media(min-width:1201px){body:not(.printing){grid-template-columns:360px 1fr 300px}#printOpen{display:none}}
 @media(max-width:1200px){body:not(.printing) .print{display:none}#mapBtns{bottom:76px;max-width:calc(100% - 28px)}}
 @media(max-width:1600px){.hint{top:64px}}
-@media(max-width:760px){body,body.printing{grid-template-columns:1fr;grid-template-rows:55vh auto}.mapwrap{order:-1}aside{border:0}.hint{white-space:normal;width:max-content;max-width:calc(100% - 136px);top:64px;text-align:center;border-radius:16px}#printOpen{bottom:84px}#mapBtns{bottom:136px}#mapBtns button{padding:8px 13px 8px 10px;gap:8px;font-size:15px}#v3{position:fixed;z-index:2000}body.printing{grid-template-rows:38vh auto}body.sectioning:not(.printing){grid-template-rows:94vh auto}#sect{height:54%}body.sectioning #map{bottom:54%}#sect{padding:8px 10px}#tp{left:8px;right:8px;top:auto;bottom:8px;width:auto;gap:6px;padding:8px 12px 10px}.tooling :is(#mapBtns,#printOpen,.size){display:none}#tPen{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}#tPen .inks{grid-column:1/-1}#tBrush{display:none}}
+@media(max-width:760px){body,body.printing{grid-template-columns:1fr;grid-template-rows:55vh auto}.mapwrap{order:-1}aside{border:0}.hint{white-space:normal;width:max-content;max-width:calc(100% - 136px);top:64px;text-align:center;border-radius:16px}#printOpen{bottom:84px}#mapBtns{bottom:136px}#mapBtns{gap:6px}#mapBtns svg{display:none}#mapBtns button{padding:6px 11px;min-height:40px;font-size:14px}#v3{position:fixed;z-index:2000}body.printing{grid-template-rows:38vh auto}body.sectioning:not(.printing){grid-template-rows:94vh auto}#sect{height:54%}body.sectioning #map{bottom:54%}#sect{padding:8px 10px}#tp{left:8px;right:8px;top:auto;bottom:8px;width:auto;gap:6px;padding:8px 12px 10px}.tooling :is(#mapBtns,#printOpen,.size){display:none}#tPen{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}#tPen .inks{grid-column:1/-1}#tBrush{display:none}}
 @media(max-width:760px) and (max-height:800px){#tools{top:12px;left:48px;flex-direction:row;gap:0}#tools button{width:32px;min-height:38px}.penning #tMsg{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -449,6 +451,8 @@ body.printing aside:not(.print),body.printing .phead h2{display:none}
   <button type="button" id="printOpen" data-i="pTitle">Print to scale (PDF)</button>
   <div id="mapBtns">
     <button type="button" id="sectOpen"><svg viewBox="0 0 44 30" width="44" height="30" fill="none" stroke="currentColor" aria-hidden="true"><path d="M4 29V21C9 20 11 14 16 14s6 6 11 6 7-5 13-5V29z" fill="currentColor" fill-opacity=".3" stroke="none"/><path d="M4 21C9 20 11 14 16 14s6 6 11 6 7-5 13-5" stroke-width="2"/><path d="M4 9h9M16.5 9h2M22 9h9M34.5 9H40" stroke-width="2"/><path d="M4 10V5M40 10V5" stroke-width="2"/><path d="M0 6 4 0l4 6zM36 6l4-6 4 6z" fill="currentColor" stroke="none"/></svg><span data-i="sTitle">Terrain section</span></button>
+    <button type="button" id="planOpen"><svg viewBox="0 0 30 30" width="30" height="30" aria-hidden="true"><path d="M3 3h10v7H8v6H3zM17 3h10v11h-6V9h-4zM3 20h8v7H3zM15 18h12v9h-5v-4h-7z" fill="currentColor"/></svg><span data-i="kPlan">Black plan</span></button>
+    <button type="button" id="analysisOpen"><svg viewBox="0 0 30 30" width="30" height="30" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M15 3 27 9 15 15 3 9z" fill="currentColor" fill-opacity=".3"/><path d="m3 15 12 6 12-6M3 21l12 6 12-6"/></g></svg><span data-i="kAnalysis">Site analysis</span></button>
     <button type="button" id="v3Open" hidden><svg viewBox="0 0 30 30" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M15 3 26 9v12l-11 6L4 21V9z"/><path d="M4 9l11 6v12L4 21z" fill="currentColor" fill-opacity=".3"/><path d="M15 15 26 9"/></svg><span data-i="v3">3D view</span></button>
   </div>
   <div id="sect" role="region" aria-labelledby="sectT" hidden>
@@ -509,8 +513,20 @@ body.printing aside:not(.print),body.printing .phead h2{display:none}
     <div class="seg" role="radiogroup" aria-label="Map type" data-ia="aria-label">
       <label><input type="radio" name="pkind" value="map" checked><span data-i="bmMap">Map</span></label>
       <label><input type="radio" name="pkind" value="sat"><span data-i="bmSat">Satellite</span></label>
+      <label><input type="radio" name="pkind" value="plan"><span data-i="kPlan">Black plan</span></label>
+      <label><input type="radio" name="pkind" value="analysis"><span data-i="kAnalysis">Site analysis</span></label>
+    </div>
+    <div class="ticks" id="pLayers" role="group" aria-label="Layers" data-ia="aria-label" hidden>
+      <label class="ck"><input type="checkbox" data-layer="buildings"> <span data-i="sBld">Buildings</span></label>
+      <label class="ck"><input type="checkbox" data-layer="uses"> <span data-i="lUses">Building uses</span></label>
+      <label class="ck"><input type="checkbox" data-layer="roads"> <span data-i="lRoads">Streets</span></label>
+      <label class="ck"><input type="checkbox" data-layer="green"> <span data-i="lGreen">Green space</span></label>
+      <label class="ck"><input type="checkbox" data-layer="water"> <span data-i="water">Water</span></label>
+      <label class="ck"><input type="checkbox" data-layer="rail"> <span data-i="lRail">Railways</span></label>
     </div>
     <div class="ticks">
+      <label class="ck wide" hidden><input type="checkbox" id="pEach"> <span data-i="pEach">Each layer on its own page</span></label>
+      <label class="ck" hidden><input type="checkbox" id="pKey" checked> <span data-i="pKey">Legend</span></label>
       <label class="ck"><input type="checkbox" id="pBoth"> <span data-i="pBoth">Both (2 pp.)</span></label>
       <label class="ck"><input type="checkbox" id="pNames" checked> <span data-i="pNames">Street names</span></label>
       <label class="ck"><input type="checkbox" id="pBar" checked> <span data-i="pBar">Scale bar</span></label>
@@ -569,6 +585,7 @@ const I18N = (() => {
     pRetry: 'ხელახლა ცდა', pTitle: 'მასშტაბში ბეჭდვა (PDF)', pPort: 'შვეული', pLand: 'თარაზული', pScaleL: 'მასშტაბი', pBoth: 'ორივე (2 გვ.)', pNames: 'ქუჩები', pBar: 'სახაზავი', pNorth: 'ჩრდილოეთი', pText: 'ინფორმაცია',
     pShape: 'ფიგურა', pPlace: 'ფურცელზე განთავსება', pMove: 'გადასატანად გადაათრიეთ რუკა, მოსაბრუნებლად ↻, მოსაჭრელად კი გვერდები ან კუთხეები.', pW: 'ზომა, მმ', pFull: 'სრულად', pAngle: 'მობრუნ. °',
     pReset: 'ცენტრში', pGo: 'PDF-ის შენახვა', pBack: '← რუკაზე დაბრუნება',
+    kPlan: 'შავი გეგმა', kAnalysis: 'ტერიტორიის ანალიზი', lUses: 'შენობის ფუნქცია', lRoads: 'ქუჩები', lGreen: 'მწვანე ზონები', lRail: 'რკინიგზა', pEach: 'თითო ფენა ცალკე გვერდზე', pKey: 'ლეგენდა',
     v3: '3D ხედი', v3Mouse: 'მოსაბრუნებლად გადაათრიეთ, მასშტაბი: გორგოლაჭი, გადასაადგილებლად: მარჯვენა ღილაკი.', v3Touch: 'ერთი თითით აბრუნებთ, ორი თითით აახლოებთ და გადააადგილებთ.',
     sTitle: 'რელიეფის ჭრილი', sFlip: 'მეორე მხარეს ხედვა', sPaper: 'ქაღალდი', sTall: 'სიმაღლე', sBld: 'შენობები', sBack: 'ხედი ჭრილს მიღმა (100 მ)',
     tSize: 'სისქე', tHard: 'სიმკვეთრე', tUndo: 'გაუქმება', tClear: 'წაშლა', tDone: 'დასრულება',
@@ -601,6 +618,9 @@ const I18N = (() => {
     'Loading the map… {0} s': 'რუკა იტვირთება… {0} წმ', 'The map did not load': 'რუკა ვერ ჩაიტვირთა', 'It comes from free servers that can be slow when busy.': 'რუკა უფასო სერვერებიდან მოდის და დატვირთვისას შეიძლება ნელი იყოს.',
     'Drawing the map…': 'რუკა იხაზება…', 'Loading satellite photos… {0}%': 'სატელიტური ფოტოები იტვირთება… {0}%', 'Some satellite photos could not load. Check your connection and try again.': 'ზოგი სატელიტური ფოტო ვერ ჩაიტვირთა. შეამოწმეთ ინტერნეტკავშირი და სცადეთ ხელახლა.',
     'The map has not loaded yet. Try again in a moment.': 'რუკა ჯერ არ ჩაიტვირთა. სცადეთ ცოტა ხანში.', 'Saved. Print at 100%, not "fit to page".': 'შენახულია. დაბეჭდეთ 100%-ით, მორგების გარეშე.',
+    // black plan and site analysis
+    'Layers': 'ფენები', 'Black plan': 'შავი გეგმა', 'Site analysis': 'ტერიტორიის ანალიზი', 'Homes': 'საცხოვრებელი', 'Shops and offices': 'მაღაზიები და ოფისები', 'Public buildings': 'საზოგადოებრივი', 'Places of worship': 'საკულტო', 'Industry': 'სამრეწველო',
+    'Other or not recorded': 'სხვა ან მიუთითებელი', 'Main streets': 'მთავარი ქუჩები', 'Streets': 'ქუჩები', 'Paths': 'ბილიკები', 'Green space': 'მწვანე ზონები', 'Railways': 'რკინიგზა',
     // section
     'Terrain section from A to B': 'რელიეფის ჭრილი A-დან B-მდე', 'Terrain section A–B': 'რელიეფის ჭრილი A–B', 'Drag A, B or the middle point to move the section': 'ჭრილის გადასატანად გადაათრიეთ A, B ან შუა წერტილი',
     '{0} m long, {1} to {2} m above sea level, A to B {3} m': 'სიგრძე {0} მ, ზღვის დონიდან {1}–{2} მ, A-დან B-მდე {3} მ', '{0} m from A · {1} m above sea level': 'A-დან {0} მ · ზღვის დონიდან {1} მ',
@@ -737,6 +757,7 @@ const I18N = (() => {
       const nat = '["natural"~"^(wood|scrub|grassland|heath)$"]';
       W(lei); Rl(lei); W(lu); Rl(lu); W(nat); Rl(nat);
     }
+    if (L.uses) for (const k of ['["landuse"~"^(commercial|retail|industrial|religious|education|institutional)$"]', '["amenity"~"^(school|kindergarten|university|college|hospital)$"]']) { W(k); Rl(k); }
     if (L.trees) q.push(`node["natural"="tree"]${bb};`);
     return `[out:json][timeout:120];(${q.join('')});out geom;`;
   }
@@ -755,6 +776,29 @@ const I18N = (() => {
     landuse: /^(grass|forest|meadow|recreation_ground|village_green|cemetery|orchard|vineyard)$/,
     natural: /^(wood|scrub|grassland|heath)$/
   };
+  // what a building is used for, only where OpenStreetMap says so
+  const HOMES = /^(apartments|residential|house|detached|semidetached_house|terrace|dormitory|bungalow|villa|farm|cabin|static_caravan|houseboat)$/;
+  const USES = [
+    ['worship', /^(place_of_worship|monastery|religious|church|cathedral|chapel|basilica|mosque|synagogue|temple|shrine)$/],
+    ['public', /^(school|kindergarten|university|college|education|institutional|library|theatre|arts_centre|museum|gallery|hospital|clinic|public|civic|government|townhall|courthouse|police|fire_station|embassy|community_centre|social_facility|train_station|transportation|sports_hall|sports_centre|stadium)$/],
+    ['shops', /^(commercial|office|retail|supermarket|kiosk|hotel|hostel|guest_house|motel|bank|restaurant|cafe|fast_food|bar|pub|cinema|nightclub|marketplace)$/],
+    ['industry', /^(industrial|warehouse|factory|manufacture|works|depot|hangar)$/]
+  ];
+  const kindOf = v => HOMES.test(v || '') ? 'homes' : (USES.find(u => u[1].test(v || '')) || [''])[0];
+  function buildingUse(t) {      // '' when nothing is recorded
+    return kindOf(t['building:use']) || (HOMES.test(t.building) ? 'homes' : '') || kindOf(t.amenity) || kindOf(t.tourism) || kindOf(t.leisure) || (t.office === 'government' ? 'public' : '')
+      || kindOf(t.building) || (t.office || t.shop ? 'shops' : '') || (t.healthcare ? 'public' : '') || (t.man_made === 'works' ? 'industry' : '');
+  }
+  const groundUse = t => kindOf(t.amenity) || kindOf(t.landuse);
+  // a building with no use of its own takes that of the school, hospital, factory... whose grounds it stands on
+  function usesFromGrounds(m, grounds) {
+    const list = grounds.map(g => ({ ...g, size: Math.abs(area(g.outer)), x: g.outer.map(p => p[0]), y: g.outer.map(p => p[1]) })).sort((a, b) => a.size - b.size)
+      .map(g => ({ ...g, box: [g.x, g.y].map(v => [v.reduce((a, b) => Math.min(a, b)), v.reduce((a, b) => Math.max(a, b))]) }));
+    for (const b of m.buildings) if (!b.use && b.plainTag) {
+      const c = centroid(b.outer), g = list.find(({ box, outer, holes }) => c.every((v, i) => v >= box[i][0] && v <= box[i][1]) && inside(c, outer) && !holes.some(h => inside(c, h)));
+      if (g) b.use = g.use;
+    }
+  }
   function num(v) {
     if (v == null) return NaN;
     const m = String(v).replace(',', '.').match(/-?\d+(\.\d+)?/);
@@ -966,7 +1010,7 @@ const I18N = (() => {
     const K = boundary(opt, P);
     const m = { W, H, clip: K, shape: opt.shape || 'rect', bbox: b, buildings: [], roads: [], rails: [], waterways: [], water: [], green: [] };
     const xy = g => g.filter(Boolean).map(p => P.fwd(p.lon, p.lat));
-    const defH = opt.defaultHeight || 9;
+    const defH = opt.defaultHeight || 9, grounds = [];
 
     for (const el of (json.elements || [])) {
       const t = el.tags || {};
@@ -994,10 +1038,11 @@ const I18N = (() => {
         for (const p of polys) {
           const c = centroid(p.outer);
           if (!insideK(c, K)) continue;   // keep whole buildings whose centre is inside
-          m.buildings.push({ outer: orient(p.outer, true), holes: p.holes.map(hh => orient(hh, false)), height: h, plain: h, tagged, vol });   // plain: height as a simple box
+          m.buildings.push({ outer: orient(p.outer, true), holes: p.holes.map(hh => orient(hh, false)), height: h, plain: h, tagged, vol, use: buildingUse(t), plainTag: t.building === 'yes' });   // plain: height as a simple box
         }
         continue;
       }
+      const ground = opt.uses && polys && groundUse(t); if (ground) for (const p of polys) grounds.push({ ...p, use: ground });
       if (t.highway && el.type === 'way') {
         const c = HW[t.highway]; if (!c || tunnel) continue;
         let w = num(t.width); if (!(w > 0 && w < 80)) w = c[1];
@@ -1020,6 +1065,7 @@ const I18N = (() => {
         pushArea(m.green, polys, K, opt.clipper);
       }
     }
+    if (grounds.length) usesFromGrounds(m, grounds);
     return m;
   }
   function pushArea(list, polys, K, clipper) {
@@ -2534,12 +2580,42 @@ const Print = (() => {
   let open = false, view = { lat: 0, lon: 0, angle: 0 }, site = null, siteKey = '', data = null, loading = null, saving = false, note = '', noteErr = false;
   let crop = { l: 0, t: 0, r: 0, b: 0 };        // mm taken off each side of the picture
 
+  // ---- what is on the sheet: the map, the satellite view, the black plan or the site analysis. The last two have layers to switch ----
+  const kindNow = () => picked('pkind'), LAYER_BOXES = [...document.querySelectorAll('#pLayers input')];
+  const chosen = { plan: new Set(['buildings']), analysis: new Set(['buildings', 'uses', 'roads', 'green', 'water', 'rail']) };
+  const both = () => $('pBoth').checked && /^(map|sat)$/.test(kindNow());
+  const USES = [['homes', 'Homes', '#F2C14E'], ['shops', 'Shops and offices', '#D1495B'], ['public', 'Public buildings', '#2E7EBB'], ['worship', 'Places of worship', '#5B3A8C'], ['industry', 'Industry', '#9A7B5F']];
+  const LOOK = {
+    plan: { green: '#EDEDED', water: '#D2D2D2', stream: '#D2D2D2', rail: '#555555', building: '#000000' },
+    analysis: { green: '#BFE0B0', water: '#A6D3EE', stream: '#A6D3EE', major: '#4A5160', minor: '#949CA9', path: '#BFC4CC', rail: '#1B2447', building: '#CED3DB', edge: '#A0A7B4' }
+  };
+  function legend(on) {          // [text, colour, drawn as: area, line or dashes]
+    const c = LOOK.analysis, L = [];
+    if (on.has('uses')) for (const [, t, col] of USES) L.push([t, col]);
+    if (on.has('buildings')) L.push([on.has('uses') ? 'Other or not recorded' : 'Buildings', c.building]);
+    if (on.has('roads')) L.push(['Main streets', c.major, 1.3], ['Streets', c.minor, 0.9], ['Paths', c.path, 0.5]);
+    if (on.has('green')) L.push(['Green space', c.green]);
+    if (on.has('water')) L.push(['Water', c.water]);
+    if (on.has('rail')) L.push(['Railways', c.rail, 0.3, true]);
+    return L;
+  }
+  const KEY_ROW = 4.6, KEY_TEXT = 2.6;
+  function keyRows(on, W) {      // the legend in rows that fit the sheet
+    const rows = []; let x = Infinity;
+    for (const [t, col, line, dash] of legend(on)) {
+      const w = 6.5 + textWidth(tr(t), KEY_TEXT) + 4.5; if (x + w - 4.5 > W) { rows.push([]); x = 0; }
+      rows[rows.length - 1].push({ t: tr(t), col, line, dash, x }); x += w;
+    }
+    return rows;
+  }
+  const keyOn = kind => kind === 'analysis' && $('pKey').checked;
+
   // ---- sheet geometry ----
   const scale = () => Math.min(100000, Math.max(50, Math.round(+$('pScale').value) || 1000));
   function sheet() {
     let [w, h] = PAPER[picked('paper')]; if (picked('orient') === 'land') [w, h] = [h, w];
-    const W = w - 2 * MARGIN, H = h - 2 * MARGIN - STRIP, s = scale(), f = { x: MARGIN + crop.l, y: MARGIN + crop.t, w: W - crop.l - crop.r, h: H - crop.t - crop.b };
-    return { w, h, W, H, f, cx: f.x + f.w / 2, cy: f.y + f.h / 2, s, k: 1000 / s };      // k: mm on paper per metre of ground
+    const W = w - 2 * MARGIN, rows = keyOn(kindNow()) ? keyRows(chosen.analysis, W).length : 0, key = rows && rows * KEY_ROW + 1, H = h - 2 * MARGIN - STRIP - key, s = scale(), f = { x: MARGIN + crop.l, y: MARGIN + crop.t, w: W - crop.l - crop.r, h: H - crop.t - crop.b };
+    return { w, h, W, H, key, f, cx: f.x + f.w / 2, cy: f.y + f.h / 2, s, k: 1000 / s };      // k: mm on paper per metre of ground
   }
   const reach = S => Math.hypot(S.f.w, S.f.h) / S.k;                                // metres, corner to corner
   function perDegree(lat) {      // true metres per degree on the WGS84 ellipsoid, so distances can be measured off the paper
@@ -2561,7 +2637,7 @@ const Print = (() => {
   const shapeOn = P => site.ring.map(p => P.to(p[0], p[1]));
 
   // ---- map data ----
-  const LAYERS = { buildings: true, roads: true, rail: true, water: true, green: true };
+  const LAYERS = { buildings: true, roads: true, rail: true, water: true, green: true, uses: true };
   const covers = (d, S, v) => { const P = placer(S, v); return !!d && corners(S.f).every(([x, y]) => { const [lon, lat] = P.from(x, y); return lon >= d.b.w && lon <= d.b.e && lat >= d.b.s && lat <= d.b.n; }); };
   function chains(roads) {       // pieces of one street, joined end to end, so its name has room
     const by = new Map(), out = [], key = p => p[0].toFixed(2) + ' ' + p[1].toFixed(2);
@@ -2579,10 +2655,10 @@ const Print = (() => {
     return out.sort((a, b) => rank[a.cls] - rank[b.cls]);
   }
   function prepare(json, b) {
-    const Q = C.projector(b), m = C.extract(json, b, { shape: 'rect', width: Q.W, height: Q.H, angle: 0 }), item = rings => ({ rings, bb: box(rings[0]) }), widths = new Map();
+    const Q = C.projector(b), m = C.extract(json, b, { shape: 'rect', width: Q.W, height: Q.H, angle: 0, uses: true }), item = rings => ({ rings, bb: box(rings[0]) }), widths = new Map();
     for (const r of m.roads) { const k = r.cls + r.width; if (!widths.has(k)) widths.set(k, { cls: r.cls, width: r.width, items: [] }); widths.get(k).items.push(item([r.pts])); }
     const solid = l => l.map(a => item([a.outer, ...a.holes])), lines = l => l.map(a => item([a.pts]));
-    return { b, Q, green: solid(m.green), water: solid(m.water), streams: lines(m.waterways), roads: [...widths.values()], rails: lines(m.rails), buildings: solid(m.buildings), names: chains(m.roads), paths: new Map() };
+    return { b, Q, green: solid(m.green), water: solid(m.water), streams: lines(m.waterways), roads: [...widths.values()], rails: lines(m.rails), buildings: solid(m.buildings), uses: USES.map(([id, , fill]) => ({ fill, items: solid(m.buildings.filter(b => b.use === id)) })), names: chains(m.roads), paths: new Map() };
   }
   function layers(d, k) {        // what to draw, bottom first. Widths are metres of ground, k turns the thinnest allowed mm into metres
     const mm = v => v / k, L = [{ items: d.green, fill: '#D5E8C8' }, { items: d.water, fill: '#BBD8EE' }, { items: d.streams, line: '#8FBEE0', w: mm(0.5) }];
@@ -2593,6 +2669,20 @@ const Print = (() => {
     L.push({ items: d.rails, line: '#555555', w: mm(0.3), dash: [mm(1.8), mm(1)] }, { items: d.buildings, fill: '#C3C9D6', line: '#4B5674', w: mm(0.1) });
     return L.filter(l => l.items.length);
   }
+  function switched(d, k, kind, on) {      // the same for the black plan and the site analysis, with only the layers in `on`
+    const mm = v => v / k, c = LOOK[kind], L = [], by = cls => d.roads.filter(r => r.cls === cls), least = { path: 0.2, minor: 0.35, major: 0.6 }, wide = r => Math.max(r.width, mm(least[r.cls]));
+    if (on.has('green')) L.push({ items: d.green, fill: c.green });
+    if (on.has('water')) L.push({ items: d.water, fill: c.water }, { items: d.streams, line: c.stream, w: mm(0.5) });
+    if (on.has('roads')) {
+      if (kind === 'plan') { for (const [col, more] of [['#8C8C8C', 0.24], ['#FFFFFF', 0]]) for (const cls of ['path', 'minor', 'major']) for (const r of by(cls)) L.push({ items: r.items, line: col, w: wide(r) + mm(more) }); }
+      else for (const cls of ['path', 'minor', 'major']) for (const r of by(cls)) L.push({ items: r.items, line: c[cls], w: wide(r) });
+    }
+    if (on.has('rail')) L.push({ items: d.rails, line: c.rail, w: mm(0.3), dash: [mm(1.8), mm(1)] });
+    if (on.has('buildings')) L.push({ items: d.buildings, fill: c.building, line: c.edge || c.building, w: mm(c.edge ? 0.1 : 0.03) });      // the hairline closes the gaps between neighbours
+    if (on.has('uses') && kind === 'analysis') for (const u of d.uses) L.push({ items: u.items, fill: u.fill, line: '#FFFFFF', w: mm(0.08) });
+    return L.filter(l => l.items.length);
+  }
+  const drawList = (d, k, kind, on) => kind === 'map' ? layers(d, k) : switched(d, k, kind, on);
   const ruler = document.createElement('canvas').getContext('2d');
   const textWidth = (t, size, weight = 400) => { ruler.font = `${weight} 100px ${FONT}`; return ruler.measureText(t).width * size / 100; };
   function streetNames(d, S, P) {      // names along straight stretches, never on top of each other
@@ -2655,13 +2745,20 @@ const Print = (() => {
     for (let i = 0; i < 4; i++) to.poly([[bx + w * i / 4, y + 0.4], [bx + w * (i + 1) / 4, y + 0.4], [bx + w * (i + 1) / 4, y + 1.9], [bx + w * i / 4, y + 1.9]], i % 2 ? '#FFFFFF' : INK, INK, 0.15);
     for (const [q, t] of [[0, '0'], [w / 2, String(num(len / 2))], [w, num(len) + ' ' + unit]]) to.text({ t, x: bx + q, y: y + 4, size: 2.2, align: 'center' });
   }
+  function key(to, S, on) {      // the legend, between the picture and the strip
+    keyRows(on, S.W).forEach((row, i) => { for (const e of row) {
+      const x = MARGIN + e.x, y = S.h - MARGIN - STRIP - S.key + 1.6 + (i + 0.5) * KEY_ROW, bar = (a, b) => to.poly([[x + a, y - e.line / 2], [x + b, y - e.line / 2], [x + b, y + e.line / 2], [x + a, y + e.line / 2]], e.col);
+      if (!e.line) to.poly([[x, y - 1.4], [x + 5, y - 1.4], [x + 5, y + 1.4], [x, y + 1.4]], e.col, '#8A93A3', 0.1); else if (e.dash) { bar(0, 1.8); bar(3.2, 5); } else bar(0, 5);
+      to.text({ t: e.t, x: x + 6.5, y: y + 0.1, size: KEY_TEXT });
+    } });
+  }
   function strip(to, S, v, kind) {
     const y = S.h - MARGIN - STRIP + 2, x = MARGIN, big = `1:${S.s}`;
     to.text({ t: big, x, y: y + 3, size: 5, weight: 500 }); if ($('pText').checked) to.text({ t: picked('paper'), x: x + textWidth(big, 5, 500) + 2.5, y: y + 3.3, size: 3.4 });
     if ($('pBar').checked) scaleBar(to, S.k, x + 46, y);
     // the data credit always stays: the OpenStreetMap and Esri terms require it on the map itself or next to it
     to.text({ t: kind === 'sat' ? SAT_CREDIT : OSM_CREDIT, x, y: y + 7.6, size: 1.9 });
-    if ($('pText').checked) to.text({ t: `${v.lat.toFixed(5)}, ${v.lon.toFixed(5)} · solarplot.art`, x, y: y + 10.2, size: 1.9 });
+    if ($('pText').checked) to.text({ t: `${{ plan: tr('Black plan') + ' · ', analysis: tr('Site analysis') + ' · ' }[kind] || ''}${v.lat.toFixed(5)}, ${v.lon.toFixed(5)} · solarplot.art`, x, y: y + 10.2, size: 1.9 });
     if (!$('pNorth').checked) return;
     const nx = S.w - MARGIN - 6, ny = y + 5.5, a = v.angle * Math.PI / 180, turn = (px, py) => [nx + px * Math.cos(a) - py * Math.sin(a), ny + px * Math.sin(a) + py * Math.cos(a)];
     to.poly([turn(0, -2.6), turn(1.9, 4), turn(0, 2.7), turn(-1.9, 4)], INK); const [tx, ty] = turn(0, -4.2); to.text({ t: 'N', x: tx, y: ty, size: 2.8, weight: 500, align: 'center' });
@@ -2692,7 +2789,7 @@ const Print = (() => {
     } else if (data) {
       const m = affine((x, y) => P.to(...data.Q.inv(x, y)), 1000);
       g.transform(m[0] * q, m[1] * q, m[2] * q, m[3] * q, m[4] * q, m[5] * q); g.fillStyle = '#fff'; g.fillRect(0, 0, data.Q.W, data.Q.H); g.lineCap = g.lineJoin = 'round';
-      for (const l of layers(data, S.k)) {
+      for (const l of drawList(data, S.k, kind, chosen[kind])) {
         let p = data.paths.get(l.items);
         if (!p) { p = new Path2D(); for (const it of l.items) for (const r of it.rings) { r.forEach((c, i) => i ? p.lineTo(c[0], c[1]) : p.moveTo(c[0], c[1])); if (l.fill) p.closePath(); } data.paths.set(l.items, p); }
         if (l.fill) { g.fillStyle = l.fill; g.fill(p); }
@@ -2705,7 +2802,7 @@ const Print = (() => {
     if (shapeOnly()) screenTo(g, q).poly(shapeOn(P), null, INK, 0.35);
     snap = { cv: c, w: f.w, h: f.h, v: { ...view }, key: snapKey(S) }; cost = performance.now() - t0;
   }
-  const snapKey = S => [S.w, S.h, S.s, q, picked('pkind'), $('pShape').checked, $('pNames').checked].join();
+  const snapKey = S => [S.w, S.h, S.s, q, kindNow(), $('pShape').checked, $('pNames').checked, ...(chosen[kindNow()] || [])].join();
   function handleAt(S) { const r = Math.min(S.f.w, S.f.h) * 0.4, a = view.angle * Math.PI / 180; return [S.cx + r * Math.sin(a), S.cy - r * Math.cos(a)]; }
   function draw() {
     frame = 0; if (!open) return;
@@ -2716,7 +2813,7 @@ const Print = (() => {
     // while a heavy map is being dragged, slide the last picture and redraw it once the hand rests
     const c = placer(S, view).to(snap.v.lon, snap.v.lat); g.save(); g.beginPath(); g.rect(f.x * q, f.y * q, f.w * q, f.h * q); g.clip(); g.fillStyle = '#E8EEF3'; g.fillRect(0, 0, cv.width, cv.height);
     g.translate(c[0] * q, c[1] * q); g.rotate((view.angle - snap.v.angle) * Math.PI / 180); g.drawImage(snap.cv, -snap.w * q / 2, -snap.h * q / 2); g.restore();
-    to.poly(corners(f), null, INK, 0.25); strip(to, S, view, picked('pkind'));
+    to.poly(corners(f), null, INK, 0.25); strip(to, S, view, kindNow()); if (keyOn(kindNow())) key(to, S, chosen.analysis);
     g.fillStyle = '#fff'; g.strokeStyle = '#2C3B73'; g.lineWidth = 2 * dpr;       // crop handles
     for (const u of [0, 0.5, 1]) for (const v of [0, 0.5, 1]) if (u !== 0.5 || v !== 0.5) { const e = 9 * dpr; g.beginPath(); g.rect((f.x + f.w * u) * q - e / 2, (f.y + f.h * v) * q - e / 2, e, e); g.fill(); g.stroke(); }
     const h = handleAt(S), r = 13 * dpr; g.strokeStyle = 'rgba(44,59,115,.55)'; g.lineWidth = 1.5 * dpr; g.setLineDash([4 * dpr, 4 * dpr]); g.beginPath(); g.moveTo(S.cx * q, S.cy * q); g.lineTo(h[0] * q, h[1] * q); g.stroke(); g.setLineDash([]);
@@ -2749,7 +2846,7 @@ const Print = (() => {
     for (const [id, v] of [['pW', sheet().f.w], ['pH', sheet().f.h]]) if (document.activeElement !== $(id)) $(id).value = Math.round(v * 10) / 10;
     const S = sheet(), m = v => Math.round(v / S.k).toLocaleString('en'), here = open ? view : { lat: map.getCenter().lat }, dpi = photoDpi(S, here, 19);
     $('pInfo').textContent = tooFar(S) ? tr('That is more than {0} km of ground. Choose a smaller paper or a larger scale, such as 1:{1}.', MAX_SIDE / 1000, SCALES.find((s, i) => reach(S) * (SCALES[i + 1] || 1e9) / S.s > MAX_SIDE) || 200)
-      : tr('The sheet shows {0} × {1} m.', m(S.f.w), m(S.f.h)) + ((picked('pkind') === 'sat' || $('pBoth').checked) && dpi < 90 ? ' ' + tr('Photos are soft at this scale ({0} cm per pixel).', Math.round(photoSize(here.lat, 19) * 100)) : '');
+      : tr('The sheet shows {0} × {1} m.', m(S.f.w), m(S.f.h)) + ((kindNow() === 'sat' || both()) && dpi < 90 ? ' ' + tr('Photos are soft at this scale ({0} cm per pixel).', Math.round(photoSize(here.lat, 19) * 100)) : '');
     $('pInfo').style.color = tooFar(S) ? 'var(--err)' : '';
     $('pGo').disabled = saving || tooFar(S);
   }
@@ -2757,12 +2854,12 @@ const Print = (() => {
   // ---- loading the map under the sheet ----
   let since = 0, ticking = 0, failed = null;
   function waiting() {           // the message on the sheet itself
-    const on = !!loading || !!failed && picked('pkind') === 'map'; $('pWait').hidden = !on; $('pRetry').hidden = !failed || !!loading; if (!on) return;
+    const on = !!loading || !!failed && kindNow() !== 'sat'; $('pWait').hidden = !on; $('pRetry').hidden = !failed || !!loading; if (!on) return;
     $('pWaitT').textContent = loading ? tr('Loading the map… {0} s', Math.round((Date.now() - since) / 1000)) : tr('The map did not load');
     $('pWaitS').textContent = loading ? tr('It comes from free servers that can be slow when busy.') : say(failed);
   }
   async function load() {
-    const S = sheet(); if (picked('pkind') !== 'map' && !(saving && $('pBoth').checked) || tooFar(S) || covers(data, S, view)) return;
+    const S = sheet(); if (kindNow() === 'sat' && !(saving && both()) || tooFar(S) || covers(data, S, view)) return;
     if (loading) { await loading.catch(() => { }); return load(); }
     since = Date.now(); failed = null;
     loading = (async () => {
@@ -2827,7 +2924,7 @@ const Print = (() => {
     const id = await F.stream('', bytes(page.ops.join('')));
     F.pages.push(F.add(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${N(w * PT)} ${N(h * PT)}]/Contents ${id} 0 R/Resources<</XObject<<${[...page.images].map(i => `/I${i} ${i} 0 R`).join('')}>>>>>>`));
   }
-  async function pdfPage(F, S, v, kind) {
+  async function pdfPage(F, S, v, kind, on) {
     const page = newPage(S.h), f = S.f, P = placer(S, v), only = shapeOnly();
     page.ops.push(`q ${N(f.x)} ${N(f.y)} ${N(f.w)} ${N(f.h)} re W n\n${only ? outline(shapeOn(P)) + 'W n\n' : ''}`);
     if (kind === 'sat') {
@@ -2850,7 +2947,7 @@ const Print = (() => {
     } else {
       const m = affine((x, y) => P.to(...data.Q.inv(x, y)), 1000), see = box(corners(f).map(([x, y]) => data.Q.fwd(...P.from(x, y)))), c2 = v => String(Math.round(v * 100) / 100);
       page.ops.push(`q ${m.map(v => v.toFixed(9)).join(' ')} cm 1 j\n`);
-      for (const l of layers(data, S.k)) {
+      for (const l of drawList(data, S.k, kind, on)) {
         page.ops.push(`${l.fill ? RGB(l.fill) + ' rg ' : ''}${l.line ? `${RGB(l.line)} RG ${N(l.w)} w ${l.dash ? 0 : 1} J [${(l.dash || []).map(N).join(' ')}] 0 d` : ''}\n`);
         const reachM = l.w || 0, area = [see[0] - reachM, see[1] - reachM, see[2] + reachM, see[3] + reachM], end = l.fill ? (l.line ? 'h B\n' : 'h f\n') : 'S\n';
         for (const it of l.items) if (meets(it.bb, area)) page.ops.push(it.rings.map(r => r.map((p, i) => c2(p[0]) + ' ' + c2(p[1]) + (i ? ' l' : ' m')).join(' ')).join(l.fill ? ' h ' : ' ') + ' ' + end);
@@ -2861,7 +2958,7 @@ const Print = (() => {
     const jobs = [], sink = pdfTo(F, page), to = { poly: sink.poly, text: o => jobs.push(o) };
     if (kind === 'map') streetNames(data, S, P).forEach(to.text);
     if (only) { page.ops.push(`q ${N(f.x)} ${N(f.y)} ${N(f.w)} ${N(f.h)} re W n\n`); to.poly(shapeOn(P), null, INK, 0.35); page.ops.push('Q\n'); }
-    to.poly(corners(f), null, INK, 0.25); strip(to, S, v, kind);
+    to.poly(corners(f), null, INK, 0.25); strip(to, S, v, kind); if (keyOn(kind)) key(to, S, on);
     for (const o of jobs) await sink.text(o);
     await endPage(F, page, S.w, S.h);
   }
@@ -2869,12 +2966,13 @@ const Print = (() => {
     if (saving) return;
     saving = true; cv.classList.add('busy'); for (const el of $('print').querySelectorAll('input,button')) el.disabled = true;
     try {
-      const S = sheet(), v = { ...view }, kind = picked('pkind'), kinds = $('pBoth').checked ? [kind, kind === 'map' ? 'sat' : 'map'] : [kind], F = pdfFile();
-      if (kinds.includes('map')) { await load(); if (!covers(data, S, v)) throw fail('The map has not loaded yet. Try again in a moment.'); }
+      const S = sheet(), v = { ...view }, kind = kindNow(), kinds = both() ? [kind, kind === 'map' ? 'sat' : 'map'] : [kind], F = pdfFile();
+      if (kind !== 'sat' || both()) { await load(); if (!covers(data, S, v)) throw fail('The map has not loaded yet. Try again in a moment.'); }
       await document.fonts.load(`400 20px "Space Grotesk"`).catch(() => { });
       say_(() => tr('Writing {0}…', 'PDF')); await pause();
-      for (const k of kinds) await pdfPage(F, S, v, k);
-      save(F.finish(), 'pdf', `solarplot_${picked('paper')}_1-${S.s}_${v.lat.toFixed(5)}_${v.lon.toFixed(5)}`);
+      const on = chosen[kind], alone = kind === 'analysis' && $('pEach').checked ? LAYER_BOXES.map(el => el.dataset.layer).filter(l => l !== 'buildings' && on.has(l)) : [];
+      if (alone.length) for (const l of alone) await pdfPage(F, S, v, kind, new Set(on.has('buildings') ? ['buildings', l] : [l])); else for (const k of kinds) await pdfPage(F, S, v, k, on);
+      save(F.finish(), 'pdf', `solarplot_${{ plan: 'black-plan_', analysis: 'site-analysis_' }[kind] || ''}${picked('paper')}_1-${S.s}_${v.lat.toFixed(5)}_${v.lon.toFixed(5)}`);
       say_('Saved. Print at 100%, not "fit to page".');
     } catch (e) { console.warn(e); say_(e.say || tooHeavy(e) || e.message, true); }
     saving = false; cv.classList.remove('busy'); for (const el of $('print').querySelectorAll('input,button')) el.disabled = false; info();
@@ -2942,6 +3040,15 @@ const Print = (() => {
   $('pScales').innerHTML = SCALES.map(s => `<button type="button" data-s="${s}">1:${s}</button>`).join('') + '<button type="button" data-s="fit"></button>';
   $('pScales').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.s === 'fit') return fit(); $('pScale').value = b.dataset.s; changed(); });
   $('pScale').addEventListener('input', changed); $('pScale').addEventListener('change', () => { $('pScale').value = scale(); changed(); });
+  function kindRows() {          // only the ticks that belong to what is on the sheet
+    const k = kindNow(), on = chosen[k], hide = (id, h) => { $(id).closest('label').hidden = h; }; $('pLayers').hidden = !on;
+    for (const el of LAYER_BOXES) { el.checked = !!on && on.has(el.dataset.layer); if (el.dataset.layer === 'uses') el.closest('label').hidden = k !== 'analysis'; }
+    hide('pEach', k !== 'analysis'); hide('pKey', k !== 'analysis'); hide('pBoth', !!on); hide('pNames', !!on);
+  }
+  $('pLayers').addEventListener('change', e => { chosen[kindNow()][e.target.checked ? 'add' : 'delete'](e.target.dataset.layer); });
+  for (const el of document.querySelectorAll('input[name=pkind]')) el.addEventListener('change', kindRows);
+  for (const [id, k] of [['planOpen', 'plan'], ['analysisOpen', 'analysis']]) $(id).addEventListener('click', () => { document.querySelector(`input[name=pkind][value=${k}]`).checked = true; kindRows(); fit(); show(true); });
+  kindRows();
   $('print').addEventListener('change', e => { if (/^(paper|orient)$/.test(e.target.name)) crop = { l: 0, t: 0, r: 0, b: 0 }; if (e.target.type === 'radio' || e.target.type === 'checkbox') changed(); });
   $('pAngr').addEventListener('input', () => { setTurn(+$('pAngr').value); changed(); });
   $('pAng').addEventListener('input', () => { view.angle = clampA($('pAng').value); $('pAngr').value = view.angle; changed(); });

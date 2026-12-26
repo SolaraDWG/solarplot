@@ -479,6 +479,7 @@ body.printing aside:not(.print),body.printing .phead h2{display:none}
     <div class="bar2">
       <label><span data-i="sPaper">Paper</span><select id="sPaper"><option>A0</option><option>A1</option><option>A2</option><option selected>A3</option><option>A4</option></select></label>
       <label><span data-i="pScaleL">Scale</span><select id="sScale"></select></label>
+      <label><span data-i="pLang">Language</span><select id="sLang" class="plang" title="Language of the text on the PDF" data-ia="title"></select></label>
       <label><span data-i="sTall">Heights</span><select id="sTall"><option value="1" selected>× 1</option><option value="2">× 2</option><option value="5">× 5</option><option value="10">× 10</option></select></label>
       <label class="ck"><input type="checkbox" id="sBld" checked> <span data-i="sBld">Buildings</span></label>
       <label class="ck"><input type="checkbox" id="sBack" checked> <span data-i="sBack">View behind (100 m)</span></label>
@@ -548,6 +549,7 @@ body.printing aside:not(.print),body.printing .phead h2{display:none}
       <div class="line"><label for="pDark" data-i="pDark">Darkness</label><input id="pDark" type="range" min="5" max="100" step="5" value="55"><output id="pDarkT" for="pDark"></output></div>
       <p class="fmt" id="pSunT" role="status"></p>
     </div>
+    <div class="line"><label for="pLang" data-i="pLang">Language</label><select id="pLang" class="plang" title="Language of the text on the PDF" data-ia="title"></select></div>
     <div class="ticks">
       <label class="ck wide" hidden><input type="checkbox" id="pEach"> <span data-i="pEach">Each layer on its own page</span></label>
       <label class="ck" hidden><input type="checkbox" id="pKey" checked> <span data-i="pKey">Legend</span></label>
@@ -613,7 +615,7 @@ const I18N = (() => {
     pRetry: 'ხელახლა ცდა', pTitle: 'მასშტაბში ბეჭდვა (PDF)', pPort: 'შვეული', pLand: 'თარაზული', pScaleL: 'მასშტაბი', pBoth: 'ორივე (2 გვ.)', pNames: 'ქუჩები', pBar: 'სახაზავი', pNorth: 'ჩრდილოეთი', pText: 'ინფორმაცია',
     pShape: 'ფიგურა', pPlace: 'ფურცელზე განთავსება', pMove: 'გადასატანად გადაათრიეთ რუკა, მოსაბრუნებლად ↻, მოსაჭრელად კი გვერდები ან კუთხეები.', pW: 'ზომა, მმ', pFull: 'სრულად', pAngle: 'მობრუნ. °',
     pReset: 'ცენტრში', pGo: 'PDF-ის შენახვა', pBack: '← რუკაზე დაბრუნება',
-    kPlan: 'შავი გეგმა', kShadow: 'ჩრდილების გეგმა', lTrees: 'ხეები', pShade: 'ჩრდილები', pHour: 'დრო', pDay: 'თარიღი', pDark: 'სიმუქე', pInks: 'ფერები', pInkReset: 'საწყისი ფერები', kAnalysis: 'ტერიტორიის ანალიზი', lUses: 'შენობის ფუნქცია', lRoads: 'ქუჩები', lGreen: 'მწვანე ზონები', lRail: 'რკინიგზა', pEach: 'თითო ფენა ცალკე გვერდზე', pKey: 'ლეგენდა',
+    pLang: 'ენა', kPlan: 'შავი გეგმა', kShadow: 'ჩრდილების გეგმა', lTrees: 'ხეები', pShade: 'ჩრდილები', pHour: 'დრო', pDay: 'თარიღი', pDark: 'სიმუქე', pInks: 'ფერები', pInkReset: 'საწყისი ფერები', kAnalysis: 'ტერიტორიის ანალიზი', lUses: 'შენობის ფუნქცია', lRoads: 'ქუჩები', lGreen: 'მწვანე ზონები', lRail: 'რკინიგზა', pEach: 'თითო ფენა ცალკე გვერდზე', pKey: 'ლეგენდა',
     v3: '3D ხედი', v3Mouse: 'მოსაბრუნებლად გადაათრიეთ, მასშტაბი: გორგოლაჭი, გადასაადგილებლად: მარჯვენა ღილაკი.', v3Touch: 'ერთი თითით აბრუნებთ, ორი თითით აახლოებთ და გადააადგილებთ.',
     sTitle: 'რელიეფის ჭრილი', sFlip: 'მეორე მხარეს ხედვა', sPaper: 'ქაღალდი', sTall: 'სიმაღლე', sBld: 'შენობები', sBack: 'ხედი ჭრილს მიღმა (100 მ)',
     tSize: 'სისქე', tHard: 'სიმკვეთრე', tUndo: 'გაუქმება', tClear: 'წაშლა', tDone: 'დასრულება',
@@ -640,6 +642,8 @@ const I18N = (() => {
     'ZIP saved without 3DM, because this area is too big for that format.': 'ZIP შენახულია 3DM-ის გარეშე, რადგან ტერიტორია ამ ფორმატისთვის ძალიან დიდია.',
     'This model is too heavy for this device. Turn off some layers or pick a smaller area.': 'ეს მოდელი ამ მოწყობილობისთვის ძალიან მძიმეა. გამორთეთ ზოგი ფენა ან აირჩიეთ უფრო მცირე ტერიტორია.',
     // print
+    'Language of the text on the PDF': 'PDF-ის ტექსტის ენა', 'Map data': 'რუკის მონაცემები', 'Imagery': 'ფოტო', 'km': 'კმ',
+    'Terrain: {0}, for context, not for survey': 'რელიეფი: {0}, მხოლოდ კონტექსტისთვის, აზომვისთვის არ გამოდგება',
     'Paper size and coordinates': 'ქაღალდის ზომა და კოორდინატები', 'Picture width (mm)': 'სურათის სიგანე (მმ)', 'Picture height (mm)': 'სურათის სიმაღლე (მმ)', 'Paper': 'ქაღალდი', 'Paper direction': 'ფურცლის მიმართულება', 'Fit shape': 'მორგება', 'Sheet of paper. Drag the map to move it, or use the arrow keys.': 'ფურცელი. რუკის გადასატანად გადაათრიეთ ის ან გამოიყენეთ ისრები.',
     'The sheet shows {0} × {1} m.': 'ფურცელზე ჩანს {0} × {1} მ.', 'That is more than {0} km of ground. Choose a smaller paper or a larger scale, such as 1:{1}.': 'ეს {0} კმ-ზე მეტია. აირჩიეთ უფრო მცირე ფურცელი ან უფრო მსხვილი მასშტაბი, მაგალითად 1:{1}.',
     'Photos are soft at this scale ({0} cm per pixel).': 'ფოტო ბუნდოვანი იქნება ({0} სმ/პიქსელი).',
@@ -722,7 +726,8 @@ const I18N = (() => {
   const attrs = [...document.querySelectorAll('[data-ia]')].flatMap(el => el.dataset.ia.split(' ').map(a => ({ el, a, en: el.getAttribute(a) })));
   const listeners = [];
   let lang = 'en';
-  const tr = (s, ...args) => (lang === 'ka' && has(KA, s) ? KA[s] : String(s)).replace(/\{(\d)\}/g, (m, i) => args[i]);
+  const fill = (s, args) => String(s).replace(/\{(\d)\}/g, (m, i) => args[i]);
+  const ka = s => has(KA, s) ? KA[s] : s, tr = (s, ...args) => fill(lang === 'ka' ? ka(s) : s, args);
   function set(l) {
     lang = l === 'ka' ? 'ka' : 'en';
     document.documentElement.lang = lang; document.title = tr(title);
@@ -736,7 +741,7 @@ const I18N = (() => {
   });
   let saved = null; try { saved = localStorage.getItem('solarplot-lang'); } catch (e) { }
   set(saved);
-  return { tr, onChange: f => listeners.push(f), get lang() { return lang; } };
+  return { tr, ka, fill, onChange: f => listeners.push(f), get lang() { return lang; } };
 })();
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -810,6 +815,9 @@ const I18N = (() => {
     landuse: /^(grass|forest|meadow|recreation_ground|village_green|cemetery|orchard|vineyard)$/,
     natural: /^(wood|scrub|grassland|heath)$/
   };
+  // the other names of a street, for the languages a sheet can be printed in
+  const streetNamesIn = t => { const o = {}; for (const l of ['ka', 'en', 'ru', 'de', 'fr', 'es', 'it', 'hi', 'zh', 'ja', 'ko']) { const n = t['name:' + l] || l === 'zh' && t['name:zh-Hans']; if (n) o[l] = n; } return o; };
+
   // what a building is used for, only where OpenStreetMap says so
   const HOMES = /^(apartments|residential|house|detached|semidetached_house|terrace|dormitory|bungalow|villa|farm|cabin|static_caravan|houseboat)$/;
   const USES = [
@@ -1080,7 +1088,7 @@ const I18N = (() => {
       if (t.highway && el.type === 'way') {
         const c = HW[t.highway]; if (!c || tunnel) continue;
         let w = num(t.width); if (!(w > 0 && w < 80)) w = c[1];
-        for (const run of clipLine(line, K)) m.roads.push({ pts: run, cls: c[0], width: w, type: t.highway, name: t.name });
+        for (const run of clipLine(line, K)) m.roads.push({ pts: run, cls: c[0], width: w, type: t.highway, name: t.name, names: t.name && streetNamesIn(t) });
         continue;
       }
       if (t.railway && el.type === 'way') {
@@ -2675,12 +2683,85 @@ openLink(); drawPresets(); drawBox(); themed();
 window.addEventListener('hashchange', openLink);
 I18N.onChange(relabel); relabel(); ready = true;
 
+// ---- the language of the text on the sheets. It follows the page until the visitor picks another one ----
+const Paper = (() => {
+  // code, name, the web font for letters Space Grotesk doesn't have, and the script its street names are written in
+  const LANGS = [
+    ['ka', 'ქართული', '', /\p{Script=Georgian}/u], ['en', 'English'], ['ru', 'Русский', 'Noto Sans', /\p{Script=Cyrillic}/u], ['de', 'Deutsch'], ['fr', 'Français'], ['es', 'Español'], ['it', 'Italiano'],
+    ['hi', 'हिन्दी', 'Noto Sans Devanagari', /\p{Script=Devanagari}/u], ['zh', '中文', 'Noto Sans SC', /\p{Script=Han}/u], ['ja', '日本語', 'Noto Sans JP', /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u], ['ko', '한국어', 'Noto Sans KR', /\p{Script=Hangul}/u]
+  ];
+  const COLUMN = ['ru', 'de', 'fr', 'es', 'it', 'hi', 'zh', 'ja', 'ko'];      // Georgian comes from the table of the interface
+  const TEXT = {
+    'Black plan': ['Схема застройки', 'Schwarzplan', 'Plan des pleins et vides', 'Plano de llenos y vacíos', 'Planimetria dei pieni e vuoti', 'फ़िगर-ग्राउंड मानचित्र', '建筑肌理图', '建物配置図（黒塗り）', '건물 배치도(흑백)'],
+    'Site analysis': ['Анализ территории', 'Standortanalyse', 'Analyse du site', 'Análisis del sitio', 'Analisi del sito', 'स्थल विश्लेषण', '场地分析', '敷地分析', '대지 분석'],
+    'Shadow plan': ['План теней', 'Schattenplan', 'Plan des ombres', 'Plano de sombras', 'Planimetria delle ombre', 'छाया मानचित्र', '阴影分析图', '日影図', '그림자 분석도'],
+    'Homes': ['Жильё', 'Wohnen', 'Logements', 'Viviendas', 'Abitazioni', 'आवास', '住宅', '住宅', '주거'],
+    'Shops and offices': ['Магазины и офисы', 'Läden und Büros', 'Commerces et bureaux', 'Tiendas y oficinas', 'Negozi e uffici', 'दुकानें और कार्यालय', '商店和办公', '店舗・事務所', '상점 및 사무실'],
+    'Public buildings': ['Общественные здания', 'Öffentliche Gebäude', 'Bâtiments publics', 'Edificios públicos', 'Edifici pubblici', 'सार्वजनिक भवन', '公共建筑', '公共施設', '공공건물'],
+    'Places of worship': ['Культовые здания', 'Sakralbauten', 'Lieux de culte', 'Lugares de culto', 'Luoghi di culto', 'पूजा स्थल', '宗教场所', '宗教施設', '종교 시설'],
+    'Industry': ['Промышленность', 'Industrie', 'Industrie', 'Industria', 'Industria', 'उद्योग', '工业', '工業', '공업'],
+    'Other or not recorded': ['Прочее или не указано', 'Sonstige oder nicht erfasst', 'Autre ou non renseigné', 'Otros o sin datos', 'Altro o non indicato', 'अन्य या दर्ज नहीं', '其他或未记录', 'その他・記録なし', '기타 또는 기록 없음'],
+    'Buildings': ['Здания', 'Gebäude', 'Bâtiments', 'Edificios', 'Edifici', 'भवन', '建筑', '建物', '건물'],
+    'Main streets': ['Главные улицы', 'Hauptstraßen', 'Rues principales', 'Calles principales', 'Strade principali', 'मुख्य सड़कें', '主要街道', '主要道路', '주요 도로'],
+    'Streets': ['Улицы', 'Straßen', 'Rues', 'Calles', 'Strade', 'सड़कें', '街道', '道路', '도로'],
+    'Paths': ['Дорожки', 'Wege', 'Chemins', 'Senderos', 'Sentieri', 'पगडंडियाँ', '小路', '小道', '보행로'],
+    'Green space': ['Зелёные зоны', 'Grünflächen', 'Espaces verts', 'Zonas verdes', 'Aree verdi', 'हरित क्षेत्र', '绿地', '緑地', '녹지'],
+    'Water': ['Вода', 'Wasser', 'Eau', 'Agua', 'Acqua', 'जल', '水域', '水域', '수역'],
+    'Railways': ['Железные дороги', 'Bahngleise', 'Voies ferrées', 'Vías férreas', 'Ferrovie', 'रेलवे', '铁路', '鉄道', '철도'],
+    'm': ['м', 'm', 'm', 'm', 'm', 'मी', 'm', 'm', 'm'],
+    'km': ['км', 'km', 'km', 'km', 'km', 'किमी', 'km', 'km', 'km'],
+    'Terrain section A–B': ['Разрез рельефа A–B', 'Geländeschnitt A–B', 'Coupe du terrain A–B', 'Sección del terreno A–B', 'Sezione del terreno A–B', 'भू-भाग का अनुप्रस्थ काट A–B', '地形剖面 A–B', '地形断面 A–B', '지형 단면 A–B'],
+    'Heights drawn {0} times taller': ['Высоты увеличены ×{0}', 'Höhen {0}-fach überhöht', 'Hauteurs multipliées par {0}', 'Alturas multiplicadas por {0}', 'Altezze moltiplicate per {0}', 'ऊँचाई {0} गुना बढ़ाकर दिखाई गई', '高度放大 {0} 倍', '高さを{0}倍に強調', '높이 {0}배 과장'],
+    '{0} m long, {1} to {2} m above sea level, A to B {3} m': ['Длина {0} м, высота над уровнем моря {1}–{2} м, от A до B {3} м', 'Länge {0} m, {1} bis {2} m über dem Meeresspiegel, A nach B {3} m', 'Longueur {0} m, altitude de {1} à {2} m, de A à B {3} m', 'Longitud {0} m, de {1} a {2} m sobre el nivel del mar, de A a B {3} m', 'Lunghezza {0} m, da {1} a {2} m sul livello del mare, da A a B {3} m', 'लंबाई {0} मी, समुद्र तल से {1} से {2} मी ऊपर, A से B {3} मी', '长 {0} m，海拔 {1} 至 {2} m，A 到 B {3} m', '長さ {0} m、標高 {1}～{2} m、AからBまで {3} m', '길이 {0} m, 해발 {1}~{2} m, A에서 B까지 {3} m'],
+    'Looking north': ['Вид на север', 'Blick nach Norden', 'Vue vers le nord', 'Vista hacia el norte', 'Vista verso nord', 'उत्तर की ओर दृश्य', '向北看', '北を望む', '북쪽을 바라봄'],
+    'Looking north-east': ['Вид на северо-восток', 'Blick nach Nordosten', 'Vue vers le nord-est', 'Vista hacia el noreste', 'Vista verso nord-est', 'उत्तर-पूर्व की ओर दृश्य', '向东北看', '北東を望む', '북동쪽을 바라봄'],
+    'Looking east': ['Вид на восток', 'Blick nach Osten', 'Vue vers l’est', 'Vista hacia el este', 'Vista verso est', 'पूर्व की ओर दृश्य', '向东看', '東を望む', '동쪽을 바라봄'],
+    'Looking south-east': ['Вид на юго-восток', 'Blick nach Südosten', 'Vue vers le sud-est', 'Vista hacia el sureste', 'Vista verso sud-est', 'दक्षिण-पूर्व की ओर दृश्य', '向东南看', '南東を望む', '남동쪽을 바라봄'],
+    'Looking south': ['Вид на юг', 'Blick nach Süden', 'Vue vers le sud', 'Vista hacia el sur', 'Vista verso sud', 'दक्षिण की ओर दृश्य', '向南看', '南を望む', '남쪽을 바라봄'],
+    'Looking south-west': ['Вид на юго-запад', 'Blick nach Südwesten', 'Vue vers le sud-ouest', 'Vista hacia el suroeste', 'Vista verso sud-ovest', 'दक्षिण-पश्चिम की ओर दृश्य', '向西南看', '南西を望む', '남서쪽을 바라봄'],
+    'Looking west': ['Вид на запад', 'Blick nach Westen', 'Vue vers l’ouest', 'Vista hacia el oeste', 'Vista verso ovest', 'पश्चिम की ओर दृश्य', '向西看', '西を望む', '서쪽을 바라봄'],
+    'Looking north-west': ['Вид на северо-запад', 'Blick nach Nordwesten', 'Vue vers le nord-ouest', 'Vista hacia el noroeste', 'Vista verso nord-ovest', 'उत्तर-पश्चिम की ओर दृश्य', '向西北看', '北西を望む', '북서쪽을 바라봄'],
+    'Map data': ['Данные карты', 'Kartendaten', 'Données cartographiques', 'Datos del mapa', 'Dati della mappa', 'मानचित्र डेटा', '地图数据', '地図データ', '지도 데이터'],
+    'Imagery': ['Снимки', 'Luftbilder', 'Imagerie', 'Imágenes', 'Immagini', 'उपग्रह चित्र', '影像', '画像', '영상'],
+    'Terrain: {0}, for context, not for survey': ['Рельеф: {0}, для общего представления, не для геодезии', 'Gelände: {0}, zur Orientierung, nicht zur Vermessung', 'Terrain : {0}, à titre indicatif, pas pour un relevé', 'Terreno: {0}, orientativo, no apto para topografía', 'Terreno: {0}, indicativo, non valido come rilievo', 'भू-भाग: {0}, केवल संदर्भ के लिए, सर्वेक्षण के लिए नहीं', '地形：{0}，仅供参考，不可用于测量', '地形：{0}、参考用（測量には使用不可）', '지형: {0}, 참고용이며 측량용이 아님']
+  };
+  const has = l => LANGS.some(q => q[0] === l), listeners = [], links = new Map(), boxes = [...document.querySelectorAll('.plang')];
+  let picked = null, fonts = 0; try { picked = localStorage.getItem('solarplot-paper-lang'); } catch (e) { } if (!has(picked)) picked = null;
+  const lang = () => picked || I18N.lang, info = () => LANGS.find(q => q[0] === lang());
+  function tr(s, ...args) { const l = lang(), i = COLUMN.indexOf(l); return I18N.fill(l === 'ka' ? I18N.ka(s) : i >= 0 && TEXT[s] ? TEXT[s][i] : s, args); }
+  function street(name, names) { // the name in this language, else the local one if it can be read, else English
+    const own = names && names[lang()]; if (own) return own;
+    const script = info()[3]; return script && script.test(name) || !/[^\p{Script=Latin}\P{L}]/u.test(name) ? name : names && names.en || name;
+  }
+  const family = () => `"Space Grotesk","Noto Sans Georgian",${info()[2] ? `"${info()[2]}",` : ''}system-ui,sans-serif`;
+  function sheetOf(name) {       // the font's stylesheet, asked for only when its language is used
+    if (!links.has(name)) links.set(name, new Promise(res => {
+      const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = `https://fonts.googleapis.com/css2?family=${name.replace(/ /g, '+')}:wght@400;500&display=swap`; l.onload = res; l.onerror = () => { l.remove(); links.delete(name); res(); }; document.head.append(l);
+    }));
+    return links.get(name);
+  }
+  function ready(more = '') {    // the letters are here, or it took too long and the device's own font has to do
+    const [, , name] = info(), text = COLUMN.includes(lang()) ? Object.values(TEXT).map(t => t[COLUMN.indexOf(lang())]).join('') + more : 'aა' + more;
+    const load = async () => { if (name) await sheetOf(name); await Promise.all(['400', '500'].map(w => document.fonts.load(`${w} 20px ${family()}`, text))); };
+    return Promise.race([load().catch(() => { }), new Promise(res => setTimeout(res, 8000))]);
+  }
+  function changed() { for (const b of boxes) b.value = lang(); for (const f of listeners) f(); const l = lang(); ready().then(() => { if (l === lang()) { fonts++; for (const f of listeners) f(); } }); }
+  for (const b of boxes) {
+    b.innerHTML = LANGS.map(([l, t]) => `<option value="${l}" lang="${l}">${t}</option>`).join(''); b.value = lang();
+    b.addEventListener('change', () => { picked = b.value; try { localStorage.setItem('solarplot-paper-lang', picked); } catch (e) { } changed(); });
+  }
+  I18N.onChange(() => { if (!picked) changed(); });
+  if (info()[2]) ready();
+  return { tr, street, family, ready, onChange: f => listeners.push(f), get lang() { return lang(); }, get stamp() { return lang() + fonts; } };
+})();
+
 // ---- print to scale: a sheet of paper with the map on it, saved as a PDF ----
 // Everything on the sheet is in millimetres from its top left corner. The map is drawn from OSM data (sharp at any size), the satellite view from photo tiles.
 const Print = (() => {
   const PAPER = { A0: [841, 1189], A1: [594, 841], A2: [420, 594], A3: [297, 420], A4: [210, 297] }, SCALES = [200, 500, 1000, 2000, 5000, 10000, 25000];
-  const MARGIN = 10, STRIP = 13, INK = '#1B2447', FONT = '"Space Grotesk","Noto Sans Georgian",system-ui,sans-serif';
-  const OSM_CREDIT = 'Map data © OpenStreetMap contributors, ODbL · openstreetmap.org/copyright', SAT_CREDIT = 'Imagery © Esri, Vantor, Earthstar Geographics, and the GIS User Community';
+  const MARGIN = 10, STRIP = 13, INK = '#1B2447';
+  // the names in the credits stay as their owners write them, in every language
+  const osmCredit = () => Paper.tr('Map data') + ' © OpenStreetMap contributors, ODbL · openstreetmap.org/copyright', satCredit = () => Paper.tr('Imagery') + ' © Esri, Vantor, Earthstar Geographics, and the GIS User Community';
   const cv = $('sheet'), picked = name => document.querySelector(`input[name=${name}]:checked`).value;
   let open = false, view = { lat: 0, lon: 0, angle: 0 }, site = null, siteKey = '', data = null, loading = null, saving = false, note = '', noteErr = false;
   let crop = { l: 0, t: 0, r: 0, b: 0 };        // mm taken off each side of the picture
@@ -2716,8 +2797,8 @@ const Print = (() => {
   function keyRows(on, W) {      // the legend in rows that fit the sheet
     const rows = []; let x = Infinity;
     for (const [t, col, line, dash] of legend(on)) {
-      const w = 6.5 + textWidth(tr(t), KEY_TEXT) + 4.5; if (x + w - 4.5 > W) { rows.push([]); x = 0; }
-      rows[rows.length - 1].push({ t: tr(t), col, line, dash, x }); x += w;
+      const w = 6.5 + textWidth(Paper.tr(t), KEY_TEXT) + 4.5; if (x + w - 4.5 > W) { rows.push([]); x = 0; }
+      rows[rows.length - 1].push({ t: Paper.tr(t), col, line, dash, x }); x += w;
     }
     return rows;
   }
@@ -2762,13 +2843,13 @@ const Print = (() => {
     const by = new Map(), out = [], key = p => p[0].toFixed(2) + ' ' + p[1].toFixed(2);
     for (const r of roads) if (r.name) { if (!by.has(r.name)) by.set(r.name, []); by.get(r.name).push(r); }
     for (const [name, list] of by) {
-      const left = new Set(list), ends = new Map();
+      const left = new Set(list), ends = new Map(), names = Object.assign({}, ...list.map(r => r.names));
       for (const r of list) for (const p of [r.pts[0], r.pts[r.pts.length - 1]]) { const k = key(p); if (!ends.has(k)) ends.set(k, []); ends.get(k).push(r); }
       const grow = pts => { for (;;) {
         const k = key(pts[pts.length - 1]), r = ends.get(k).find(q => left.has(q)); if (!r) return pts;
         left.delete(r); pts = pts.concat((key(r.pts[0]) === k ? r.pts : r.pts.slice().reverse()).slice(1));
       } };
-      for (const r of list) if (left.delete(r)) out.push({ name, cls: r.cls, pts: grow(grow(r.pts.slice()).reverse()) });
+      for (const r of list) if (left.delete(r)) out.push({ name, names, cls: r.cls, pts: grow(grow(r.pts.slice()).reverse()) });
     }
     const rank = { major: 0, minor: 1, path: 2 };
     return out.sort((a, b) => rank[a.cls] - rank[b.cls]);
@@ -2805,7 +2886,7 @@ const Print = (() => {
   // ---- shadow plan: white buildings with thin black outlines, and the shadows they cast on the ground and on lower roofs ----
   const sun = () => { const day = +$('pDay').value; return { on: $('pShade').checked, hour: +$('pHour').value, day, dec: 23.44 * Math.sin((284 + day) / 365 * 2 * Math.PI), dark: +$('pDark').value / 100, trees: chosen.shadow.has('trees') }; };
   const MONTHS = { en: 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec', ka: 'იან თებ მარ აპრ მაი ივნ ივლ აგვ სექ ოქტ ნოე დეკ' };       // not every browser knows Georgian dates
-  const dayText = n => { const d = new Date(2026, 0, n); return d.getDate() + ' ' + MONTHS[I18N.lang].split(' ')[d.getMonth()]; }, hourText = h => Math.floor(h) + ':' + String(h % 1 * 60).padStart(2, '0');
+  const dayText = (n, l = I18N.lang) => { const d = new Date(2026, 0, n); return MONTHS[l] ? d.getDate() + ' ' + MONTHS[l].split(' ')[d.getMonth()] : d.toLocaleDateString(l, { day: 'numeric', month: 'short' }); }, hourText = h => Math.floor(h) + ':' + String(h % 1 * 60).padStart(2, '0');
   let sunCost = 0;
   function shadowsOf(d) {        // worked out once for each position of the sun
     const u = sun(), k = [u.on, u.hour, u.day, u.trees].join(); if (d.cast && d.cast.k === k) return d.cast;
@@ -2824,13 +2905,13 @@ const Print = (() => {
   }
   const drawList = (d, k, kind, on) => kind === 'map' ? layers(d, k) : switched(d, k, kind, on);
   const ruler = document.createElement('canvas').getContext('2d');
-  const textWidth = (t, size, weight = 400) => { ruler.font = `${weight} 100px ${FONT}`; return ruler.measureText(t).width * size / 100; };
+  const textWidth = (t, size, weight = 400) => { ruler.font = `${weight} 100px ${Paper.family()}`; return ruler.measureText(t).width * size / 100; };
   function streetNames(d, S, P) {      // names along straight stretches, never on top of each other
     if (!$('pNames').checked) return [];
     const T = affine((x, y) => P.to(...d.Q.inv(x, y)), 1000), out = [], used = new Set(), f = S.f, ring = shapeOnly() ? shapeOn(P) : corners(f);
     for (const c of d.names) {
       const pts = c.pts.map(p => [T[0] * p[0] + T[2] * p[1] + T[4], T[1] * p[0] + T[3] * p[1] + T[5]]); if (!meets(box(pts), [f.x, f.y, f.x + f.w, f.y + f.h])) continue;
-      const size = { major: 2.8, minor: 2.3, path: 1.9 }[c.cls], w = textWidth(c.name, size), at = [0];
+      const size = { major: 2.8, minor: 2.3, path: 1.9 }[c.cls], t = Paper.street(c.name, c.names), w = textWidth(t, size), at = [0];
       for (let i = 1; i < pts.length; i++) at.push(at[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
       const len = at[at.length - 1]; if (len < w * 1.05) continue;
       let i = 1; const point = s => { while (i < at.length - 1 && at[i] < s) i++; while (i > 1 && at[i - 1] > s) i--; const u = (s - at[i - 1]) / (at[i] - at[i - 1] || 1); return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * u, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * u]; };
@@ -2840,10 +2921,10 @@ const Print = (() => {
         if (b[0] < a[0]) [a, b] = [b, a];
         const inside = p => p[0] > f.x + 2 && p[0] < f.x + f.w - 2 && p[1] > f.y + 2 && p[1] < f.y + f.h - 2 && C.insideK(p, ring); if (!inside(a) || !inside(b)) continue;
         const cells = [], ux = (b[0] - a[0]) / w, uy = (b[1] - a[1]) / w;
-        for (let t = -1; t <= w + 1; t++) for (const o of [-size / 2, 0, size / 2]) cells.push(Math.floor((a[0] + ux * t - uy * o) / 1.5) + ' ' + Math.floor((a[1] + uy * t + ux * o) / 1.5));
+        for (let q = -1; q <= w + 1; q++) for (const o of [-size / 2, 0, size / 2]) cells.push(Math.floor((a[0] + ux * q - uy * o) / 1.5) + ' ' + Math.floor((a[1] + uy * q + ux * o) / 1.5));
         if (cells.some(q => used.has(q))) continue;
         for (const q of cells) used.add(q);
-        out.push({ t: c.name, x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, size, angle: Math.atan2(uy, ux), halo: true, align: 'center' }); next = s + 120;
+        out.push({ t, x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, size, angle: Math.atan2(uy, ux), halo: true, align: 'center' }); next = s + 120;
       }
     }
     return out;
@@ -2883,7 +2964,7 @@ const Print = (() => {
     let len = 1; for (let p = 1; p < 1e6; p *= 10) for (const n of [1, 2, 5]) if (n * p * k <= 50) len = n * p;
     const w = len * k, unit = len >= 1000 ? 'km' : 'm', num = l => unit === 'km' ? l / 1000 : l;
     for (let i = 0; i < 4; i++) to.poly([[bx + w * i / 4, y + 0.4], [bx + w * (i + 1) / 4, y + 0.4], [bx + w * (i + 1) / 4, y + 1.9], [bx + w * i / 4, y + 1.9]], i % 2 ? '#FFFFFF' : INK, INK, 0.15);
-    for (const [q, t] of [[0, '0'], [w / 2, String(num(len / 2))], [w, num(len) + ' ' + unit]]) to.text({ t, x: bx + q, y: y + 4, size: 2.2, align: 'center' });
+    for (const [q, t] of [[0, '0'], [w / 2, String(num(len / 2))], [w, num(len) + ' ' + Paper.tr(unit)]]) to.text({ t, x: bx + q, y: y + 4, size: 2.2, align: 'center' });
   }
   function key(to, S, on) {      // the legend, between the picture and the strip
     keyRows(on, S.W).forEach((row, i) => { for (const e of row) {
@@ -2892,14 +2973,14 @@ const Print = (() => {
       to.text({ t: e.t, x: x + 6.5, y: y + 0.1, size: KEY_TEXT });
     } });
   }
-  const shadowTitle = () => { const u = sun(); return tr('Shadow plan') + (u.on ? `, ${dayText(u.day)}, ${hourText(u.hour)}` : ''); };
+  const shadowTitle = () => { const u = sun(); return Paper.tr('Shadow plan') + (u.on ? `, ${dayText(u.day, Paper.lang)}, ${hourText(u.hour)}` : ''); };
   function strip(to, S, v, kind) {
     const y = S.h - MARGIN - STRIP + 2, x = MARGIN, big = `1:${S.s}`;
     to.text({ t: big, x, y: y + 3, size: 5, weight: 500 }); if ($('pText').checked) to.text({ t: picked('paper'), x: x + textWidth(big, 5, 500) + 2.5, y: y + 3.3, size: 3.4 });
     if ($('pBar').checked) scaleBar(to, S.k, x + 46, y);
     // this line always stays, no switch removes it: the website, and the data credit the OpenStreetMap and Esri terms require
-    to.text({ t: 'solarplot.art · ' + (kind === 'sat' ? SAT_CREDIT : OSM_CREDIT), x, y: y + 7.6, size: 1.9 });
-    if ($('pText').checked) to.text({ t: `${{ plan: tr('Black plan') + ' · ', analysis: tr('Site analysis') + ' · ', shadow: shadowTitle() + ' · ' }[kind] || ''}${v.lat.toFixed(5)}, ${v.lon.toFixed(5)}`, x, y: y + 10.2, size: 1.9 });
+    to.text({ t: 'solarplot.art · ' + (kind === 'sat' ? satCredit() : osmCredit()), x, y: y + 7.6, size: 1.9 });
+    if ($('pText').checked) to.text({ t: `${{ plan: Paper.tr('Black plan') + ' · ', analysis: Paper.tr('Site analysis') + ' · ', shadow: shadowTitle() + ' · ' }[kind] || ''}${v.lat.toFixed(5)}, ${v.lon.toFixed(5)}`, x, y: y + 10.2, size: 1.9 });
     if (!$('pNorth').checked) return;
     const nx = S.w - MARGIN - 6, ny = y + 5.5, a = v.angle * Math.PI / 180, turn = (px, py) => [nx + px * Math.cos(a) - py * Math.sin(a), ny + px * Math.sin(a) + py * Math.cos(a)];
     to.poly([turn(0, -2.6), turn(1.9, 4), turn(0, 2.7), turn(-1.9, 4)], INK); const [tx, ty] = turn(0, -4.2); to.text({ t: 'N', x: tx, y: ty, size: 2.8, weight: 500, align: 'center' });
@@ -2911,7 +2992,7 @@ const Print = (() => {
       poly(p, fill, line, w) { g.beginPath(); p.forEach((c, i) => i ? g.lineTo(c[0] * q, c[1] * q) : g.moveTo(c[0] * q, c[1] * q)); g.closePath(); if (fill) { g.fillStyle = fill; g.fill(); } if (line) { g.strokeStyle = line; g.lineWidth = w * q; g.stroke(); } },
       line(p, col, w) { g.beginPath(); p.forEach((c, i) => i ? g.lineTo(c[0] * q, c[1] * q) : g.moveTo(c[0] * q, c[1] * q)); g.strokeStyle = col; g.lineWidth = w * q; g.lineJoin = 'round'; g.stroke(); },
       text(o) {
-        g.save(); g.translate(o.x * q, o.y * q); g.rotate(o.angle || 0); g.font = `${o.weight || 400} ${o.size * q}px ${FONT}`; g.textAlign = o.align || 'left'; g.textBaseline = 'middle';
+        g.save(); g.translate(o.x * q, o.y * q); g.rotate(o.angle || 0); g.font = `${o.weight || 400} ${o.size * q}px ${Paper.family()}`; g.textAlign = o.align || 'left'; g.textBaseline = 'middle';
         if (o.halo) { g.strokeStyle = '#FFFFFF'; g.lineWidth = o.size * q * 0.28; g.lineJoin = 'round'; g.strokeText(o.t, 0, 0); }
         g.fillStyle = INK; g.fillText(o.t, 0, 0); g.restore();
       }
@@ -2956,7 +3037,7 @@ const Print = (() => {
     if (shapeOnly()) screenTo(g, q).poly(shapeOn(P), null, INK, 0.35);
     snap = { cv: c, w: f.w, h: f.h, v: { ...view }, key: snapKey(S) }; cost = performance.now() - t0;
   }
-  const snapKey = S => [S.w, S.h, S.s, q, kindNow(), $('pShape').checked, $('pNames').checked, ...(chosen[kindNow()] || []), ...(kindNow() === 'shadow' ? Object.values(sun()) : []), ...Object.entries(painted[kindNow()] || {})].join();
+  const snapKey = S => [Paper.stamp, S.w, S.h, S.s, q, kindNow(), $('pShape').checked, $('pNames').checked, ...(chosen[kindNow()] || []), ...(kindNow() === 'shadow' ? Object.values(sun()) : []), ...Object.entries(painted[kindNow()] || {})].join();
   function handleAt(S) { const r = Math.min(S.f.w, S.f.h) * 0.4, a = view.angle * Math.PI / 180; return [S.cx + r * Math.sin(a), S.cy - r * Math.cos(a)]; }
   function draw() {
     frame = 0; if (!open) return;
@@ -3138,9 +3219,10 @@ const Print = (() => {
     if (saving) return;
     saving = true; cv.classList.add('busy'); for (const el of $('print').querySelectorAll('input,button')) el.disabled = true;
     try {
+      say_(() => tr('Writing {0}…', 'PDF')); await Paper.ready();      // before anything is measured
       const S = sheet(), v = { ...view }, kind = kindNow(), kinds = both() ? [kind, kind === 'map' ? 'sat' : 'map'] : [kind], F = pdfFile();
       if (kind !== 'sat' || both()) { await load(); if (!ready(data, S, v)) throw fail('The map has not loaded yet. Try again in a moment.'); }
-      await document.fonts.load(`400 20px "Space Grotesk"`).catch(() => { });
+      if (data) await Paper.ready(data.names.map(c => Paper.street(c.name, c.names)).join(''));
       say_(() => tr('Writing {0}…', 'PDF')); await pause();
       const on = chosen[kind], alone = kind === 'analysis' && $('pEach').checked ? LAYER_BOXES.map(el => el.dataset.layer).filter(l => l !== 'buildings' && on.has(l)) : [];
       if (alone.length) for (const l of alone) await pdfPage(F, S, v, kind, new Set(on.has('buildings') ? ['buildings', l] : [l])); else for (const k of kinds) await pdfPage(F, S, v, k, on);
@@ -3248,9 +3330,9 @@ const Print = (() => {
   $('pGo').addEventListener('click', savePDF);
   new ResizeObserver(later).observe($('stage')); map.on('moveend', () => { if (!open) info(); }); document.fonts.addEventListener('loadingdone', later);
   const relabel = () => { $('pStatus').textContent = say(note); document.querySelector('#pScales [data-s=fit]').textContent = tr('Fit shape'); info(); sunInfo(); swatches(); later(); waiting(); };
-  I18N.onChange(relabel); relabel();
+  I18N.onChange(relabel); Paper.onChange(later); relabel();
   window.addEventListener('hashchange', () => { if (open) show(false); });
-  return { PAPER, MARGIN, INK, OSM_CREDIT, perDegree, textWidth, scaleBar, screenTo, pdfFile, pdfTo, newPage, endPage };
+  return { PAPER, MARGIN, INK, osmCredit, perDegree, textWidth, scaleBar, screenTo, pdfFile, pdfTo, newPage, endPage };
 })();
 
 // ---- terrain section: the ground and buildings cut along a line A-B on the map, with its own PDF ----
@@ -3371,12 +3453,12 @@ const Section = (() => {
     to.line(s.ground.map(p => [X(p[0]), Y(p[1])]), INK, 0.5);
     to.line([[X(0), Y(top)], [X(0), F.y], [R, F.y], [R, Y(top)]], INK, 0.15);
     for (const z of zs) { to.line([[X(0) - 1, Y(z)], [X(0), Y(z)]], INK, 0.15); to.text({ t: plain(z), x: X(0) - 1.8 - textWidth(plain(z), 2.4), y: Y(z), size: 2.4 }); }
-    for (const d of ds) { to.line([[X(d), F.y], [X(d), F.y + 1]], INK, 0.15); to.text({ t: plain(d) + (d === s.len ? ' ' + tr('m') : ''), x: X(d), y: F.y + 3, size: 2.4, align: 'center' }); }
+    for (const d of ds) { to.line([[X(d), F.y], [X(d), F.y + 1]], INK, 0.15); to.text({ t: plain(d) + (d === s.len ? ' ' + Paper.tr('m') : ''), x: X(d), y: F.y + 3, size: 2.4, align: 'center' }); }
     for (const [t, x] of [['A', X(0)], ['B', R]]) to.text({ t, x, y: Y(top) - 3, size: 4, weight: 500, align: 'center' });
   }
   const tall = () => +$('sTall').value;
-  const looking = s => tr('Looking ' + ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'][Math.round(s.K.look / 45) % 8]);
-  const facts = s => { const d = s.ground[s.ground.length - 1][1] - s.ground[0][1]; return tr('{0} m long, {1} to {2} m above sea level, A to B {3} m', Math.round(s.len).toLocaleString('en'), s.low.toFixed(1), s.high.toFixed(1), (d >= 0 ? '+' : '−') + Math.abs(d).toFixed(1)); };
+  const looking = (s, say = tr) => say('Looking ' + ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'][Math.round(s.K.look / 45) % 8]);
+  const facts = (s, say = tr) => { const d = s.ground[s.ground.length - 1][1] - s.ground[0][1]; return say('{0} m long, {1} to {2} m above sea level, A to B {3} m', Math.round(s.len).toLocaleString('en'), s.low.toFixed(1), s.high.toFixed(1), (d >= 0 ? '+' : '−') + Math.abs(d).toFixed(1)); };
 
   // ---- screen ----
   const Q = 4.6;                 // css pixels per mm in the panel
@@ -3428,14 +3510,14 @@ const Section = (() => {
   }
   function sheet(to, s, scale) {
     const R = room(), k = 1000 / scale, v = tall(), x = MARGIN, used = s.range * k * v, y = R.h - MARGIN - FOOT + 2, big = `1:${scale}`;
-    to.text({ t: tr('Terrain section A–B'), x, y: MARGIN + 3, size: 5.5, weight: 500 });
-    to.text({ t: facts(s) + ' · ' + looking(s), x, y: MARGIN + 9.5, size: 2.8 });
-    if (v > 1) to.text({ t: tr('Heights drawn {0} times taller', v), x, y: MARGIN + 14, size: 2.8 });
+    to.text({ t: Paper.tr('Terrain section A–B'), x, y: MARGIN + 3, size: 5.5, weight: 500 });
+    to.text({ t: facts(s, Paper.tr) + ' · ' + looking(s, Paper.tr), x, y: MARGIN + 9.5, size: 2.8 });
+    if (v > 1) to.text({ t: Paper.tr('Heights drawn {0} times taller', v), x, y: MARGIN + 14, size: 2.8 });
     render(to, s, { x: MARGIN + SIDE + (R.W - s.len * k) / 2, y: MARGIN + HEAD + 7 + (R.H + used) / 2, kx: k, kz: k * v });
     to.text({ t: big, x, y: y + 3, size: 5, weight: 500 }); to.text({ t: $('sPaper').value, x: x + textWidth(big, 5, 500) + 2.5, y: y + 3.3, size: 3.4 });
     Print.scaleBar(to, k, x + 46, y);
-    to.text({ t: ($('sBld').checked ? Print.OSM_CREDIT + ' · ' : '') + 'Terrain: AWS Terrain Tiles (SRTM and other sources), for context, not for survey', x, y: y + 7.6, size: 1.9 });
-    to.text({ t: `A ${A.map(q => q.toFixed(5)).join(', ')} · B ${B.map(q => q.toFixed(5)).join(', ')} · solarplot.art`, x, y: y + 10.2, size: 1.9 });
+    to.text({ t: 'solarplot.art · ' + ($('sBld').checked ? Print.osmCredit() + ' · ' : '') + Paper.tr('Terrain: {0}, for context, not for survey', 'AWS Terrain Tiles (SRTM etc.)'), x, y: y + 7.6, size: 1.9 });
+    to.text({ t: `A ${A.map(q => q.toFixed(5)).join(', ')} · B ${B.map(q => q.toFixed(5)).join(', ')}`, x, y: y + 10.2, size: 1.9 });
   }
   async function savePDF() {
     if (saving || !cut) return;
@@ -3443,7 +3525,7 @@ const Section = (() => {
     for (const el of els) el.disabled = true; for (const h of [hA, hB, hM]) h.dragging.disable();
     try {
       say_(() => tr('Writing {0}…', 'PDF'));
-      await Promise.all(['400', '500'].map(w => document.fonts.load(`${w} 20px "Space Grotesk"`))).catch(() => { }); await pause();
+      await Paper.ready(); await pause();
       const F = Print.pdfFile(), page = Print.newPage(R.h), out = Print.pdfTo(F, page), texts = [];
       sheet({ poly: out.poly, line: out.line, text: o => texts.push(o) }, s, scale);
       for (const o of texts) await out.text(o);
@@ -3470,6 +3552,7 @@ const Section = (() => {
   $('sGo').addEventListener('click', savePDF);
   map.on('moveend', () => { if (open && !dragging && !saving && !inView()) { place(); done = ''; changed(); } });      // after a search or a long pan, bring the line along
   new ResizeObserver(() => { if (open) later(); }).observe(cv);
+  Paper.onChange(() => { if (open) later(); });
   I18N.onChange(() => { if (open) { later(); $('sMsg').textContent = say(note); } });
 })();
 
